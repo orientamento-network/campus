@@ -537,6 +537,11 @@ body.app .banner .wrap{max-width:none;background:color-mix(in srgb,var(--yel) 22
 .cfrow{display:flex;gap:10px;align-items:stretch}.cfrow input{flex:1;min-width:0}.cfrow .btn{flex:none;border-radius:18px;padding:0 18px;min-height:46px}
 .acw{position:relative}.cfnote.cfok{color:var(--grn2,#1f7a45)}.cfnote.cferr{color:var(--acc,#c42424)}
 .lockf{background:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.03))!important;color:var(--mut)!important;cursor:default;box-shadow:none!important}
+:where(select:not([multiple])){border-radius:14px;border:1px solid var(--ln,rgba(27,27,29,.12));background-color:var(--gl,rgba(255,255,255,.62));color:var(--ink);font:15px Jost,sans-serif;min-height:42px;padding:0 14px}
+select:not([multiple]){-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a8a8e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 15px center!important;background-size:12px 8px!important;padding-right:40px!important;cursor:pointer;text-overflow:ellipsis;transition:border-color .2s,box-shadow .2s,background-color .2s}
+select:not([multiple]):hover:not(:disabled){border-color:light-dark(rgba(27,27,29,.24),rgba(255,255,255,.24))}
+select:not([multiple]):focus-visible{outline:none;border-color:var(--acc,#c42424);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,#c42424) 18%,transparent)}
+select:disabled{opacity:.55;cursor:default}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
