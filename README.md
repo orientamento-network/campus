@@ -25,6 +25,8 @@ Funzioni da portare in produzione: registrazione con conferma email e recupero p
 - `supabase/05_nascita.sql` – sesso e luogo di nascita nel profilo.
 - `supabase/06_blocco_anagrafica.sql` – dati anagrafici bloccati dopo la registrazione, email sincronizzata dopo la conferma.
 - `supabase/07_categorie.sql` – categorie dei corsi gestite dall'amministratore.
+- `site/fonts/` – caratteri Jost e Barlow ospitati sul sito (niente Google Fonts).
+- Modulo "Scrivici": inviato con Netlify Forms (modulo nascosto `contatti` in `index.html`).
 - `supabase/email/` – modelli email in italiano da incollare in Supabase.
 - `supabase/02_admin.sql` – assegna il ruolo di amministratore. Da eseguire dopo la prima registrazione.
 
