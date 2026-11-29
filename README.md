@@ -27,6 +27,8 @@ Funzioni da portare in produzione: registrazione con conferma email e recupero p
 - `supabase/07_categorie.sql` – categorie dei corsi gestite dall'amministratore.
 - `site/fonts/` e `site/lib/` – caratteri e librerie (Supabase, jsPDF) ospitati sul sito: nessuna richiesta a servizi di terze parti.
 - `supabase/08_richieste.sql` – richieste del modulo "Scrivici", visibili in Gestione corsi → Richieste.
+- `supabase/functions/contatto/` – funzione che verifica il captcha (Cloudflare Turnstile) e salva le richieste.
+- `supabase/09_richieste_solo_funzione.sql` – dopo aver attivato la funzione, blocca gli inserimenti diretti.
 - `supabase/email/` – modelli email in italiano da incollare in Supabase.
 - `supabase/02_admin.sql` – assegna il ruolo di amministratore. Da eseguire dopo la prima registrazione.
 
