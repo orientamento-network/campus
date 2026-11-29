@@ -635,7 +635,7 @@ const CATS=['Lavoratori','Preposti','Dirigenti','Datori di lavoro'];
 const MODS=['E-learning','Videoconferenza','Aula'];
 const fmtH=h=>h<1?Math.round(h*60)+' min':h%1?Math.floor(h)+' h '+Math.round(h%1*60)+' min':h+' h';
 let F={cat:'',mod:'',ob:'',q:''},sent=null,pre='',preS='';
-const appHead=v=>'<div class="gw"><header class="ghead gl ahead"><a class="logo" href="#home" aria-label="Campus, torna al sito"><img src="logo-campus.svg" alt="Campus" width="118" height="42"></a><nav class="pill" aria-label="Area riservata" data-k="nav"><span class="ind" aria-hidden="true"></span>'+[['corsi','I miei corsi'],['percorso','Il mio percorso'],['tutor','Area tutor'],...(admin?[['admin','Gestione corsi'],['utenti','Iscritti']]:[])].map(([h,l])=>'<a href="#'+h+'"'+(v===h?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav><a class="who" href="#profilo" title="Il mio profilo"'+(v==='profilo'?' aria-current="page"':'')+'><span class="cb sm">'+ic('user')+'</span><span class="whon">'+esc((st.prof&&st.prof.nome)||'Profilo')+'</span></a><a class="dpill" href="#home">Torna al sito<span class="cb">'+ic('login')+'</span></a></header></div>';
+const appHead=v=>'<div class="gw"><header class="ghead gl ahead"><a class="logo" href="#home" aria-label="Campus, torna al sito"><img src="logo-campus.svg" alt="Campus" width="118" height="42"></a><nav class="pill" aria-label="Area riservata" data-k="nav"><span class="ind" aria-hidden="true"></span>'+[['corsi','I miei corsi'],['percorso','Il mio percorso'],['tutor','Area tutor'],...(admin?[['admin','Gestione generale'],['richieste','Richieste'+reqBadge()]]:[])].map(([h,l])=>'<a href="#'+h+'"'+(v===h?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav><a class="who" href="#profilo" title="Il mio profilo"'+(v==='profilo'?' aria-current="page"':'')+'><span class="cb sm">'+ic('user')+'</span><span class="whon">'+esc((st.prof&&st.prof.nome)||'Profilo')+'</span></a><a class="dpill" href="#home">Torna al sito<span class="cb">'+ic('login')+'</span></a></header></div>';
 const IC={
  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
@@ -870,7 +870,9 @@ function indTo(c,a,animate){const ind=c.querySelector(':scope>.ind');if(!ind||!a
 const KEEPIND=['nav','admt','auth'];
 function placeInd(c){const a=c.querySelector(':scope>[aria-current],:scope>[aria-pressed="true"]');if(!a){const ind=c.querySelector(':scope>.ind');if(ind)ind.style.opacity='0';return}
  const first=!c._on;c._on=1;if(first&&!KEEPIND.includes(c.dataset.k))delete IND[c.dataset.k];indTo(c,a,true)}
+document.addEventListener('pointerdown',e=>{const a=e.target.closest('.seg2[data-k=admt]>a,.seg2[data-k=auth]>a');if(!a||a.getAttribute('aria-pressed')==='true')return;const c=a.parentElement;c.querySelectorAll(':scope>a').forEach(x=>{if(x===a)x.setAttribute('aria-pressed','true');else x.removeAttribute('aria-pressed')});indTo(c,a,true)},true);
 document.addEventListener('pointerdown',e=>{const a=e.target.closest('.pill[data-k=nav]>a');if(!a||a.hasAttribute('aria-current'))return;const c=a.parentElement;c.querySelectorAll(':scope>a').forEach(x=>{if(x===a)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});indTo(c,a,true)},true);
+function setApp(html){const ap=$('#app'),keep=[...ap.querySelectorAll('[data-k=admt],[data-k=auth]')];ap.innerHTML=html;keep.forEach(o=>{const n=ap.querySelector('[data-k='+o.dataset.k+']');if(!n)return;const na=[...n.querySelectorAll(':scope>a')],oa=[...o.querySelectorAll(':scope>a')];if(oa.length!==na.length)return;oa.forEach((a,i)=>{const v=na[i].getAttribute('aria-pressed');if(v==null)a.removeAttribute('aria-pressed');else a.setAttribute('aria-pressed',v);a.innerHTML=na[i].innerHTML});n.replaceWith(o)})}
 function syncAll(){document.querySelectorAll('[data-k]').forEach(placeInd)}
 function setHead(mode,v){const hd=$('#hd');
  if(hd.dataset.m!==mode){hd.dataset.m=mode;hd.className=mode==='pub'?'hpub':'';hd.innerHTML=mode==='pub'?'<div class="gw">'+ghead(v)+'</div>':appHead(v);delete IND.nav}
@@ -949,11 +951,11 @@ async function saveCourse(c0){if(!SEEDED)await seedAll();c0.upd=Date.now();const
  try{await db.doc('corsi/'+c.id).set(JSON.parse(JSON.stringify(c)));edDirty=false;return true}catch(e){banner('Salvataggio del corso non riuscito: '+(e&&e.code==='invalid_argument'?'serve il ruolo di editor.':'riprova tra poco.'));return false}}
 let adQ='',adM='';
 function vAdmin(){
- if(!admin)return '<section class="band"><h1>Gestione corsi</h1><p class="txt">Questa sezione è riservata agli amministratori della piattaforma.</p></section>';
- if(!SEEDED)return '<section class="band"><h1>Gestione corsi</h1>'+admTabs('c')+'<div class="panel gl" style="margin-top:20px;display:flex;gap:14px;align-items:center"><span class="spin"></span><span>Sto importando il catalogo attuale, un momento…</span></div></section>';
+ if(!admin)return '<section class="band"><h1>Gestione generale</h1><p class="txt">Questa sezione è riservata agli amministratori della piattaforma.</p></section>';
+ if(!SEEDED)return '<section class="band"><h1>Gestione generale</h1>'+admTabs('c')+'<div class="panel gl" style="margin-top:20px;display:flex;gap:14px;align-items:center"><span class="spin"></span><span>Sto importando il catalogo attuale, un momento…</span></div></section>';
  const L=Object.values(DC).sort((a,b)=>{const o=STATIC.map(x=>x.id),i=o.indexOf(a.id),j=o.indexOf(b.id);return (i<0?-1:i)-(j<0?-1:j)||(b.upd||0)-(a.upd||0)});
  const ch=(v,l)=>'<button data-adm="'+v+'" aria-pressed="'+(adM===v)+'">'+l+'</button>';
- return '<section class="band"><div class="shead"><div><h1>Gestione corsi</h1><p class="txt" style="margin:10px 0 0">Tutti i corsi del catalogo: dati della scheda, modalità, programma e, per l\'e-learning, moduli e sottomoduli con i video.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="adDemo">Corso di esempio</button><button class="btn" id="adNew">Nuovo corso</button></div></div>'+admTabs('c')+
+ return '<section class="band"><div class="shead"><div><h1>Gestione generale</h1><p class="txt" style="margin:10px 0 0">Tutti i corsi del catalogo: dati della scheda, modalità, programma e, per l\'e-learning, moduli e sottomoduli con i video.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="adDemo">Corso di esempio</button><button class="btn" id="adNew">Nuovo corso</button></div></div>'+admTabs('c')+
  '<div class="frow" style="margin-top:22px"><label class="sbox gl" for="adq" style="min-width:min(100%,360px)">'+ic('search')+'<input type="text" id="adq" value="'+esc(adQ)+'" placeholder="Cerca un corso"></label><div class="seg2 gl" data-k="adm"><span class="ind"></span>'+ch('','Tutti')+ch('E-learning','E-learning')+ch('Videoconferenza','Videoconferenza')+ch('Aula','Aula')+ch('bozza','Bozze')+'</div></div>'+
  '<div class="scroll" style="margin-top:16px"><table class="stack" id="adt"><thead><tr><th>Corso</th><th>Modalità</th><th>Stato</th><th>Contenuti e-learning</th><th class="n">Aggiornato</th><th></th></tr></thead><tbody>'+
  L.map(c=>{const S2=subs(c),nv=S2.filter(x=>x.v).length,m=(c.mod||['E-learning']);return '<tr data-q="'+esc(((c.t||'')+' '+(c.cat||'')).toLowerCase())+'" data-m="'+esc(m.join('|')+(c.stato!=='pubblicato'?'|bozza':''))+'"><td data-l="Corso"><b style="font-weight:500">'+esc(c.t||'Corso senza titolo')+'</b><div class="note">'+esc(c.cat||'')+(c.ob?' · obbligatorio':'')+'</div></td><td data-l="Modalità"><div class="micons">'+m.map(x=>'<span title="'+x+'">'+ic(MIC[x]||'monitor')+'</span>').join('')+'</div></td><td data-l="Stato"><span class="tag '+(c.stato==='pubblicato'?'g':'')+'">'+(c.stato==='pubblicato'?'Pubblicato':'Bozza')+'</span></td><td data-l="Contenuti" class="note">'+(m.includes('E-learning')?(S2.length?(c.moduli||[]).length+' moduli · '+S2.length+' sottomoduli · '+nv+' video':'Da caricare'):'—')+'</td><td class="n" data-l="Aggiornato">'+esc(fmtD(c.upd))+'</td><td class="n" data-l=""><a class="btn ghost" href="#admin-'+esc(c.id)+'" style="min-height:40px">Modifica</a></td></tr>'}).join('')+
@@ -1048,11 +1050,11 @@ function vCondizioni(){
 document.addEventListener('click',e=>{const a=e.target.closest('[data-legto]');if(!a)return;e.preventDefault();const s=document.querySelectorAll('.legal .legs')[+a.dataset.legto];if(s)s.scrollIntoView({behavior:'smooth',block:'start'})});
 /* Richieste dal modulo "Scrivici" (area admin) */
 let REQ=null,REQN=0,reqF='nuova',reqDel=null,reqLoading=false;
-async function loadReq(){if(!sb||!admin||reqLoading)return;reqLoading=true;try{const r=await sb.from('richieste').select('*').order('created_at',{ascending:false}).limit(500);if(!r.error){REQ=r.data||[];REQN=REQ.filter(x=>x.stato==='nuova').length}else REQ={err:r.error.message}}catch(e){REQ={err:String(e)}}reqLoading=false}
+async function loadReq(){if(!sb||!admin||reqLoading)return;reqLoading=true;try{const r=await sb.from('richieste').select('*').order('created_at',{ascending:false}).limit(500);if(!r.error){REQ=r.data||[];REQN=REQ.filter(x=>x.stato==='nuova').length}else REQ={err:r.error.message}}catch(e){REQ={err:String(e)}}reqLoading=false;const na=document.querySelector('.ahead .pill a[href="#richieste"]');if(na)na.innerHTML='Richieste'+reqBadge()}
 const reqBadge=()=>REQN?' <span class="rqn">'+REQN+'</span>':'';
 function vRichieste(){
  if(!admin)return vAdmin();
- const head='<section class="band"><div class="shead"><div><h1>Richieste dal sito</h1><p class="txt" style="margin:10px 0 0">Le richieste arrivate dal modulo "Scrivici" della pagina Sedi e contatti.</p></div><button class="btn ghost" type="button" data-rq="reload">Aggiorna</button></div>'+admTabs('r');
+ const head='<section class="band"><div class="shead"><div><h1>Richieste dal sito</h1><p class="txt" style="margin:10px 0 0">Le richieste arrivate dal modulo "Scrivici" della pagina Sedi e contatti.</p></div><button class="btn ghost" type="button" data-rq="reload">Aggiorna</button></div>';
  if(REQ===null){loadReq().then(()=>{if(location.hash==='#richieste')route()});return head+'<div class="panel gl" style="margin-top:20px;display:flex;gap:12px;align-items:center"><span class="spin"></span>Carico le richieste…</div></section>'}
  if(REQ.err)return head+'<div class="panel gl" style="margin-top:20px"><p style="margin:0;color:var(--acc)">Non riesco a leggere le richieste. Se non l\'hai ancora fatto, esegui il file 08_richieste.sql su Supabase.</p><p class="note" style="margin:8px 0 0">'+esc(REQ.err)+'</p></div></section>';
  const ch=(v,l,n)=>'<button data-rqf="'+v+'" aria-pressed="'+(reqF===v)+'">'+l+' <span class="note">'+n+'</span></button>';
@@ -1130,7 +1132,7 @@ function vAdminEdit(id){
  if(!admin)return vAdmin();
  if(!ed||ed.id!==id){const c=DC[id];if(!c)return vAdmin();ed=JSON.parse(JSON.stringify(c));edDirty=false}
  const c=ed,S=subs(c);
- return '<section class="band"><a href="#admin" class="note">← Gestione corsi</a><div class="adm"><div style="display:grid;gap:18px">'+
+ return '<section class="band"><a href="#admin" class="note">← Gestione generale</a><div class="adm"><div style="display:grid;gap:18px">'+
  '<div class="panel gl"><h2>Informazioni</h2><div class="fgrid">'+fld('Titolo del corso',inp('t',c.t,'Es. Uso sicuro dei videoterminali'),1)+
  fld('Categoria','<select data-ed="cat">'+[...CATS,...(c.cat&&c.cat!=='Tutti'&&!CATS.includes(c.cat)?[c.cat]:[]),'Tutti'].map(x=>'<option'+(c.cat===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button type="button" class="lnk" data-catgo="1" style="font-size:13px;margin-top:6px">Aggiungi o gestisci le categorie</button>')+fld('Durata (ore)',inp('h',c.h,'Es. 2','number'))+fld('Durata da mostrare (facoltativo)',inp('hl',c.hl,'Es. 4, 8 o 16 h'))+'<div><label>Modalità</label><div class="mchk">'+MODS.map(m=>'<label class="ck"><input type="checkbox" data-mod="'+m+'"'+((c.mod||[]).includes(m)?' checked':'')+'> '+m+'</label>').join('')+'</div></div>'+
  fld('Descrizione',ta('d',c.d,'Cosa impara chi segue il corso'),1)+fld('Requisiti',inp('req',c.req,'Es. Nessuno'))+fld('Aggiornamento',inp('agg',c.agg,'Es. 6 h ogni 5 anni'))+fld('Nota in evidenza (facoltativa)',inp('x',c.x,'Es. +6 h modulo cantieri per le imprese affidatarie'),1)+fld('Programma (un argomento per riga)','<textarea data-prog="1" placeholder="Un argomento per riga">'+esc((c.prog||[]).join('\n'))+'</textarea>',1)+
@@ -1389,7 +1391,7 @@ function route(){
  const sm=h.match(/^scheda-(.+)$/);
  if(PUB[h]||sm||!isApp()){
   const k=PUB[h]?(h==='contatti'?'sedi':h):sm?'catalogo':'home';
-  trackSession('');document.body.className='pub';$('#bgs').hidden=false;if(!$('#bgs').innerHTML)$('#bgs').innerHTML=scene('b');setHead('pub',k);$('#app').className='';$('#app').innerHTML=sm?vScheda(sm[1]):(PUB[h]||vHome)();$('#ft').innerHTML=pubFootF();$('#banner').hidden=true;
+  trackSession('');document.body.className='pub';$('#bgs').hidden=false;if(!$('#bgs').innerHTML)$('#bgs').innerHTML=scene('b');setHead('pub',k);$('#app').className='';setApp(sm?vScheda(sm[1]):(PUB[h]||vHome)());$('#ft').innerHTML=pubFootF();$('#banner').hidden=true;
   syncAll();if(k==='catalogo'&&!sm){grid();if(wantFocus){wantFocus=0;$('#cq').focus()}}
   document.title=(sm?(P.find(p=>p.id===sm[1])||{t:'Catalogo'}).t:{home:'Campus',catalogo:'Catalogo corsi',elearning:'Corsi e-learning',calendario:'Calendario videoconferenze',sedi:'Sedi e contatti',aziende:'Per le aziende',accedi:'Accedi',registrati:'Registrati'}[k]);
   return;
@@ -1402,13 +1404,13 @@ function route(){
  const ml=h.match(/^lezione-(.+)-(\d+)$/),mo=h.match(/^(corso|test|attestato)-(.+)$/);
  if(ml&&has(ml[1])){const id=ml[1],i=+ml[2]-1,k=cs(id);html=vLezione(id,i);v='corsi';if(AC[id]&&AC[id].L[i]&&!k.es){k.lez=k.lez||{};if(!k.lez[i])k.lez[i]={sec:0};startTimer(id,i);pv=[id,i];if(!k.lez[i].op){k.lez[i].op=1;log('Aperta lezione '+(i+1)+': '+AC[id].L[i].t,id)}}}
  else if(mo&&has(mo[2])){html={corso:vCorso,test:vTest,attestato:vAttestato}[mo[1]](mo[2]);v=mo[1]==='attestato'?'percorso':'corsi'}
- else if(h==='utenti'){html=vUtenti();v='utenti'}
- else if(h==='richieste'){html=vRichieste();v='admin'}
+ else if(h==='utenti'){html=vUtenti();v='admin'}
+ else if(h==='richieste'){html=vRichieste();v='richieste'}
  else if(h==='profilo'){html=vProfilo();v='profilo'}
  else if(h==='admin'||h.startsWith('admin-')&&!SEEDED){if(admin&&!SEEDED&&!db)seedAll().then(()=>route());html=vAdmin();v='admin';setTimeout(adFilter,0)}
  else if(h.startsWith('admin-')){html=vAdminEdit(h.slice(6));v='admin'}
  else{html=({percorso:vPercorso,tutor:vTutor}[h]||vCorsi)();if(!['percorso','tutor'].includes(h))v='corsi'}
- document.body.className='pub app';$('#bgs').hidden=false;if(!$('#bgs').innerHTML)$('#bgs').innerHTML=scene('b');setHead('app',v);$('#app').className='gw';$('#app').innerHTML=html;syncAll();if(pv)bindVideo(pv[0],pv[1]);if(h.startsWith('admin-'))accInit();
+ document.body.className='pub app';$('#bgs').hidden=false;if(!$('#bgs').innerHTML)$('#bgs').innerHTML=scene('b');setHead('app',v);$('#app').className='gw';setApp(html);syncAll();if(pv)bindVideo(pv[0],pv[1]);if(h.startsWith('admin-'))accInit();
  $('#ft').innerHTML='<div class="gw"><p class="note afoot">© Orientamento Network s.r.l. – Campus</p></div>';
  $('#banner').hidden=!bmsg;document.title='Area riservata';
  logAccess();trackSession(h);
@@ -1467,7 +1469,7 @@ const pCorsi=v=>Object.entries((v&&v.corsi)||{}).filter(([k,x])=>x&&pc(k));
 const pStat=(k,x)=>{if(x.quiz&&x.quiz.ok)return 'ok';const n=Object.values(x.lez||{}).filter(l=>l&&(l.ok||l.sec)).length;return n?'run':'new'};
 const pDone=(k,x)=>x.es?nL(k):Object.values(x.lez||{}).filter(l=>l&&l.ok).length;
 const pSec=x=>x.es?(x.sec||0):Object.values(x.lez||{}).reduce((a,l)=>a+((l&&l.sec)||0),0);
-const admTabs=v=>'<div class="seg2 gl" data-k="admt" style="margin-top:18px"><span class="ind"></span><a href="#admin" '+(v==='c'?'aria-pressed="true"':'')+' class="tabl">Corsi</a><a href="#utenti" '+(v==='p'?'aria-pressed="true"':'')+' class="tabl">Iscritti</a><a href="#richieste" '+(v==='r'?'aria-pressed="true"':'')+' class="tabl">Richieste'+reqBadge()+'</a></div>';
+const admTabs=v=>'<div class="seg2 gl" data-k="admt" style="margin-top:18px"><span class="ind"></span><a href="#admin" '+(v==='c'?'aria-pressed="true"':'')+' class="tabl">Corsi</a><a href="#utenti" '+(v==='p'?'aria-pressed="true"':'')+' class="tabl">Iscritti</a></div>';
 function vUtenti(){
  if(!admin)return vAdmin();
  const L=people(),q=pQ.trim().toLowerCase();
@@ -1591,7 +1593,7 @@ document.addEventListener('keydown',e=>{const pu=e.target.closest&&e.target.clos
 let nmT=null;
 document.addEventListener('input',e=>{if(e.target.id==='cenrq'){const q=e.target.value.trim().toLowerCase(),id=ed&&ed.id,L=people().filter(x=>!(x.v&&x.v.corsi&&x.v.corsi[id])).filter(x=>!q||(pName(x)+' '+(x.email||'')).toLowerCase().includes(q)),sl=$('#cenr');if(sl)sl.innerHTML=L.length?L.map(x=>'<option value="'+esc(x.uid)+'">'+esc(pName(x))+(x.email?' · '+esc(x.email):'')+'</option>').join(''):'<option value="">Nessuna persona trovata</option>';const b=document.querySelector('[data-pa="cenroll"]');if(b)b.disabled=!L.length;return}if(e.target.id==='penrq'){penrOpts(e.target.value);return}if(e.target.id==='pq'){pQ=e.target.value;const q=pQ.trim().toLowerCase();document.querySelectorAll('#pt tbody tr[data-q]').forEach(r=>r.hidden=!!q&&!r.dataset.q.includes(q));return}if(e.target.id==='adq'){adQ=e.target.value;adFilter();return}if(e.target.dataset&&e.target.dataset.prog&&ed){ed.prog=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);edDirty=true;const st=$('#edState');if(st)st.textContent='Modifiche non salvate';return}if(e.target.dataset&&e.target.dataset.mod&&ed){const m=e.target.dataset.mod;ed.mod=ed.mod||[];if(e.target.checked){if(!ed.mod.includes(m))ed.mod.push(m)}else ed.mod=ed.mod.filter(x=>x!==m);ed.mod.sort((a,b)=>MODS.indexOf(a)-MODS.indexOf(b));edDirty=true;rerenderEd();return}const de=e.target.dataset&&e.target.dataset.ed;if(de&&ed){const x=e.target;edSet(de,x.type==='checkbox'?(x.checked?1:0):x.type==='radio'?+x.value:x.type==='number'||x.dataset.num?(x.value===''?'':+x.value):x.value);if(de==='pres'){const sm=$('#presMin');if(sm)sm.disabled=!x.checked;if(x.checked&&!ed.presMin)ed.presMin=10}return}if(e.target.id==='cq'){F.q=e.target.value;grid();return}if(e.target.id==='nm'){st.nome=e.target.value.slice(0,80);$('#cn').textContent=st.nome||' ';clearTimeout(nmT);nmT=setTimeout(save,800)}});
 document.addEventListener('submit',e=>{if(['lf','rf','pf','npf'].includes(e.target.id)){e.preventDefault();authSubmit(e.target.id);return}if(e.target.id!=='cf')return;e.preventDefault();sendContact()});
-let navT=null,lastH=location.hash.slice(1);const TABG=[['admin','utenti','richieste'],['accedi','registrati']];window.addEventListener('hashchange',()=>{const ap=$('#app'),ft=$('#ft'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,nh=location.hash.slice(1),same=TABG.some(g=>g.includes(lastH)&&g.includes(nh));lastH=nh;
+let navT=null,lastH=location.hash.slice(1);const TABG=[['admin','utenti'],['accedi','registrati']];window.addEventListener('hashchange',()=>{const ap=$('#app'),ft=$('#ft'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,nh=location.hash.slice(1),same=TABG.some(g=>g.includes(lastH)&&g.includes(nh));lastH=nh;
  if(same){clearTimeout(navT);ap.classList.remove('pout','pin');ft.classList.remove('pout');route();return}
  if(rm||!document.body.classList.contains('pub')){route();scrollTo(0,0);return}
  clearTimeout(navT);ap.classList.remove('pin');ap.classList.add('pout');ft.classList.add('pout');
