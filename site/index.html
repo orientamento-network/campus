@@ -535,7 +535,7 @@ body.app .banner .wrap{max-width:none;background:color-mix(in srgb,var(--yel) 22
 .selpop .so[aria-disabled=true]{opacity:.45;cursor:default}
 .selpop .sg2{padding:10px 14px 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut,#646468)}
 .cfrow{display:flex;gap:10px;align-items:stretch}.cfrow input{flex:1;min-width:0}.cfrow .btn{flex:none;border-radius:18px;padding:0 18px;min-height:46px}
-.acw{position:relative}.cfnote.ok{color:var(--grn2,#1f7a45)}.cfnote.err{color:var(--acc,#c42424)}
+.acw{position:relative}.cfnote.cfok{color:var(--grn2,#1f7a45)}.cfnote.cferr{color:var(--acc,#c42424)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -1488,7 +1488,7 @@ initApp().catch(()=>{}).finally(()=>{READY=true;route()});
 /* Registrazione e profilo: iniziali maiuscole, codice fiscale, comune di nascita */
 (()=>{
  const HINT='Scrivi il codice fiscale e sesso, data e luogo di nascita si compilano da soli. Oppure compila prima quei dati e premi Calcola.';
- const note=(t,c)=>{const n=$('#cfNote');if(n){n.textContent=t;n.className='note cfnote'+(c?' '+c:'')}};
+ const note=(t,c)=>{const n=$('#cfNote');if(n){n.textContent=t;n.className='note cfnote'+(c?' cf'+c:'')}};
  let lp=null,li=[],la=-1,lin=null;
  const lclose=()=>{if(lp){lp.remove();lp=null}li=[];la=-1;if(lin)lin.setAttribute('aria-expanded','false')};
  const lset=i=>{if(!li.length)return;la=(i+li.length)%li.length;[...lp.children].forEach((d,k)=>d.classList.toggle('act',k===la));lp.children[la].scrollIntoView({block:'nearest'})};
