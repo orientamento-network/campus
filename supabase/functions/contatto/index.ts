@@ -33,7 +33,9 @@ Deno.serve(async (req) => {
       telefono: s(b.telefono, 40), corso: s(b.corso, 200), partecipanti: s(b.partecipanti, 20),
       modalita: s(b.modalita, 60), sede: s(b.sede, 80), messaggio: s(b.messaggio, 4000), pagina: s(b.pagina, 300),
     };
-    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    let key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (!key) { try { key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default ?? ""; } catch (_) { /* nessuna chiave */ } }
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, key);
     const { error } = await sb.from("richieste").insert(row);
     if (error) return json({ error: error.message }, 400);
     return json({ ok: true });
