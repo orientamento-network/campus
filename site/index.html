@@ -1103,6 +1103,7 @@ function vProfilo(){const pr=st.prof||{};
 const AUTHMSG={'Invalid login credentials':'Email o password non corretti.','Email not confirmed':'Devi prima confermare l\'email: apri il link che ti abbiamo inviato.','User already registered':'Esiste già un account con questa email: accedi oppure recupera la password.'};
 const amsg=e=>AUTHMSG[e&&e.message]||(/rate limit/i.test(e&&e.message||'')?'Troppi tentativi ravvicinati: riprova tra qualche minuto.':'Operazione non riuscita: '+((e&&e.message)||'riprova.'));
 let signupDone='';
+const goFresh=h=>{location.href=location.pathname+'?v='+Date.now().toString(36)+'#'+h};
 function vNuovaPw(){return pframe('accedi','Area riservata','Nuova password','Scegli la nuova password per il tuo account.')+authCard('<h2>Imposta la nuova password</h2><form class="form" id="npf" novalidate style="max-width:none;margin-top:14px"><div class="two2"><div><label for="n-p">Nuova password *</label><input type="password" id="n-p" autocomplete="new-password"></div><div><label for="n-p2">Ripeti password *</label><input type="password" id="n-p2" autocomplete="new-password"></div></div><p class="note" style="margin:0">Almeno 8 caratteri, con una lettera e un numero.</p><div id="nerr" class="fb" role="alert"></div><button class="dpill red" type="submit" style="justify-self:start">Salva la password<span class="cb">'+ic('ar')+'</span></button></form>')}
 async function authSubmit(id){
  const btn=document.querySelector('#'+id+' button[type=submit]');const busy=v=>{if(btn)btn.disabled=v};
@@ -1111,26 +1112,26 @@ async function authSubmit(id){
   busy(true);const r=await sb.auth.signInWithPassword({email:em,password:pw});busy(false);
   if(r.error){err.textContent=amsg(r.error);return}
   await sb.from('events').insert({user_id:r.data.user.id,tipo:'accesso',testo:'Accesso alla piattaforma (login)',actor:r.data.user.id});
-  location.hash=after||'corsi';location.reload();return}
+  goFresh(after||'corsi');return}
  if(id==='rf'){const o=readProf(),err=$('#rerr');err.style.color='var(--acc)';let m=checkProf(o);const p1=$('#r-p').value,p2=$('#r-p2').value;
   if(!m&&!(p1.length>=8&&/[a-z]/i.test(p1)&&/\d/.test(p1)))m='La password deve avere almeno 8 caratteri, con una lettera e un numero.';
   if(!m&&p1!==p2)m='Le due password non coincidono.';if(!m&&!$('#r-pr').checked)m='Serve il consenso al trattamento dei dati.';if(!m&&!$('#r-tc').checked)m='Devi accettare le condizioni d\'uso.';
   if(m){err.textContent=m;return}
   busy(true);const r=await sb.auth.signUp({email:o.email,password:p1,options:{emailRedirectTo:location.origin+location.pathname,data:{nome:o.nome,cognome:o.cognome,cf:o.cf,nascita:o.nascita,tel:o.tel,azienda:o.azienda,piva:o.piva,mansione:o.mansione,privacy:true,termini:true,marketing:$('#r-mk').checked}}});busy(false);
   if(r.error){err.textContent=amsg(r.error);return}
-  if(r.data.session){location.hash='corsi';location.reload();return}
+  if(r.data.session){goFresh('corsi');return}
   if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){err.textContent=AUTHMSG['User already registered'];return}
   signupDone=o.email;route();scrollTo(0,0);return}
  if(id==='npf'){const p1=$('#n-p').value,p2=$('#n-p2').value,err=$('#nerr');err.style.color='var(--acc)';
   if(!(p1.length>=8&&/[a-z]/i.test(p1)&&/\d/.test(p1))){err.textContent='La password deve avere almeno 8 caratteri, con una lettera e un numero.';return}if(p1!==p2){err.textContent='Le due password non coincidono.';return}
   busy(true);const r=await sb.auth.updateUser({password:p1});busy(false);if(r.error){err.textContent=amsg(r.error);return}
-  err.style.color='var(--grn)';err.textContent='Password aggiornata.';RECOVERY=false;if(r.data.user)await sb.from('events').insert({user_id:r.data.user.id,tipo:'password',testo:'Password modificata',actor:r.data.user.id});setTimeout(()=>{location.hash='corsi';location.reload()},900);return}
+  err.style.color='var(--grn)';err.textContent='Password aggiornata.';RECOVERY=false;if(r.data.user)await sb.from('events').insert({user_id:r.data.user.id,tipo:'password',testo:'Password modificata',actor:r.data.user.id});setTimeout(()=>{goFresh('corsi')},900);return}
  if(id==='pf'){const o=readProf(),err=$('#perr'),m=checkProf(o);if(m){err.style.color='var(--acc)';err.textContent=m;return}
   if(o.email!==(st.prof||{}).email){err.style.color='var(--acc)';err.textContent='Per cambiare l\'email di accesso contatta lo studio.';return}
   const ch=Object.keys(o).filter(k=>((st.prof||{})[k]||'')!==o[k]);st.prof={...st.prof,...o};st.nome=fullName(st.prof);
   if(ch.length)log('Profilo aggiornato: '+ch.map(k=>PF.find(f=>f[0]===k)[1].toLowerCase()).join(', '));err.style.color='var(--grn)';err.textContent='Modifiche salvate.';return}
 }
-async function doLogout(){try{log('Uscita dalla piattaforma (logout)');await new Promise(r=>setTimeout(r,400));await sb.auth.signOut()}catch(e){}location.hash='home';location.reload()}
+async function doLogout(){try{log('Uscita dalla piattaforma (logout)');await new Promise(r=>setTimeout(r,400));await sb.auth.signOut()}catch(e){}goFresh('home')}
 async function doForgot(){const em=($('#l-e').value||'').trim().toLowerCase(),er=$('#lerr');er.style.color='var(--mut)';
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.style.color='var(--acc)';er.textContent='Scrivi la tua email nel campo qui sopra, poi clicca di nuovo "Password dimenticata?".';return}
  const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});er.textContent=r.error?amsg(r.error):'Se esiste un account con questa email, riceverai un link per impostare una nuova password.'}
@@ -1408,6 +1409,7 @@ async function initApp(){
  if(!window.supabase){banner('Impossibile collegarsi al server: controlla la connessione e ricarica la pagina.');return}
  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;setTimeout(()=>{location.hash='nuova-password'},0)}});
+ if(location.search.includes('v='))history.replaceState(null,'',location.pathname+location.hash);
  const {data:{session}}=await sb.auth.getSession();SESSION=session;db=DBA;usr=USRA;downloads=null;
  const onCourses=snap=>{DC={};let meta=false;snap.docs.forEach(d=>{if(!d.exists)return;if(d.id==='_meta'){meta=true;return}DC[d.id]={...d.data(),id:d.id}});SEEDED=meta;applyDC();if(READY&&!/^#(admin-|lezione-|test-)/.test(location.hash))route()};
  if(!session){LOGGED=false;db.collection('corsi').onSnapshot(onCourses,()=>{});return}
