@@ -32,6 +32,7 @@
 .rqk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 18px}.rqk span{display:block;font-size:12px;color:var(--mut)}.rqk b{font-weight:400;overflow-wrap:anywhere}.rqk a{color:var(--acc)}
 .rqm{margin:0;padding:12px 14px;border-radius:14px;background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.04));white-space:pre-wrap;line-height:1.6}
 .rq .pact{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.admbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-top:18px}.admact{display:flex;gap:10px;flex-wrap:wrap}
 </style>
 <style>
 /* VOICE everyday learning, calm and exact, for workers and employers
@@ -867,13 +868,13 @@ function indTo(c,a,animate){const ind=c.querySelector(':scope>.ind');if(!ind||!a
  ind.style.transition=pv&&ind.style.opacity!=='1'&&KEEPIND.includes(k)?'none':'opacity .2s';ind.style.transform='translate('+t[0]+'px,'+t[1]+'px)';ind.style.width=t[2]+'px';ind.style.height=t[3]+'px';ind.style.opacity='1';
  if(animate&&pv&&!matchMedia('(prefers-reduced-motion: reduce)').matches){if(ind._an)ind._an.cancel();ind._an=ind.animate([{transform:'translate('+pv[0]+'px,'+pv[1]+'px) scale('+(pv[2]/t[2])+','+(pv[3]/t[3])+')'},{transform:'translate('+t[0]+'px,'+t[1]+'px) scale(1,1)'}],{duration:560,easing:EASE})}
  IND[k]=t;if(c.scrollWidth>c.clientWidth+2)c.scrollTo({left:a.offsetLeft-(c.clientWidth-a.offsetWidth)/2,behavior:'smooth'})}
-const KEEPIND=['nav','admt','auth'];
+const KEEPIND=['nav','admt','auth','rqf'];
 function placeInd(c){const a=c.querySelector(':scope>[aria-current],:scope>[aria-pressed="true"]');if(!a){const ind=c.querySelector(':scope>.ind');if(ind)ind.style.opacity='0';return}
  const first=!c._on;c._on=1;if(first&&!KEEPIND.includes(c.dataset.k))delete IND[c.dataset.k];indTo(c,a,true)}
-document.addEventListener('pointerdown',e=>{const a=e.target.closest('.seg2[data-k=admt]>a,.seg2[data-k=auth]>a');if(!a||a.getAttribute('aria-pressed')==='true')return;const c=a.parentElement;c.querySelectorAll(':scope>a').forEach(x=>{if(x===a)x.setAttribute('aria-pressed','true');else x.removeAttribute('aria-pressed')});indTo(c,a,true)},true);
+document.addEventListener('pointerdown',e=>{const a=e.target.closest('.seg2[data-k=admt]>a,.seg2[data-k=auth]>a,.seg2[data-k=rqf]>button');if(!a||a.getAttribute('aria-pressed')==='true')return;const c=a.parentElement;c.querySelectorAll(':scope>a,:scope>button').forEach(x=>{if(x===a)x.setAttribute('aria-pressed','true');else x.removeAttribute('aria-pressed')});indTo(c,a,true)},true);
 document.addEventListener('pointerdown',e=>{const a=e.target.closest('.pill[data-k=nav]>a');if(!a||a.hasAttribute('aria-current'))return;const c=a.parentElement;c.querySelectorAll(':scope>a').forEach(x=>{if(x===a)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});indTo(c,a,true)},true);
 function busy(v){document.body.style.cursor=v?'progress':'';document.querySelectorAll('[data-rq],[data-ca]').forEach(b=>{if(b.tagName==='BUTTON')b.disabled=!!v})}
-function setApp(html){const ap=$('#app'),keep=[...ap.querySelectorAll('[data-k=admt],[data-k=auth]')];ap.innerHTML=html;keep.forEach(o=>{const n=ap.querySelector('[data-k='+o.dataset.k+']');if(!n)return;const na=[...n.querySelectorAll(':scope>a')],oa=[...o.querySelectorAll(':scope>a')];if(oa.length!==na.length)return;oa.forEach((a,i)=>{const v=na[i].getAttribute('aria-pressed');if(v==null)a.removeAttribute('aria-pressed');else a.setAttribute('aria-pressed',v);a.innerHTML=na[i].innerHTML});n.replaceWith(o)})}
+function setApp(html){const ap=$('#app'),keep=[...ap.querySelectorAll(KEEPIND.filter(k=>k!=='nav').map(k=>'[data-k='+k+']').join(','))];ap.innerHTML=html;keep.forEach(o=>{const n=ap.querySelector('[data-k='+o.dataset.k+']');if(!n)return;const na=[...n.querySelectorAll(':scope>a,:scope>button')],oa=[...o.querySelectorAll(':scope>a,:scope>button')];if(oa.length!==na.length)return;oa.forEach((a,i)=>{const v=na[i].getAttribute('aria-pressed');if(v==null)a.removeAttribute('aria-pressed');else a.setAttribute('aria-pressed',v);a.innerHTML=na[i].innerHTML});n.replaceWith(o)})}
 function syncAll(){document.querySelectorAll('[data-k]').forEach(placeInd)}
 function setHead(mode,v){const hd=$('#hd');
  if(hd.dataset.m!==mode){hd.dataset.m=mode;hd.className=mode==='pub'?'hpub':'';hd.innerHTML=mode==='pub'?'<div class="gw">'+ghead(v)+'</div>':appHead(v);delete IND.nav}
@@ -953,10 +954,10 @@ async function saveCourse(c0){if(!SEEDED)await seedAll();c0.upd=Date.now();const
 let adQ='',adM='';
 function vAdmin(){
  if(!admin)return '<section class="band"><h1>Gestione generale</h1><p class="txt">Questa sezione è riservata agli amministratori della piattaforma.</p></section>';
- if(!SEEDED)return '<section class="band"><h1>Gestione generale</h1>'+admTabs('c')+'<div class="panel gl" style="margin-top:20px;display:flex;gap:14px;align-items:center"><span class="spin"></span><span>Sto importando il catalogo attuale, un momento…</span></div></section>';
+ if(!SEEDED)return '<section class="band">'+admHead('c')+'<div class="panel gl" style="margin-top:20px;display:flex;gap:14px;align-items:center"><span class="spin"></span><span>Sto importando il catalogo attuale, un momento…</span></div></section>';
  const L=Object.values(DC).sort((a,b)=>{const o=STATIC.map(x=>x.id),i=o.indexOf(a.id),j=o.indexOf(b.id);return (i<0?-1:i)-(j<0?-1:j)||(b.upd||0)-(a.upd||0)});
  const ch=(v,l)=>'<button data-adm="'+v+'" aria-pressed="'+(adM===v)+'">'+l+'</button>';
- return '<section class="band"><div class="shead"><div><h1>Gestione generale</h1><p class="txt" style="margin:10px 0 0">Tutti i corsi del catalogo: dati della scheda, modalità, programma e, per l\'e-learning, moduli e sottomoduli con i video.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="adDemo">Corso di esempio</button><button class="btn" id="adNew">Nuovo corso</button></div></div>'+admTabs('c')+
+ return '<section class="band">'+admHead('c','<button class="btn ghost" id="adDemo">Corso di esempio</button><button class="btn" id="adNew">Nuovo corso</button>')+
  '<div class="frow" style="margin-top:22px"><label class="sbox gl" for="adq" style="min-width:min(100%,360px)">'+ic('search')+'<input type="text" id="adq" value="'+esc(adQ)+'" placeholder="Cerca un corso"></label><div class="seg2 gl" data-k="adm"><span class="ind"></span>'+ch('','Tutti')+ch('E-learning','E-learning')+ch('Videoconferenza','Videoconferenza')+ch('Aula','Aula')+ch('bozza','Bozze')+'</div></div>'+
  '<div class="scroll" style="margin-top:16px"><table class="stack" id="adt"><thead><tr><th>Corso</th><th>Modalità</th><th>Stato</th><th>Contenuti e-learning</th><th class="n">Aggiornato</th><th></th></tr></thead><tbody>'+
  L.map(c=>{const S2=subs(c),nv=S2.filter(x=>x.v).length,m=(c.mod||['E-learning']);return '<tr data-q="'+esc(((c.t||'')+' '+(c.cat||'')).toLowerCase())+'" data-m="'+esc(m.join('|')+(c.stato!=='pubblicato'?'|bozza':''))+'"><td data-l="Corso"><b style="font-weight:500">'+esc(c.t||'Corso senza titolo')+'</b><div class="note">'+esc(c.cat||'')+(c.ob?' · obbligatorio':'')+'</div></td><td data-l="Modalità"><div class="micons">'+m.map(x=>'<span title="'+x+'">'+ic(MIC[x]||'monitor')+'</span>').join('')+'</div></td><td data-l="Stato"><span class="tag '+(c.stato==='pubblicato'?'g':'')+'">'+(c.stato==='pubblicato'?'Pubblicato':'Bozza')+'</span></td><td data-l="Contenuti" class="note">'+(m.includes('E-learning')?(S2.length?(c.moduli||[]).length+' moduli · '+S2.length+' sottomoduli · '+nv+' video':'Da caricare'):'—')+'</td><td class="n" data-l="Aggiornato">'+esc(fmtD(c.upd))+'</td><td class="n" data-l=""><a class="btn ghost" href="#admin-'+esc(c.id)+'" style="min-height:40px">Modifica</a></td></tr>'}).join('')+
@@ -1470,13 +1471,14 @@ const pCorsi=v=>Object.entries((v&&v.corsi)||{}).filter(([k,x])=>x&&pc(k));
 const pStat=(k,x)=>{if(x.quiz&&x.quiz.ok)return 'ok';const n=Object.values(x.lez||{}).filter(l=>l&&(l.ok||l.sec)).length;return n?'run':'new'};
 const pDone=(k,x)=>x.es?nL(k):Object.values(x.lez||{}).filter(l=>l&&l.ok).length;
 const pSec=x=>x.es?(x.sec||0):Object.values(x.lez||{}).reduce((a,l)=>a+((l&&l.sec)||0),0);
-const admTabs=v=>'<div class="seg2 gl" data-k="admt" style="margin-top:18px"><span class="ind"></span><a href="#admin" '+(v==='c'?'aria-pressed="true"':'')+' class="tabl">Corsi</a><a href="#utenti" '+(v==='p'?'aria-pressed="true"':'')+' class="tabl">Iscritti</a></div>';
+const admHead=(v,right)=>'<h1>Gestione generale</h1><p class="txt" style="margin:10px 0 0">I corsi del catalogo e le persone iscritte alla piattaforma.</p><div class="admbar">'+admTabs(v)+'<div class="admact">'+(right||'')+'</div></div>';
+const admTabs=v=>'<div class="seg2 gl" data-k="admt"><span class="ind"></span><a href="#admin" '+(v==='c'?'aria-pressed="true"':'')+' class="tabl">Corsi</a><a href="#utenti" '+(v==='p'?'aria-pressed="true"':'')+' class="tabl">Iscritti</a></div>';
 function vUtenti(){
  if(!admin)return vAdmin();
  const L=people(),q=pQ.trim().toLowerCase();
  const p=L.find(x=>x.uid===pSel);
  const nIsc=L.reduce((a,x)=>a+pCorsi(x.v).filter(([k,c])=>!c.es).length,0),nOk=L.reduce((a,x)=>a+pCorsi(x.v).filter(([k,c])=>c.quiz&&c.quiz.ok).length,0);
- return '<section class="band"><h1>Iscritti</h1>'+admTabs('p')+
+ return '<section class="band">'+admHead('p')+
  '<div class="kpis" style="margin-top:20px"><div class="kpi"><b>'+L.length+'</b><span>persone registrate</span></div><div class="kpi"><b>'+nIsc+'</b><span>iscrizioni ai corsi</span></div><div class="kpi"><b>'+nOk+'</b><span>corsi completati</span></div></div>'+
  (!db?'<p class="note" style="margin-top:12px">Anteprima: senza accesso vedi solo il tuo profilo di prova.</p>':'')+
  '<div class="adm pw"><div><label class="sbox gl" for="pq" style="margin-top:4px">'+ic('search')+'<input type="text" id="pq" value="'+esc(pQ)+'" placeholder="Cerca per nome o email"></label>'+
