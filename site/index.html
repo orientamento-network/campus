@@ -27,6 +27,11 @@
 .legal{padding:clamp(22px,3vw,40px)}.legal .legs{scroll-margin-top:20px}.legal .legs+.legs{margin-top:28px;padding-top:24px;border-top:1px solid var(--ln)}.legal h2{font-size:22px;font-weight:500;margin:0 0 10px}.legal p,.legal li{line-height:1.65;color:light-dark(#3a3a3d,#d6d5d3)}.legal ul{padding-left:20px;display:grid;gap:6px}.legal a{color:var(--acc)}
 @media(max-width:860px){.legw{grid-template-columns:minmax(0,1fr)}.legtoc{position:static}}
 .ck a{color:var(--acc)}
+.rqn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;margin-left:4px}
+.rql{display:grid;gap:14px;margin-top:18px}.rq{display:grid;gap:12px}.rq.new{border-left:4px solid var(--acc)}.rqh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.rqh b{font-weight:500;font-size:17px}
+.rqk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 18px}.rqk span{display:block;font-size:12px;color:var(--mut)}.rqk b{font-weight:400;overflow-wrap:anywhere}.rqk a{color:var(--acc)}
+.rqm{margin:0;padding:12px 14px;border-radius:14px;background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.04));white-space:pre-wrap;line-height:1.6}
+.rq .pact{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 </style>
 <style>
 /* VOICE everyday learning, calm and exact, for workers and employers
@@ -571,7 +576,6 @@ select:disabled{opacity:.55;cursor:default}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
-<form name="contatti" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="nome"><input name="azienda"><input name="email"><input name="telefono"><input name="corso"><input name="partecipanti"><input name="modalita"><input name="sede"><textarea name="messaggio"></textarea><input name="privacy"><input name="pagina"></form>
 <div class="bgs" id="bgs" hidden></div>
 <div id="hd"></div>
 <div class="banner" id="banner" hidden><div class="wrap" id="bannerTxt"></div></div>
@@ -875,7 +879,7 @@ function setHead(mode,v){const hd=$('#hd');
 addEventListener('resize',()=>{const g=document.querySelector('#hd.hpub .ghead');if(g)document.documentElement.style.setProperty('--hh',g.offsetHeight+'px');syncAll()});
 if(document.fonts)document.fonts.ready.then(()=>{const g=document.querySelector('#hd.hpub .ghead');if(g)document.documentElement.style.setProperty('--hh',g.offsetHeight+'px');syncAll()});
 function banner(t){bmsg=t;$('#bannerTxt').textContent=t;$('#banner').hidden=!t||!isApp()}
-const isApp=()=>/^(corsi|corso|percorso|tutor|admin|utenti|profilo|admin-[a-z0-9-]+|(corso|test|attestato)-[a-z0-9-]+|lezione-[a-z0-9-]+-\d+)$/.test(location.hash.slice(1));
+const isApp=()=>/^(corsi|corso|percorso|tutor|admin|utenti|richieste|profilo|admin-[a-z0-9-]+|(corso|test|attestato)-[a-z0-9-]+|lezione-[a-z0-9-]+-\d+)$/.test(location.hash.slice(1));
 function logAccess(){if(!accLogged&&db&&uid){accLogged=1;if(!st.ev.length||Date.now()-(st.ev[0].ts||0)>18e5)log('Accesso alla piattaforma')}}
 function log(t,c){st.ev=[{t,ts:Date.now(),c:c||''},...st.ev].slice(0,200);save()}
 async function save(){
@@ -1041,18 +1045,53 @@ function vCondizioni(){
  return legPage('condizioni','Regole di utilizzo della piattaforma','Condizioni d\'uso','Le regole per usare Campus, seguire i corsi e ottenere gli attestati.',S.map(x=>x[0]),S.map(x=>legSec(x[0],x[1])).join(''));
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-legto]');if(!a)return;e.preventDefault();const s=document.querySelectorAll('.legal .legs')[+a.dataset.legto];if(s)s.scrollIntoView({behavior:'smooth',block:'start'})});
-/* Modulo "Scrivici": invio tramite Netlify Forms */
+/* Richieste dal modulo "Scrivici" (area admin) */
+let REQ=null,REQN=0,reqF='nuova',reqDel=null,reqLoading=false;
+async function loadReq(){if(!sb||!admin||reqLoading)return;reqLoading=true;try{const r=await sb.from('richieste').select('*').order('created_at',{ascending:false}).limit(500);if(!r.error){REQ=r.data||[];REQN=REQ.filter(x=>x.stato==='nuova').length}else REQ={err:r.error.message}}catch(e){REQ={err:String(e)}}reqLoading=false}
+const reqBadge=()=>REQN?' <span class="rqn">'+REQN+'</span>':'';
+function vRichieste(){
+ if(!admin)return vAdmin();
+ const head='<section class="band"><div class="shead"><div><h1>Richieste dal sito</h1><p class="txt" style="margin:10px 0 0">Le richieste arrivate dal modulo "Scrivici" della pagina Sedi e contatti.</p></div><button class="btn ghost" type="button" data-rq="reload">Aggiorna</button></div>'+admTabs('r');
+ if(REQ===null){loadReq().then(()=>{if(location.hash==='#richieste')route()});return head+'<div class="panel gl" style="margin-top:20px;display:flex;gap:12px;align-items:center"><span class="spin"></span>Carico le richieste…</div></section>'}
+ if(REQ.err)return head+'<div class="panel gl" style="margin-top:20px"><p style="margin:0;color:var(--acc)">Non riesco a leggere le richieste. Se non l\'hai ancora fatto, esegui il file 08_richieste.sql su Supabase.</p><p class="note" style="margin:8px 0 0">'+esc(REQ.err)+'</p></div></section>';
+ const ch=(v,l,n)=>'<button data-rqf="'+v+'" aria-pressed="'+(reqF===v)+'">'+l+' <span class="note">'+n+'</span></button>';
+ const L=REQ.filter(x=>reqF==='tutte'||x.stato===reqF);
+ const fd=t=>new Date(t).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ const kv=(k,v)=>v?'<div><span>'+k+'</span><b>'+v+'</b></div>':'';
+ return head+'<div class="frow" style="margin-top:22px"><div class="seg2 gl" data-k="rqf"><span class="ind"></span>'+ch('nuova','Da gestire',REQN)+ch('gestita','Gestite',REQ.length-REQN)+ch('tutte','Tutte',REQ.length)+'</div></div>'+
+ '<div class="rql">'+(L.length?L.map(x=>{const sub=encodeURIComponent('Campus · '+(x.corso||'La tua richiesta')),id=x.id;
+  return '<article class="panel gl rq'+(x.stato==='nuova'?' new':'')+'"><div class="rqh"><div><b>'+esc(x.nome)+'</b>'+(x.azienda?' · '+esc(x.azienda):'')+'<div class="note">'+fd(x.created_at)+(x.stato==='gestita'&&x.gestita_at?' · gestita il '+fd(x.gestita_at):'')+'</div></div><span class="tag '+(x.stato==='nuova'?'y':'g')+'">'+(x.stato==='nuova'?'Da gestire':'Gestita')+'</span></div>'+
+  '<div class="rqk">'+kv('Corso',esc(x.corso||''))+kv('Sede',esc(x.sede||''))+kv('Modalità',esc(x.modalita||''))+kv('Partecipanti',esc(x.partecipanti||''))+kv('Email','<a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>')+kv('Telefono',x.telefono?'<a href="tel:'+esc(x.telefono.replace(/[^\d+]/g,''))+'">'+esc(x.telefono)+'</a>':'')+'</div>'+
+  (x.messaggio?'<p class="rqm">'+esc(x.messaggio)+'</p>':'')+
+  '<div class="pact"><a class="btn" href="mailto:'+esc(x.email)+'?subject='+sub+'">Rispondi via email</a>'+(x.stato==='nuova'?'<button class="btn ghost" type="button" data-rq="done" data-id="'+id+'">Segna come gestita</button>':'<button class="btn ghost" type="button" data-rq="open" data-id="'+id+'">Riporta da gestire</button>')+
+  (reqDel===id?'<span class="pconf">Eliminare la richiesta? <button class="lnk" type="button" data-rq="delY" data-id="'+id+'" style="color:var(--acc)">Sì</button> <button class="lnk" type="button" data-rq="no">No</button></span>':'<button class="lnk" type="button" data-rq="del" data-id="'+id+'" style="color:var(--acc)">Elimina</button>')+'</div></article>'}).join(''):'<div class="panel gl"><p class="note" style="margin:0">'+(reqF==='nuova'?'Nessuna richiesta da gestire.':'Nessuna richiesta.')+'</p></div>')+'</div></section>';
+}
+document.addEventListener('click',async e=>{
+ const f=e.target.closest('[data-rqf]');if(f){reqF=f.dataset.rqf;route();return}
+ const b=e.target.closest('[data-rq]');if(!b||!admin)return;e.preventDefault();const a=b.dataset.rq,id=+b.dataset.id;
+ if(a==='reload'){REQ=null;route();return}
+ if(a==='no'){reqDel=null;route();return}
+ if(a==='del'){reqDel=id;route();return}
+ busy(true);let r;
+ if(a==='done')r=await sb.from('richieste').update({stato:'gestita',gestita_at:new Date().toISOString(),gestita_da:SESSION.user.id}).eq('id',id);
+ else if(a==='open')r=await sb.from('richieste').update({stato:'nuova',gestita_at:null,gestita_da:null}).eq('id',id);
+ else if(a==='delY'){r=await sb.from('richieste').delete().eq('id',id);reqDel=null}
+ busy(false);if(r&&r.error)banner('Operazione non riuscita: '+r.error.message);
+ await loadReq();route();
+});
+/* Invio del modulo "Scrivici" */
 async function sendContact(){
  const g=i=>{const x=$('#'+i);return x?x.value.trim():''},err=$('#ferr');err.style.color='var(--acc)';
- if(!g('f-n'))return err.textContent='Inserisci nome e cognome.';
+ if(g('f-n').length<2)return err.textContent='Inserisci nome e cognome.';
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('f-e')))return err.textContent='Inserisci un indirizzo email valido.';
  if(!g('f-x')&&!g('f-c'))return err.textContent='Scegli un corso o scrivi un messaggio.';
  if(!$('#f-pr').checked)return err.textContent='Serve il consenso al trattamento dei dati.';
- const data={'form-name':'contatti','bot-field':g('f-bot'),nome:g('f-n'),azienda:g('f-a'),email:g('f-e').toLowerCase(),telefono:g('f-t'),corso:g('f-c')||'Richiesta generica',partecipanti:g('f-p'),modalita:g('f-m'),sede:g('f-s'),messaggio:g('f-x'),privacy:'Consenso prestato il '+new Date().toLocaleString('it-IT'),pagina:location.href};
+ const data={nome:g('f-n').slice(0,120),azienda:g('f-a').slice(0,160)||null,email:g('f-e').toLowerCase().slice(0,160),telefono:g('f-t').slice(0,40)||null,corso:(g('f-c')||'Richiesta generica').slice(0,200),partecipanti:g('f-p').slice(0,20)||null,modalita:g('f-m').slice(0,60)||null,sede:g('f-s').slice(0,80)||null,messaggio:g('f-x').slice(0,4000)||null,pagina:location.href.slice(0,300)};
+ const done=()=>{sent={nome:data.nome,az:data.azienda||'',corso:data.corso,email:data.email};route();scrollTo(0,0)};
+ if(g('f-bot'))return done();
  const btn=$('#cf button[type=submit]');if(btn)btn.disabled=true;err.style.color='var(--mut)';err.textContent='Invio in corso…';
- try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data).toString()});if(!r.ok)throw new Error(r.status);
-  sent={nome:data.nome,az:data.azienda,corso:data.corso,email:data.email,sede:data.sede};route();scrollTo(0,0)}
- catch(x){if(btn)btn.disabled=false;err.style.color='var(--acc)';err.textContent='Invio non riuscito. Riprova tra poco oppure chiamaci al '+LEG.tel+'.'}
+ try{if(!sb)throw new Error('offline');const r=await sb.from('richieste').insert(data);if(r.error)throw r.error;done()}
+ catch(x){if(btn)btn.disabled=false;err.style.color='var(--acc)';err.textContent='Invio non riuscito. Riprova tra poco oppure chiamaci al 090 9392041.'}
 }
 function adFilter(){const q=adQ.trim().toLowerCase();let n=0;document.querySelectorAll('#adt tbody tr').forEach(r=>{const ok=(!q||r.dataset.q.includes(q))&&(!adM||r.dataset.m.split('|').includes(adM));r.hidden=!ok;if(ok)n++});const e=$('#adEmpty');if(e)e.hidden=n>0}
 function fld(lab,html,wide){return '<div'+(wide?' class="wide"':'')+'><label>'+lab+'</label>'+html+'</div>'}
@@ -1363,6 +1402,7 @@ function route(){
  if(ml&&has(ml[1])){const id=ml[1],i=+ml[2]-1,k=cs(id);html=vLezione(id,i);v='corsi';if(AC[id]&&AC[id].L[i]&&!k.es){k.lez=k.lez||{};if(!k.lez[i])k.lez[i]={sec:0};startTimer(id,i);pv=[id,i];if(!k.lez[i].op){k.lez[i].op=1;log('Aperta lezione '+(i+1)+': '+AC[id].L[i].t,id)}}}
  else if(mo&&has(mo[2])){html={corso:vCorso,test:vTest,attestato:vAttestato}[mo[1]](mo[2]);v=mo[1]==='attestato'?'percorso':'corsi'}
  else if(h==='utenti'){html=vUtenti();v='utenti'}
+ else if(h==='richieste'){html=vRichieste();v='admin'}
  else if(h==='profilo'){html=vProfilo();v='profilo'}
  else if(h==='admin'||h.startsWith('admin-')&&!SEEDED){if(admin&&!SEEDED&&!db)seedAll().then(()=>route());html=vAdmin();v='admin';setTimeout(adFilter,0)}
  else if(h.startsWith('admin-')){html=vAdminEdit(h.slice(6));v='admin'}
@@ -1426,7 +1466,7 @@ const pCorsi=v=>Object.entries((v&&v.corsi)||{}).filter(([k,x])=>x&&pc(k));
 const pStat=(k,x)=>{if(x.quiz&&x.quiz.ok)return 'ok';const n=Object.values(x.lez||{}).filter(l=>l&&(l.ok||l.sec)).length;return n?'run':'new'};
 const pDone=(k,x)=>x.es?nL(k):Object.values(x.lez||{}).filter(l=>l&&l.ok).length;
 const pSec=x=>x.es?(x.sec||0):Object.values(x.lez||{}).reduce((a,l)=>a+((l&&l.sec)||0),0);
-const admTabs=v=>'<div class="seg2 gl" data-k="admt" style="margin-top:18px"><span class="ind"></span><a href="#admin" '+(v==='c'?'aria-pressed="true"':'')+' class="tabl">Corsi</a><a href="#utenti" '+(v==='p'?'aria-pressed="true"':'')+' class="tabl">Iscritti</a></div>';
+const admTabs=v=>'<div class="seg2 gl" data-k="admt" style="margin-top:18px"><span class="ind"></span><a href="#admin" '+(v==='c'?'aria-pressed="true"':'')+' class="tabl">Corsi</a><a href="#utenti" '+(v==='p'?'aria-pressed="true"':'')+' class="tabl">Iscritti</a><a href="#richieste" '+(v==='r'?'aria-pressed="true"':'')+' class="tabl">Richieste'+reqBadge()+'</a></div>';
 function vUtenti(){
  if(!admin)return vAdmin();
  const L=people(),q=pQ.trim().toLowerCase();
@@ -1610,7 +1650,7 @@ async function initApp(){
  uid=session.user.id;LOGGED=true;
  const me=await sb.from('profiles').select('role').eq('id',uid).maybeSingle();MYROLE=(me.data&&me.data.role)||'studente';
  try{const d=await db.doc('registro/'+uid).get();if(d.exists){const v=d.data();st={nome:v.nome,prof:v.prof,admAt:0,corsi:v.corsi||{},ev:v.ev||[]}}else PROFERR='Nessun profilo associato a questo account ('+(session.user.email||'')+').'}catch(e){PROFERR='Errore: '+((e&&e.message)||e)}
- admin=MYROLE==='admin';assets=admin?ASSETS:null;$('#hd').dataset.m='';
+ admin=MYROLE==='admin';assets=admin?ASSETS:null;if(admin)loadReq();$('#hd').dataset.m='';
  if(/^#?(accedi|registrati)?$/.test(location.hash)||/access_token|type=/.test(location.hash))history.replaceState(null,'',location.pathname+'#corsi');
  let firstSnap=true;db.collection('corsi').onSnapshot(snap=>{onCourses(snap);if(!SEEDED&&admin&&firstSnap){firstSnap=false;seedAll().then(()=>{if(/^#admin/.test(location.hash))route()})}},()=>{});
  if(admin){
