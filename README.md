@@ -15,3 +15,9 @@ Piattaforma di formazione su salute e sicurezza sul lavoro di **Orientamento Net
 | Pubblicazione del sito | Netlify, con dominio dello studio |
 
 Funzioni da portare in produzione: registrazione con conferma email e recupero password, ruoli (studente, tutor, amministratore), tracciamento registrato lato server, conservazione decennale del fascicolo, report di tracciamento PDF/CSV.
+
+## Configurazione
+
+- Supabase: progetto `campus`, URL `https://rzozvqtdpthptxeahucd.supabase.co` (chiave pubblica nel codice del sito).
+- `supabase/01_schema.sql` – tabelle, regole di accesso e registro eventi non modificabile. Da eseguire una volta nell'editor SQL.
+- `supabase/02_admin.sql` – assegna il ruolo di amministratore. Da eseguire dopo la prima registrazione.
