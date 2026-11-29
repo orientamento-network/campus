@@ -1116,9 +1116,9 @@ async function sendContact(){
  const btn=$('#cf button[type=submit]');if(btn)btn.disabled=true;err.style.color='var(--mut)';err.textContent='Invio in corso…';
  try{if(!sb)throw new Error('offline');const tk=await tsToken('cf');if(!tk)throw new Error('captcha');
   const f=await sb.functions.invoke('contatto',{body:{...data,token:tk}});tsReset('cf');
-  if(f.error){const st=f.error.context&&f.error.context.status;if(st===404){const r=await sb.from('richieste').insert(data);if(r.error)throw r.error}else throw f.error}
+  if(f.error){const st=f.error.context&&f.error.context.status;if(st===404){const r=await sb.from('richieste').insert(data);if(r.error)throw r.error}else{let d='';try{d=(await f.error.context.json()).error||''}catch(e){}throw new Error('funzione '+(st||'')+(d?' '+d:''))}}
   done()}
- catch(x){if(btn)btn.disabled=false;err.style.color='var(--acc)';err.textContent='Invio non riuscito. Riprova tra poco oppure chiamaci al 090 9392041.'}
+ catch(x){if(btn)btn.disabled=false;err.style.color='var(--acc)';err.textContent='Invio non riuscito. Riprova tra poco oppure chiamaci al 090 9392041. (Dettaglio: '+((x&&x.message)||x)+')';try{console.warn('contatto',x)}catch(e){}}
 }
 function vCookie(){
  const row=(n,t,f,d)=>'<tr><td data-l="Nome"><code>'+n+'</code></td><td data-l="Tipo">'+t+'</td><td data-l="A cosa serve">'+f+'</td><td data-l="Durata">'+d+'</td></tr>';
