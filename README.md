@@ -20,4 +20,10 @@ Funzioni da portare in produzione: registrazione con conferma email e recupero p
 
 - Supabase: progetto `campus`, URL `https://rzozvqtdpthptxeahucd.supabase.co` (chiave pubblica nel codice del sito).
 - `supabase/01_schema.sql` – tabelle, regole di accesso e registro eventi non modificabile. Da eseguire una volta nell'editor SQL.
+- `supabase/03_video.sql` – spazio per i video dei corsi (max 50 MB a file).
+- `supabase/04_permessi.sql` – permessi di base sulle tabelle.
 - `supabase/02_admin.sql` – assegna il ruolo di amministratore. Da eseguire dopo la prima registrazione.
+
+## Sito
+
+- `site/` – il sito pubblicato (Netlify, configurato da `netlify.toml`).
