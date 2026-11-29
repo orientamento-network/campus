@@ -587,6 +587,9 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .frow>.seg2{justify-content:center}
 .seg2.gl,.seg2{background:light-dark(rgba(118,118,128,.13),rgba(118,118,128,.26))!important;border-color:transparent!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.seg2 .ind{background:light-dark(#fff,#5b5b60)!important;box-shadow:0 3px 10px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08)!important}.seg2 button,.seg2 .tabl,.seg2 button[aria-pressed=true],.seg2 .tabl[aria-pressed=true]{color:var(--ink)!important;transition:none!important}.seg2 button[aria-pressed=true] .note{color:var(--mut)!important}
 .tsbox{min-height:0}.tsbox:has(iframe){margin:4px 0}
+#feat{touch-action:pan-y}#feat.swl>*{animation:swl .38s cubic-bezier(.22,1,.36,1)}#feat.swr>*{animation:swr .38s cubic-bezier(.22,1,.36,1)}
+@keyframes swl{from{opacity:.3;transform:translateX(28px)}}@keyframes swr{from{opacity:.3;transform:translateX(-28px)}}
+@media(max-width:600px){.ht .eyb{flex-wrap:nowrap;white-space:nowrap;font-size:min(10.5px,2.85vw);letter-spacing:.14em;gap:min(10px,2.2vw);padding:8px 14px;max-width:100%}.ht .eyb i{width:min(14px,3vw)}.ptitle .eyb{letter-spacing:.16em;font-size:11px;gap:8px}}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -1145,6 +1148,13 @@ function tsMount(){const els=[...document.querySelectorAll('[data-ts]')].filter(
 async function tsToken(k){try{await tsLoad()}catch(e){return ''}const el=document.querySelector('[data-ts="'+k+'"]');if(el&&!el.dataset.tsid)tsMount();
  for(let i=0;i<40;i++){const id=TSW[k];const t=id!=null&&window.turnstile?turnstile.getResponse(id):'';if(t)return t;await new Promise(r=>setTimeout(r,250))}return ''}
 function tsReset(k){try{if(TSW[k]!=null&&window.turnstile)turnstile.reset(TSW[k])}catch(e){}}
+
+/* In evidenza: scorrimento con il dito a destra e sinistra */
+(()=>{let x0=null,y0=0,t0=0;
+ document.addEventListener('touchstart',e=>{const f=e.target.closest&&e.target.closest('#feat');if(!f||e.touches.length!==1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+ document.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.3||Date.now()-t0>800)return;
+  const f=$('#feat');if(!f)return;const d=dx<0?1:-1;fi=(fi+d+FEAT.length)%FEAT.length;f.innerHTML=featHTML();f.classList.remove('swl','swr');void f.offsetWidth;f.classList.add(d>0?'swl':'swr')},{passive:true});
+})();
 function adFilter(){const q=adQ.trim().toLowerCase();let n=0;document.querySelectorAll('#adt tbody tr').forEach(r=>{const ok=(!q||r.dataset.q.includes(q))&&(!adM||r.dataset.m.split('|').includes(adM));r.hidden=!ok;if(ok)n++});const e=$('#adEmpty');if(e)e.hidden=n>0}
 function fld(lab,html,wide){return '<div'+(wide?' class="wide"':'')+'><label>'+lab+'</label>'+html+'</div>'}
 const inp=(path,val,ph,type)=>'<input type="'+(type||'text')+'" data-ed="'+path+'" value="'+esc(val??'')+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>';
@@ -1617,7 +1627,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button,tr[data-r],tr[data-pu],[data-cat],[data-ob],[data-search]');if(!t)return;
  if(t.id==='logout'){doLogout();return}
  if(t.id==='lForgot'){doForgot();return}
- if(t.dataset.fs){fi=(fi+(+t.dataset.fs)+FEAT.length)%FEAT.length;$('#feat').innerHTML=featHTML();return}
+ if(t.dataset.fs){fi=(fi+(+t.dataset.fs)+FEAT.length)%FEAT.length;const f=$('#feat');f.innerHTML=featHTML();f.classList.remove('swl','swr');void f.offsetWidth;f.classList.add(+t.dataset.fs>0?'swl':'swr');return}
  if(t.id==='adNew'||t.id==='adDemo'){const c=t.id==='adNew'?newCourse():demoCourse();ed=c;saveCourse(c).then(()=>{location.hash='admin-'+c.id});return}
  if(t.dataset.act){adminAct(t.dataset.act,t);return}
  if(t.dataset.dl){const p=people().find(x=>x.uid===t.dataset.u);if(!p)return;const o=t.innerHTML;t.disabled=true;t.textContent='Preparo…';(t.dataset.dl==='pdf'?reportPdf(p,t.dataset.k):reportCsv(p,t.dataset.k)).finally(()=>{t.disabled=false;t.innerHTML=o});return}
