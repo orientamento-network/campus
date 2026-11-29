@@ -1,0 +1,9 @@
+{
+  "name": "campus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Campus – piattaforma di formazione di Orientamento Network s.r.l.",
+  "scripts": {
+    "build": "echo \"Sito statico: nessuna compilazione necessaria\""
+  }
+}
