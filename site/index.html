@@ -34,6 +34,12 @@
 .rq .pact{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .admbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-top:18px}.admact{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:600px){.ghead #hdLogin:not(.in){font-size:14px;gap:8px;padding:4px 4px 4px 16px}}
+
+.lgs{display:none}
+@media(max-width:600px){.hpub .ghead .pill{justify-content:space-between;overflow:hidden;padding:5px;gap:0}.hpub .ghead .pill a{padding:9px min(9px,1.7vw);font-size:min(13.5px,3.25vw);flex:none}.lgl{display:none}.lgs{display:inline}}
+.pill.ovl{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34px);mask-image:linear-gradient(90deg,transparent 0,#000 34px)}
+.pill.ovr{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 34px);mask-image:linear-gradient(270deg,transparent 0,#000 34px)}
+.pill.ovl.ovr{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%)}
 </style>
 <style>
 /* VOICE everyday learning, calm and exact, for workers and employers
@@ -702,7 +708,7 @@ const icOf=c=>c.i||({casco:'helmet',agg:'refresh',gilet:'vest',dl:c.cat==='Dirig
 const MIC={'E-learning':'monitor','Videoconferenza':'video','Aula':'pin'};
 const thumb=(c,lab)=>{const t=tone[c.cat]||tone.Tutti;return '<div class="thumb" style="background:linear-gradient(140deg,'+t[0]+','+t[1]+')">'+(lab?'<span class="lab">'+lab+'</span>':'')+'<span class="cb">'+ic(icOf(c))+'</span></div>'};
 const ccard=c=>'<a class="cc gl" href="#scheda-'+c.id+'">'+thumb(c)+'<div class="bd"><span class="badge '+(c.ob?'ob':'')+'">'+(c.ob?ic('shield')+'Obbligatorio':'Approfondimento')+'</span><h3>'+c.t+'</h3><p>'+c.d+'</p><div class="cmeta"><span>'+ic('clock')+hlab(c)+'</span><span>'+ic('users')+c.cat+'</span></div><div class="cfoot"><div class="micons">'+c.mod.map(m=>'<span title="'+m+'">'+ic(MIC[m])+'</span>').join('')+'</div><span class="cb sm dk">'+ic('ur')+'</span></div></div></a>';
-const NAV=[['home','Home'],['catalogo','Catalogo'],['elearning','E-learning'],['calendario','Calendario'],['sedi','Sedi e contatti']];
+const NAV=[['home','Home'],['catalogo','Catalogo'],['elearning','E-learning'],['calendario','Calendario'],['sedi','<span class="lgl">Sedi e contatti</span><span class="lgs">Contatti</span>']];
 const ghead=v=>'<header class="ghead"><a class="logo" href="#home" aria-label="Campus, home"><img src="logo-campus.svg" alt="Campus" width="118" height="42"></a><nav class="pill gl" aria-label="Sito" data-k="nav"><span class="ind" aria-hidden="true"></span>'+NAV.map(([h,l])=>'<a href="#'+h+'"'+(v===h?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav><a class="cb gl" href="#catalogo" data-search="1" aria-label="Cerca un corso">'+ic('search')+'</a><a class="dpill" href="#corsi" id="hdLogin">'+(LOGGED&&st.prof?'Area riservata':'Accedi')+'<span class="cb">'+ic('user')+'</span></a></header>';
 const FEAT=['lav-gen','lav-basso','dl-sens','rumore','quota'];let fi=0;
 function featHTML(){const F2=FEAT.filter(id=>P.find(p=>p.id===id));if(!F2.length)F2.push(P[0].id);fi=fi%F2.length;const c=P.find(p=>p.id===F2[fi]);return thumb(c,'In evidenza')+'<div class="fcol"><div class="fhead"><h3>'+({'lav-basso':'Lavoratori, rischio basso','lav-gen':'Formazione generale lavoratori'}[c.id]||c.t)+'</h3><span class="note fcount">0'+(fi+1)+' / 0'+FEAT.length+'</span></div><p>'+c.d+'</p><a class="lpill" href="#scheda-'+c.id+'">Vedi il corso '+ic('ar')+'</a><div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px"><div class="dots">'+FEAT.map((_,i)=>'<i class="'+(i===fi?'on':'')+'"></i>').join('')+'</div><div style="display:flex;gap:8px"><button class="cb sm" data-fs="-1" aria-label="Precedente">'+ic('al')+'</button><button class="cb sm dk" data-fs="1" aria-label="Successivo">'+ic('ar')+'</button></div></div></div>'}
@@ -876,7 +882,12 @@ document.addEventListener('pointerdown',e=>{const a=e.target.closest('.seg2[data
 document.addEventListener('pointerdown',e=>{const a=e.target.closest('.pill[data-k=nav]>a');if(!a||a.hasAttribute('aria-current'))return;const c=a.parentElement;c.querySelectorAll(':scope>a').forEach(x=>{if(x===a)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});indTo(c,a,true)},true);
 function busy(v){document.body.style.cursor=v?'progress':'';document.querySelectorAll('[data-rq],[data-ca]').forEach(b=>{if(b.tagName==='BUTTON')b.disabled=!!v})}
 function setApp(html){const ap=$('#app'),keep=[...ap.querySelectorAll(KEEPIND.filter(k=>k!=='nav').map(k=>'[data-k='+k+']').join(','))];ap.innerHTML=html;keep.forEach(o=>{const n=ap.querySelector('[data-k='+o.dataset.k+']');if(!n)return;const na=[...n.querySelectorAll(':scope>a,:scope>button')],oa=[...o.querySelectorAll(':scope>a,:scope>button')];if(oa.length!==na.length)return;oa.forEach((a,i)=>{const v=na[i].getAttribute('aria-pressed');if(v==null)a.removeAttribute('aria-pressed');else a.setAttribute('aria-pressed',v);a.innerHTML=na[i].innerHTML});n.replaceWith(o)})}
-function syncAll(){document.querySelectorAll('[data-k]').forEach(placeInd)}
+function syncAll(){document.querySelectorAll('[data-k]').forEach(placeInd);ovAll()}
+/* Barre scorrevoli: sfumatura sui lati dove c'è altro da vedere, e piccolo accenno di scorrimento la prima volta */
+function ovUpd(c){const l=c.scrollLeft>4,r=c.scrollLeft+c.clientWidth<c.scrollWidth-4;c.classList.toggle('ovl',l);c.classList.toggle('ovr',r)}
+function ovAll(){document.querySelectorAll('.pill,.seg2').forEach(c=>{if(!c._ov){c._ov=1;c.addEventListener('scroll',()=>ovUpd(c),{passive:true})}ovUpd(c);
+ if(c.classList.contains('ovr')&&!c.classList.contains('ovl')&&!c._hint&&!matchMedia('(prefers-reduced-motion: reduce)').matches){c._hint=1;let seen=0;try{seen=+sessionStorage.getItem('navhint')||0}catch(e){}if(seen<2){try{sessionStorage.setItem('navhint',seen+1)}catch(e){}setTimeout(()=>{if(c.scrollLeft<4){c.scrollTo({left:60,behavior:'smooth'});setTimeout(()=>c.scrollTo({left:0,behavior:'smooth'}),650)}},900)}}})}
+
 function setHead(mode,v){const hd=$('#hd');
  if(hd.dataset.m!==mode){hd.dataset.m=mode;hd.className=mode==='pub'?'hpub':'';hd.innerHTML=mode==='pub'?'<div class="gw">'+ghead(v)+'</div>':appHead(v);delete IND.nav}
  else hd.querySelectorAll('.pill a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
