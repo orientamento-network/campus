@@ -1,0 +1,112 @@
+// Campus · funzione "iscrizione"
+// Chiamata dal sito quando una persona viene iscritta a un corso (da sola o dall'amministratore).
+// Invia l'email di iscrizione alla persona e, se si è iscritta da sola, un avviso a campus@.
+// Ogni iscrizione viene notificata una sola volta (colonna enrollments.notificata_at).
+// Segreti richiesti: GMAIL_USER, GMAIL_APP_PASSWORD. "Verify JWT" va disattivato:
+// la funzione controlla da sola chi la chiama.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import nodemailer from "npm:nodemailer@6.9.16";
+
+const SITO = "https://campus-orientamento.netlify.app";
+const LOGO = SITO + "/logo-campus.png";
+const SEGRETERIA = "campus@orientamento-group.com";
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+const esc = (x: unknown) =>
+  String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+const dataIt = (d: Date) => d.toLocaleDateString("it-IT", { day: "2-digit", month: "long", year: "numeric", timeZone: "Europe/Rome" });
+
+// Stessa grafica delle email di accesso
+const F = "font-family:Helvetica,Arial,sans-serif";
+function layout(titolo: string, corpo: string) {
+  return `<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f1ede6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1ede6"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td style="padding:0 8px 20px"><img src="${LOGO}" width="150" height="54" alt="Campus" style="display:block;border:0"></td></tr>
+<tr><td style="background:#ffffff;border:1px solid #e7e1d6;border-radius:22px;padding:34px 32px">
+<div style="width:44px;height:4px;background:#c42424;border-radius:4px;margin-bottom:22px"></div>
+<h1 style="margin:0 0 14px;${F};font-size:22px;line-height:1.3;color:#1b1b1b">${titolo}</h1>${corpo}</td></tr>
+<tr><td style="padding:22px 8px 0;${F};font-size:12px;line-height:1.7;color:#8a8a8a"><strong style="color:#5a5a5a">Orientamento Network s.r.l.</strong> · Piazza XXV Aprile 7, 98057 Milazzo (ME) · Tel. 090 9392041<br>Formazione accreditata con Orientamento Group s.r.l. · <a href="${SITO}" style="color:#c42424">${SITO.replace("https://", "")}</a></td></tr>
+</table></td></tr></table></body></html>`;
+}
+const btn = (url: string, txt: string) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0"><tr><td style="background:#c42424;border-radius:999px"><a href="${url}" style="display:inline-block;padding:13px 28px;${F};font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none">${txt}</a></td></tr></table>`;
+
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  try {
+    const { user_id, course_id } = await req.json();
+    if (typeof user_id !== "string" || typeof course_id !== "string") return json({ error: "dati" }, 400);
+    let key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (!key) { try { key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default ?? ""; } catch (_) { /* */ } }
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, key, { auth: { persistSession: false } });
+
+    // Chi sta chiamando? Deve essere la persona iscritta o un amministratore
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    const { data: u } = await sb.auth.getUser(token);
+    const caller = u?.user?.id;
+    if (!caller) return json({ error: "accesso" }, 401);
+    if (caller !== user_id) {
+      const { data: me } = await sb.from("profiles").select("role").eq("id", caller).maybeSingle();
+      if (me?.role !== "admin") return json({ error: "permesso" }, 403);
+    }
+
+    const { data: en } = await sb.from("enrollments").select("enrolled_at, enrolled_by, modalita, notificata_at").eq("user_id", user_id).eq("course_id", course_id).maybeSingle();
+    if (!en) return json({ error: "iscrizione non trovata" }, 404);
+    if (en.notificata_at) return json({ ok: true, gia: true });
+    const { data: pr } = await sb.from("profiles").select("nome, cognome, email, azienda").eq("id", user_id).maybeSingle();
+    const { data: co } = await sb.from("courses").select("titolo, data").eq("id", course_id).maybeSingle();
+    if (!pr?.email || !co) return json({ error: "dati mancanti" }, 404);
+
+    const d = (co.data ?? {}) as Record<string, unknown>;
+    const titolo = (co.titolo || d.t || "Corso") as string;
+    const gg = parseInt(String(d.scad ?? ""), 10) > 0 ? parseInt(String(d.scad), 10) : 90;
+    const scad = new Date(new Date(en.enrolled_at).getTime() + gg * 864e5);
+    const durata = (d.hl || (d.h ? d.h + " ore" : "")) as string;
+    const elearning = (en.modalita || "E-learning") === "E-learning";
+    const nome = [pr.nome, pr.cognome].filter(Boolean).join(" ");
+
+    const user = Deno.env.get("GMAIL_USER"), pass = Deno.env.get("GMAIL_APP_PASSWORD");
+    if (!user || !pass) return json({ error: "email non configurate" }, 500);
+    const tx = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass: pass.replace(/\s/g, "") } });
+    const from = `"Campus · Orientamento" <${user}>`;
+    const P = (t: string) => `<p style="margin:12px 0 0;${F};font-size:15px;line-height:1.6;color:#3a3a3a">${t}</p>`;
+    const riga = (k: string, v: string) => v ? `<tr><td style="padding:7px 12px 7px 0;color:#8a8a8a;width:150px;border-top:1px solid #eee8df">${k}</td><td style="padding:7px 0;color:#1b1b1b;border-top:1px solid #eee8df">${esc(v)}</td></tr>` : "";
+
+    // 1. Email alla persona iscritta
+    await tx.sendMail({
+      from, to: pr.email, replyTo: SEGRETERIA,
+      subject: `Sei iscritto al corso ${titolo} · Campus`,
+      html: layout(`Ciao ${esc(pr.nome || "")}, sei iscritto al corso`,
+        `<p style="margin:0;${F};font-size:18px;line-height:1.4;color:#1b1b1b"><b>${esc(titolo)}</b></p>` +
+        `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:16px 0 0;${F};font-size:14px;line-height:1.5">` +
+        riga("Modalità", en.modalita || "E-learning") + riga("Durata", durata) + riga("Da completare entro", dataIt(scad) + ` (${gg} giorni)`) + `</table>` +
+        (elearning ? P("Come funziona: guarda i video nell'ordine previsto (non è possibile saltare in avanti), rispondi alle domande di verifica e, se richiesto, conferma di essere presente quando compare l'avviso. Al termine si sblocca il test finale e, superato il test, scarichi l'attestato.") : "") +
+        btn(`${SITO}/#corso-${encodeURIComponent(course_id)}`, elearning ? "Inizia il corso" : "Vedi il corso") +
+        `<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #eee8df;${F};font-size:13px;line-height:1.6;color:#6b6b6b">Per domande puoi rispondere a questa email o chiamare il 090 9392041.</p>`),
+    });
+    // 2. Avviso alla segreteria se la persona si è iscritta da sola
+    if (!en.enrolled_by || en.enrolled_by === user_id) {
+      await tx.sendMail({
+        from, to: SEGRETERIA, replyTo: pr.email,
+        subject: `Nuova iscrizione: ${nome} · ${titolo}`,
+        html: layout("Nuova iscrizione a un corso",
+          `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 0;${F};font-size:14px;line-height:1.5">` +
+          riga("Persona", nome) + riga("Email", pr.email) + riga("Azienda", pr.azienda || "") + riga("Corso", titolo) + riga("Modalità", en.modalita || "") + riga("Da completare entro", dataIt(scad)) + `</table>` +
+          btn(`${SITO}/#admin-${encodeURIComponent(course_id)}`, "Apri il corso in Campus")),
+      });
+    }
+    await sb.from("enrollments").update({ notificata_at: new Date().toISOString() }).eq("user_id", user_id).eq("course_id", course_id);
+    return json({ ok: true });
+  } catch (e) {
+    console.error(e);
+    return json({ error: String(e) }, 500);
+  }
+});
