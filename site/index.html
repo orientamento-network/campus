@@ -1155,6 +1155,7 @@ function route(){
   return;
  }
  if(!READY){trackSession('');document.body.className='pub';setHead('pub','');$('#app').className='';$('#app').innerHTML=pframe('','Area riservata','Un momento…','')+'<section class="gw gsec"><div class="panel gl" style="display:flex;gap:12px;align-items:center"><span class="spin"></span>Caricamento del tuo profilo…</div></section>';$('#ft').innerHTML=pubFoot;return}
+ if(LOGGED&&!st.prof){trackSession('');document.body.className='pub';setHead('pub','');$('#app').className='';$('#app').innerHTML=pframe('','Area riservata','Profilo non caricato','')+'<section class="gw gsec"><div class="panel gl" style="display:grid;gap:12px;justify-items:start"><b>Hai effettuato l\'accesso, ma non riesco a caricare il tuo profilo.</b><p class="note" style="margin:0">'+esc(PROFERR||'Profilo non trovato.')+'</p><button class="btn" id="logout">Esci e riprova</button></div></section>';$('#ft').innerHTML=pubFoot;return}
  if(!st.prof||!LOGGED){after=h;location.replace(st.prof?'#accedi':'#registrati');return}
  if(edDirty&&ed&&h!=='admin-'+ed.id)saveCourse(ed);
  let v=h,html,pv=null;const has=id=>{if(!st.corsi[id]&&AC[id]&&AC[id].dyn){st.corsi[id]={iscr:Date.now(),lez:{},quiz:null,tent:0,mod:'E-learning'};log('Iscrizione al corso',id)}return !!(st.corsi[id]&&pc(id))};
@@ -1361,14 +1362,15 @@ let navT=null;window.addEventListener('hashchange',()=>{const ap=$('#app'),ft=$(
 route();
 // ===== Collegamento a Supabase (versione online) =====
 const SB_URL='https://rzozvqtdpthptxeahucd.supabase.co',SB_KEY='sb_publishable_MNPE0uKhibri3wIDeIA5Cg_6-D2NuDW';
-let sb=null,SESSION=null,MYROLE='studente',RECOVERY=false;const CACHE={};
+let sb=null,SESSION=null,MYROLE='studente',RECOVERY=false,PROFERR='';const CACHE={};
 const jcp=o=>JSON.parse(JSON.stringify(o??null));
 const msOf=t=>t?new Date(t).getTime():0;
 const snapOf=(id,v)=>({id,exists:!!v,data:()=>v,metadata:{fromCache:false}});
 const tipoOf=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').split('_').slice(0,3).join('_')||'evento';
 async function loadReg(uids){
- let qp=sb.from('profiles').select('*'),qe=sb.from('enrollments').select('*'),qv=sb.from('events').select('id,user_id,course_id,testo,created_at').order('created_at',{ascending:false}).limit(5000);
+ let qp=sb.from('profiles').select('*'),qe=sb.from('enrollments').select('*'),qv=sb.from('events').select('id,user_id,course_id,testo,created_at');
  if(uids){qp=qp.in('id',uids);qe=qe.in('user_id',uids);qv=qv.in('user_id',uids)}
+ qv=qv.order('created_at',{ascending:false}).limit(5000);
  const [P1,E1,V1]=await Promise.all([qp,qe,qv]);if(P1.error)throw P1.error;
  const out={};
  (P1.data||[]).forEach(p=>{out[p.id]={nome:((p.nome||'')+' '+(p.cognome||'')).trim(),prof:{nome:p.nome||'',cognome:p.cognome||'',cf:p.cf||'',nascita:p.nascita||'',email:p.email||'',tel:p.tel||'',azienda:p.azienda||'',piva:p.piva||'',mansione:p.mansione||'',reg:msOf(p.created_at),privacy:msOf(p.privacy_at),termini:msOf(p.termini_at),mk:msOf(p.marketing_at),role:p.role},corsi:{},ev:[],ultimo:0}});
@@ -1411,7 +1413,7 @@ async function initApp(){
  if(!session){LOGGED=false;db.collection('corsi').onSnapshot(onCourses,()=>{});return}
  uid=session.user.id;LOGGED=true;
  const me=await sb.from('profiles').select('role').eq('id',uid).maybeSingle();MYROLE=(me.data&&me.data.role)||'studente';
- try{const d=await db.doc('registro/'+uid).get();if(d.exists){const v=d.data();st={nome:v.nome,prof:v.prof,admAt:0,corsi:v.corsi||{},ev:v.ev||[]}}}catch(e){banner('Non riesco a caricare il tuo profilo: ricarica la pagina.')}
+ try{const d=await db.doc('registro/'+uid).get();if(d.exists){const v=d.data();st={nome:v.nome,prof:v.prof,admAt:0,corsi:v.corsi||{},ev:v.ev||[]}}else PROFERR='Nessun profilo associato a questo account ('+(session.user.email||'')+').'}catch(e){PROFERR='Errore: '+((e&&e.message)||e)}
  admin=MYROLE==='admin';assets=admin?ASSETS:null;$('#hd').dataset.m='';
  if(/^#?(accedi|registrati)?$/.test(location.hash)||/access_token|type=/.test(location.hash))history.replaceState(null,'',location.pathname+'#corsi');
  let firstSnap=true;db.collection('corsi').onSnapshot(snap=>{onCourses(snap);if(!SEEDED&&admin&&firstSnap){firstSnap=false;seedAll().then(()=>{if(/^#admin/.test(location.hash))route()})}},()=>{});
