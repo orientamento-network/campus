@@ -23,6 +23,7 @@ Funzioni da portare in produzione: registrazione con conferma email e recupero p
 - `supabase/03_video.sql` – spazio per i video dei corsi (max 50 MB a file).
 - `supabase/04_permessi.sql` – permessi di base sulle tabelle.
 - `supabase/05_nascita.sql` – sesso e luogo di nascita nel profilo.
+- `supabase/06_blocco_anagrafica.sql` – dati anagrafici bloccati dopo la registrazione, email sincronizzata dopo la conferma.
 - `supabase/email/` – modelli email in italiano da incollare in Supabase.
 - `supabase/02_admin.sql` – assegna il ruolo di amministratore. Da eseguire dopo la prima registrazione.
 
