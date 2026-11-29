@@ -11,3 +11,6 @@ alter default privileges in schema public grant usage, select on sequences to se
 -- Verifica: deve comparire la nuova colonna
 select column_name from information_schema.columns
 where table_schema = 'public' and table_name = 'enrollments' and column_name = 'notificata_at';
+
+-- Email "corso completato" (inviata una sola volta)
+alter table public.enrollments add column if not exists completato_notificato_at timestamptz;

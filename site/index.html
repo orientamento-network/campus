@@ -1690,7 +1690,7 @@ async function writeReg(u,doc){
  const cor=doc.corsi||{};
  for(const [k,x] of Object.entries(cor)){if(!x||x.es)continue;const row={user_id:u,course_id:k,modalita:x.mod||'E-learning',progress:{lez:x.lez||{},tent:x.tent||0},quiz:x.quiz||null,attempts:x.att||[]};
   const o=(old.corsi||{})[k];if(o&&JSON.stringify({m:o.mod,l:o.lez,t:o.tent,q:o.quiz,a:o.att})===JSON.stringify({m:x.mod,l:x.lez||{},t:x.tent||0,q:x.quiz||null,a:x.att||[]}))continue;
-  if(!o)row.enrolled_by=me;const r=await sb.from('enrollments').upsert(row,{onConflict:'user_id,course_id'});if(r.error)errs.push(r.error);else if(!o)sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k}}).catch(()=>{})}
+  if(!o)row.enrolled_by=me;const r=await sb.from('enrollments').upsert(row,{onConflict:'user_id,course_id'});if(r.error)errs.push(r.error);else{if(!o)sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k}}).catch(()=>{});if(x.quiz&&x.quiz.ok&&!(o&&o.quiz&&o.quiz.ok))setTimeout(()=>sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k,tipo:'completato'}}).catch(()=>{}),o?0:4000)}}
  for(const k of Object.keys(old.corsi||{}))if(!cor[k]){const r=await sb.from('enrollments').delete().eq('user_id',u).eq('course_id',k);if(r.error)errs.push(r.error)}
  const nev=(doc.ev||[]).filter(e=>!e._id&&!e._sending).reverse();
  if(nev.length){nev.forEach(e=>e._sending=1);const r=await sb.from('events').insert(nev.map(e=>({user_id:u,course_id:e.c||null,tipo:tipoOf(e.t),testo:String(e.t).slice(0,500),actor:me}))).select('id');

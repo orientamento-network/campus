@@ -1,7 +1,8 @@
 // Campus · funzione "iscrizione"
-// Chiamata dal sito quando una persona viene iscritta a un corso (da sola o dall'amministratore).
-// Invia l'email di iscrizione alla persona e, se si è iscritta da sola, un avviso a campus@.
-// Ogni iscrizione viene notificata una sola volta (colonna enrollments.notificata_at).
+// Email legate a un'iscrizione, chiamata dal sito:
+//  tipo "iscrizione" (predefinito): email alla persona e, se si è iscritta da sola, avviso a campus@
+//  tipo "completato": corso completato (test superato): email alla persona con il link all'attestato e avviso a campus@
+// Ogni email parte una sola volta (colonne enrollments.notificata_at e completato_notificato_at).
 // Segreti richiesti: GMAIL_USER, GMAIL_APP_PASSWORD. "Verify JWT" va disattivato:
 // la funzione controlla da sola chi la chiama.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -42,7 +43,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   try {
-    const { user_id, course_id } = await req.json();
+    const { user_id, course_id, tipo } = await req.json();
     if (typeof user_id !== "string" || typeof course_id !== "string") return json({ error: "dati" }, 400);
     let key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     if (!key) { try { key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default ?? ""; } catch (_) { /* */ } }
@@ -58,9 +59,9 @@ Deno.serve(async (req) => {
       if (me?.role !== "admin") return json({ error: "permesso" }, 403);
     }
 
-    const { data: en } = await sb.from("enrollments").select("enrolled_at, enrolled_by, modalita, notificata_at").eq("user_id", user_id).eq("course_id", course_id).maybeSingle();
+    const { data: en } = await sb.from("enrollments").select("enrolled_at, enrolled_by, modalita, notificata_at, completato_notificato_at, quiz, progress").eq("user_id", user_id).eq("course_id", course_id).maybeSingle();
     if (!en) return json({ error: "iscrizione non trovata" }, 404);
-    if (en.notificata_at) return json({ ok: true, gia: true });
+    if (tipo === "completato" ? en.completato_notificato_at || !(en.quiz && (en.quiz as { ok?: unknown }).ok) : en.notificata_at) return json({ ok: true, gia: true });
     const { data: pr } = await sb.from("profiles").select("nome, cognome, email, azienda").eq("id", user_id).maybeSingle();
     const { data: co } = await sb.from("courses").select("titolo, data").eq("id", course_id).maybeSingle();
     if (!pr?.email || !co) return json({ error: "dati mancanti" }, 404);
@@ -79,6 +80,37 @@ Deno.serve(async (req) => {
     const from = `"Campus · Orientamento" <${user}>`;
     const P = (t: string) => `<p style="margin:12px 0 0;${F};font-size:15px;line-height:1.6;color:#3a3a3a">${t}</p>`;
     const riga = (k: string, v: string) => v ? `<tr><td style="padding:7px 12px 7px 0;color:#8a8a8a;width:150px;border-top:1px solid #eee8df">${k}</td><td style="padding:7px 0;color:#1b1b1b;border-top:1px solid #eee8df">${esc(v)}</td></tr>` : "";
+
+    if (tipo === "completato") {
+      const q = en.quiz as { score?: number; at?: number };
+      const quando = new Date(q.at || Date.now());
+      const lez = ((en.progress as { lez?: Record<string, { sec?: number }> })?.lez) ?? {};
+      const sec = Object.values(lez).reduce((a, l) => a + (l?.sec || 0), 0);
+      const ore = sec ? `${Math.floor(sec / 3600)} h ${Math.round((sec % 3600) / 60)} min` : "";
+      const punti = typeof q.score === "number" ? Math.round(q.score * 100) + "%" : "";
+      await tx.sendMail({
+        from, to: pr.email, replyTo: SEGRETERIA,
+        subject: `Hai completato il corso ${titolo} · Campus`,
+        html: layout(`Complimenti ${esc(pr.nome || "")}, hai completato il corso`,
+          `<p style="margin:0;${F};font-size:18px;line-height:1.4;color:#1b1b1b"><b>${esc(titolo)}</b></p>` +
+          `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:16px 0 0;${F};font-size:14px;line-height:1.5">` +
+          riga("Completato il", dataIt(quando)) + riga("Test finale", punti ? "superato con il " + punti : "superato") + riga("Tempo registrato", ore) + `</table>` +
+          P("Il tuo attestato è pronto: puoi scaricarlo quando vuoi dalla tua area riservata, dove resta sempre disponibile.") +
+          btn(`${SITO}/#attestato-${encodeURIComponent(course_id)}`, "Scarica l'attestato") +
+          `<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #eee8df;${F};font-size:13px;line-height:1.6;color:#6b6b6b">Ti avviseremo prima della scadenza dell'eventuale aggiornamento. Per domande puoi rispondere a questa email o chiamare il 090 9392041.</p>`),
+      });
+      await tx.sendMail({
+        from, to: SEGRETERIA, replyTo: pr.email,
+        subject: `Corso completato: ${nome} · ${titolo}${punti ? " · " + punti : ""}`,
+        html: layout("Corso completato",
+          `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 0;${F};font-size:14px;line-height:1.5">` +
+          riga("Persona", nome) + riga("Email", pr.email) + riga("Azienda", pr.azienda || "") + riga("Corso", titolo) +
+          riga("Completato il", dataIt(quando)) + riga("Test finale", punti) + riga("Tempo registrato", ore) + `</table>` +
+          btn(`${SITO}/#utenti`, "Apri gli iscritti in Campus")),
+      });
+      await sb.from("enrollments").update({ completato_notificato_at: new Date().toISOString() }).eq("user_id", user_id).eq("course_id", course_id);
+      return json({ ok: true });
+    }
 
     // 1. Email alla persona iscritta
     await tx.sendMail({
