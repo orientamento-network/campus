@@ -597,6 +597,10 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .pecall{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.pecall li{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--ln);border-radius:12px}.pecall li>span:first-child{flex:1;min-width:180px}
 .aspf{display:grid;gap:10px;margin-top:10px;padding-top:12px;border-top:1px dashed var(--ln)}.aspf input{accent-color:var(--acc)}
 @media(max-width:700px){.pecf{grid-template-columns:minmax(0,1fr)}}
+
+/* Barra area riservata: con le voci admin il pulsante "Torna al sito" diventa solo icona */
+@media(min-width:861px){.ahead.hadm{flex-wrap:nowrap}.ahead.hadm .dpill{padding:6px;min-height:48px;font-size:0;gap:0;flex:none}.ahead.hadm .pill{flex:0 1 auto;min-width:0}}
+@media(min-width:861px) and (max-width:1180px){.ahead.hadm .whon{display:none}.ahead.hadm .who{padding:4px}.ahead.hadm .pill a{padding-left:12px;padding-right:12px}}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -660,7 +664,7 @@ const CATS=['Lavoratori','Preposti','Dirigenti','Datori di lavoro'];
 const MODS=['E-learning','Videoconferenza','Aula'];
 const fmtH=h=>h<1?Math.round(h*60)+' min':h%1?Math.floor(h)+' h '+Math.round(h%1*60)+' min':h+' h';
 let F={cat:'',mod:'',ob:'',q:''},sent=null,pre='',preS='';
-const appHead=v=>'<div class="gw"><header class="ghead gl ahead"><a class="logo" href="#home" aria-label="Campus, torna al sito"><img src="logo-campus.svg" alt="Campus" width="118" height="42"></a><nav class="pill" aria-label="Area riservata" data-k="nav"><span class="ind" aria-hidden="true"></span>'+[['corsi','I miei corsi'],['percorso','Il mio percorso'],['tutor','Area tutor'],...(admin?[['admin','Gestione generale'],['richieste','Richieste'+reqBadge()],['pec','PEC'+pecBadge()]]:[])].map(([h,l])=>'<a href="#'+h+'"'+(v===h?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav><a class="who" href="#profilo" title="Il mio profilo"'+(v==='profilo'?' aria-current="page"':'')+'><span class="cb sm">'+ic('user')+'</span><span class="whon">'+esc((st.prof&&st.prof.nome)||'Profilo')+'</span></a><a class="dpill" href="#home">Torna al sito<span class="cb">'+ic('home')+'</span></a></header></div>';
+const appHead=v=>'<div class="gw"><header class="ghead gl ahead'+(admin?' hadm':'')+'"><a class="logo" href="#home" aria-label="Campus, torna al sito"><img src="logo-campus.svg" alt="Campus" width="118" height="42"></a><nav class="pill" aria-label="Area riservata" data-k="nav"><span class="ind" aria-hidden="true"></span>'+[['corsi','I miei corsi'],['percorso','Il mio percorso'],['tutor','Area tutor'],...(admin?[['admin','Gestione generale'],['richieste','Richieste'+reqBadge()],['pec','PEC'+pecBadge()]]:[])].map(([h,l])=>'<a href="#'+h+'"'+(v===h?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav><a class="who" href="#profilo" title="Il mio profilo"'+(v==='profilo'?' aria-current="page"':'')+'><span class="cb sm">'+ic('user')+'</span><span class="whon">'+esc((st.prof&&st.prof.nome)||'Profilo')+'</span></a><a class="dpill" href="#home" title="Torna al sito" aria-label="Torna al sito">Torna al sito<span class="cb">'+ic('home')+'</span></a></header></div>';
 const IC={
  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
