@@ -601,6 +601,9 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 /* Barra area riservata: con le voci admin il pulsante "Torna al sito" diventa solo icona */
 @media(min-width:861px){.ahead.hadm{flex-wrap:nowrap}.ahead.hadm .dpill{padding:6px;min-height:48px;font-size:0;gap:0;flex:none}.ahead.hadm .pill{flex:0 1 auto;min-width:0}}
 @media(min-width:861px) and (max-width:1180px){.ahead.hadm .whon{display:none}.ahead.hadm .who{padding:4px}.ahead.hadm .pill a{padding-left:12px;padding-right:12px}}
+
+.edbox{display:flex;gap:16px;align-items:flex-start;border-left:4px solid var(--acc)}
+.edbox .cb{flex:none}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -747,11 +750,17 @@ function grid(){
  const el=$('#cres');if(!el)return;
  el.innerHTML='<p class="note" style="margin:22px 0 0">'+r.length+(r.length===1?' corso':' corsi')+'</p>'+(r.length?'<div class="cg">'+r.map(ccard).join('')+'</div>':'<div class="panel gl" style="margin-top:16px;display:grid;gap:12px;justify-items:start"><b style="font-weight:500;font-size:20px">Nessun corso con questi filtri</b><span style="color:var(--mut)">Togli un filtro, oppure chiedici un corso su misura.</span><button class="dpill" id="reset">Azzera i filtri<span class="cb">'+ic('refresh')+'</span></button></div>');
 }
+function edBox(c){if(!+c.ob||!asrOf(c)||!(c.mod||[]).includes('E-learning'))return '';
+ const oggi=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'}),a=+oggi.slice(0,4),q=Math.floor((+oggi.slice(5,7)-1)/3)+1,n=q===4?{a:a+1,q:1}:{a,q:q+1};
+ const rg=(x,y)=>({i:x+'-'+String(y*3-2).padStart(2,'0')+'-01',f:new Date(Date.UTC(x,y*3,0)).toISOString().slice(0,10)});
+ const cur=EDZ[c.id+'-'+a+'-T'+q],r=cur&&cur.avvio_inviata_at?rg(a,q):rg(n.a,n.q),inCorso=!!(cur&&cur.avvio_inviata_at);
+ const dl=d=>new Date(d+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+ return '<div class="panel gl edbox"><span class="cb dk">'+ic('cal')+'</span><div><div class="eyb">'+(inCorso?'Edizione in corso':'Prossima edizione')+'</div><h2 style="margin:6px 0 4px">'+dl(r.i).replace(/ \d{4}$/,'')+' – '+dl(r.f)+'</h2><p style="margin:0;color:var(--mut)">'+(inCorso?'Iscrizioni aperte: puoi iniziare subito.':'Iscrizioni aperte: il corso si sblocca dal '+dl(r.i)+'.')+'</p></div></div>'}
 function vScheda(id){
  const c=P.find(p=>p.id===id);if(!c)return vCatalogo();
  const rel=P.filter(p=>p!==c&&(p.cat===c.cat||p.s===c.s)).slice(0,3);
  return pframe('catalogo',(+c.ob?(asrOf(c)?'Obbligatorio · Accordo Stato-Regioni 2025':'Formazione obbligatoria'):'Approfondimento'),c.t,c.d,'<a class="lpill gl" style="border-radius:40px;padding:6px 20px 6px 6px" href="#catalogo"><span class="cb sm">'+ic('al')+'</span>Catalogo</a>')+
- '<section class="gw"><div class="sg"><div style="display:grid;gap:20px"><div class="panel gl"><h2>Programma</h2><ol class="steps">'+c.prog.map(p=>'<li><span>'+p+'</span></li>').join('')+'</ol>'+(c.x?'<p style="margin:14px 0 0;color:var(--acc)">'+c.x+'.</p>':'')+'</div>'+
+ '<section class="gw"><div class="sg"><div style="display:grid;gap:20px">'+edBox(c)+'<div class="panel gl"><h2>Programma</h2><ol class="steps">'+c.prog.map(p=>'<li><span>'+p+'</span></li>').join('')+'</ol>'+(c.x?'<p style="margin:14px 0 0;color:var(--acc)">'+c.x+'.</p>':'')+'</div>'+
  '<div class="panel gl"><h2>Come funziona</h2><p style="margin:0;color:var(--mut);max-width:62ch">'+(c.mod.includes('E-learning')?'In e-learning segui le lezioni quando vuoi: la piattaforma registra i tempi di fruizione e ogni lezione si chiude con una domanda di verifica. ':'')+(c.mod.includes('Videoconferenza')?'In videoconferenza partecipi in diretta con il docente, con registrazione delle presenze. ':'')+'Il corso termina con una verifica dell\'apprendimento; al superamento ricevi l\'attestato'+(+c.ob?(asrOf(c)?' valido ai sensi dell\'art. 37 del D.Lgs. 81/08 e dell\'Accordo Stato-Regioni 2025.':' valido come formazione obbligatoria ai sensi del D.Lgs. 81/08.'):' di partecipazione. Non sostituisce la formazione obbligatoria.')+'</p></div></div>'+
  '<aside class="gl">'+thumb(c)+'<dl class="fl">'+[['clock','Durata',hlab(c)],['users','Destinatari',c.cat],['list','Requisiti',c.req],['refresh','Aggiornamento',c.agg],[MIC[c.mod[0]],'Modalità',c.mod.join(', ')]].map(f=>'<div><span class="cb">'+ic(f[0])+'</span><span><dt>'+f[1]+'</dt><dd>'+f[2]+'</dd></span></div>').join('')+'</dl>'+
  '<div class="eyb" style="margin-top:4px">Come seguirlo</div>'+howTo(c)+'</aside></div>'+
@@ -1911,6 +1920,7 @@ async function initApp(){
  if(location.search.includes('v='))history.replaceState(null,'',location.pathname+location.hash);
  const {data:{session}}=await sb.auth.getSession();SESSION=session;await loadCats();db=DBA;usr=USRA;downloads=null;
  const onCourses=snap=>{DC={};let meta=false;snap.docs.forEach(d=>{if(!d.exists)return;if(d.id==='_meta'){meta=true;return}DC[d.id]={...d.data(),id:d.id}});SEEDED=meta;applyDC();if(READY&&!/^#(admin-|lezione-|test-)/.test(location.hash))route()};
+ loadEdz().then(()=>{if(/^#scheda-/.test(location.hash))route()});
  if(!session){LOGGED=false;db.collection('corsi').onSnapshot(onCourses,()=>{});return}
  uid=session.user.id;LOGGED=true;
  const me=await sb.from('profiles').select('role').eq('id',uid).maybeSingle();MYROLE=(me.data&&me.data.role)||'studente';
