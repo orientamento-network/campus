@@ -6,7 +6,8 @@
 //      - fine:     il giorno dopo la fine del trimestre
 //  azione "prova" (dall'amministratore): manda una PEC di esempio solo a indirizzi dello studio, senza registrare nulla
 //  azione "invia" (dall'amministratore, dalla pagina Gestione PEC): invia una bozza tramite la PEC dello studio
-// Segreti richiesti: PEC_USER, PEC_PASSWORD (facoltativo PEC_HOST, predefinito smtps.pec.aruba.it),
+// Segreti richiesti: PEC_USER (nome utente), PEC_PASSWORD, PEC_HOST (es. sendm.cert.legalmail.it; predefinito smtps.pec.aruba.it),
+//                    PEC_FROM (indirizzo PEC mittente, se diverso dal nome utente come in Legalmail),
 //                    GMAIL_USER, GMAIL_APP_PASSWORD (per il promemoria).
 // "Verify JWT" va disattivato: la funzione controlla da sola chi la chiama.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -145,7 +146,7 @@ async function invia(sb: ReturnType<typeof admin>, b: Record<string, unknown>, u
   if (!to.length) throw new Error("Manca il destinatario");
   const tx = nodemailer.createTransport({ host: Deno.env.get("PEC_HOST") || "smtps.pec.aruba.it", port: 465, secure: true, auth: { user, pass } });
   const info = await tx.sendMail({
-    from: user, to, cc: cc.length ? cc : undefined, subject: String(b.oggetto || ""),
+    from: Deno.env.get("PEC_FROM") || user, to, cc: cc.length ? cc : undefined, subject: String(b.oggetto || ""),
     text: String(b.testo || ""), html: String(b.corpo || ""), attachments: files,
   });
   const ora = new Date().toISOString();
@@ -178,7 +179,7 @@ async function prova(sb: ReturnType<typeof admin>, b: Record<string, unknown>) {
   }
   const tx = nodemailer.createTransport({ host: Deno.env.get("PEC_HOST") || "smtps.pec.aruba.it", port: 465, secure: true, auth: { user, pass } });
   const info = await tx.sendMail({
-    from: user, to, subject: "[PROVA] " + String(b.oggetto || ""),
+    from: Deno.env.get("PEC_FROM") || user, to, subject: "[PROVA] " + String(b.oggetto || ""),
     text: String(b.testo || ""), html: String(b.corpo || ""), attachments: files,
   });
   return info.messageId;
