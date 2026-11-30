@@ -4,6 +4,7 @@
 //      - avvio:    20 giorni prima dell'inizio di ogni trimestre
 //      - iscritti: riepilogo degli iscritti non ancora comunicati (se ce ne sono)
 //      - fine:     il giorno dopo la fine del trimestre
+//  azione "prova" (dall'amministratore): manda una PEC di esempio solo a indirizzi dello studio, senza registrare nulla
 //  azione "invia" (dall'amministratore, dalla pagina Gestione PEC): invia una bozza tramite la PEC dello studio
 // Segreti richiesti: PEC_USER, PEC_PASSWORD (facoltativo PEC_HOST, predefinito smtps.pec.aruba.it),
 //                    GMAIL_USER, GMAIL_APP_PASSWORD (per il promemoria).
@@ -159,6 +160,30 @@ async function invia(sb: ReturnType<typeof admin>, b: Record<string, unknown>, u
   return info.messageId;
 }
 
+// Prova: stessa PEC ma solo verso indirizzi dello studio, senza toccare bozze, edizioni o iscritti
+async function prova(sb: ReturnType<typeof admin>, b: Record<string, unknown>) {
+  const user = Deno.env.get("PEC_USER"), pass = Deno.env.get("PEC_PASSWORD");
+  if (!user || !pass) throw new Error("PEC non configurata: mancano PEC_USER o PEC_PASSWORD nei Secrets");
+  const lista = (x: unknown) => String(x || "").split(/[;,]/).map((y) => y.trim().toLowerCase()).filter(Boolean);
+  const { data: s } = await sb.from("impostazioni").select("valore").eq("chiave", "pec").maybeSingle();
+  const vietati = new Set([...lista(s?.valore?.to), ...lista(s?.valore?.cc), "spresal@pec.asp.messina.it", "michela.miceli@asp.messina.it"]);
+  const to = [...lista(b.destinatari), ...lista(b.cc)];
+  if (!to.length) throw new Error("Manca il destinatario");
+  if (to.some((x) => vietati.has(x) || /@([\w-]+\.)*asp\./.test(x))) throw new Error("Le prove non possono essere inviate all'ASP: usa un indirizzo vostro");
+  const files = [];
+  for (const a of (Array.isArray(b.allegati) ? b.allegati : []) as { name: string; path: string }[]) {
+    const { data, error } = await sb.storage.from("pec").download(a.path);
+    if (error || !data) throw new Error("Allegato non trovato: " + a.name);
+    files.push({ filename: a.name, content: new Uint8Array(await data.arrayBuffer()) });
+  }
+  const tx = nodemailer.createTransport({ host: Deno.env.get("PEC_HOST") || "smtps.pec.aruba.it", port: 465, secure: true, auth: { user, pass } });
+  const info = await tx.sendMail({
+    from: user, to, subject: "[PROVA] " + String(b.oggetto || ""),
+    text: String(b.testo || ""), html: String(b.corpo || ""), attachments: files,
+  });
+  return info.messageId;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -178,6 +203,7 @@ Deno.serve(async (req) => {
     const { data: me } = await sb.from("profiles").select("role").eq("id", uid).maybeSingle();
     if (me?.role !== "admin") return json({ error: "permesso" }, 403);
     if (b.azione === "controlla") return json({ ok: true, fatto: await cron(sb, false) });
+    if (b.azione === "prova") return json({ ok: true, id: await prova(sb, b) });
     if (b.azione === "invia") {
       try { return json({ ok: true, id: await invia(sb, b, uid) }); }
       catch (e) { await sb.from("pec").update({ stato: "errore", errore: String(e) }).eq("id", Number(b.id)).neq("stato", "inviata"); throw e; }
