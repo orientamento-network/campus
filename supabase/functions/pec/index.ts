@@ -82,8 +82,11 @@ async function cron(sb: ReturnType<typeof admin>, avvisa = true) {
   // Iscritti non ancora comunicati
   let attesa: { user_id: string; course_id: string }[] = [];
   if (ids.length) {
-    const { data: en } = await sb.from("enrollments").select("user_id, course_id").in("course_id", ids).is("pec_iscritti_id", null).not("edizione_id", "is", null);
-    attesa = en ?? [];
+    // Solo iscritti di edizioni il cui avvio è già stato comunicato: chi si iscrive alla prossima entra nella prima PEC dopo l'avvio
+    const { data: en } = await sb.from("enrollments").select("user_id, course_id, edizione_id").in("course_id", ids).is("pec_iscritti_id", null).not("edizione_id", "is", null);
+    const { data: av } = await sb.from("edizioni").select("id").in("course_id", ids).not("avvio_inviata_at", "is", null);
+    const ok = new Set((av ?? []).map((e) => e.id));
+    attesa = (en ?? []).filter((x) => ok.has(x.edizione_id)).map(({ user_id, course_id }) => ({ user_id, course_id }));
   }
   const aperta = (pecs ?? []).find((p) => p.tipo === "iscritti" && (p.stato === "bozza" || p.stato === "errore"));
   if (attesa.length) {
@@ -101,6 +104,31 @@ async function cron(sb: ReturnType<typeof admin>, avvisa = true) {
       if ((ed?.avvio_inviata_at || finiti) && !esiste("fine", c.id, rif)) {
         await sb.from("pec").insert({ tipo: "fine", course_id: c.id, edizione_id: ed ? edId(c.id, p.anno, p.q) : null, periodo: rif, scadenza: piuGiorni(fineQ(p.anno, p.q), 30) });
         fatto.push(`fine ${c.id} ${rif}`);
+      }
+    }
+  }
+  // Avviso alle persone che hanno chiesto un'email quando la loro edizione diventa disponibile
+  if (avvisa && ids.length) {
+    const { data: ea } = await sb.from("enrollments").select("user_id, course_id, edizione_id").in("course_id", ids).eq("avviso_inizio", true).is("avviso_inizio_at", null);
+    const user = Deno.env.get("GMAIL_USER"), pass = Deno.env.get("GMAIL_APP_PASSWORD");
+    if (ea?.length && user && pass) {
+      const tx = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass: pass.replace(/\s/g, "") } });
+      for (const x of ea) {
+        const { data: e } = await sb.from("edizioni").select("inizio, fine").eq("id", x.edizione_id).maybeSingle();
+        if (!e || e.inizio > d) continue;
+        const { data: pr } = await sb.from("profiles").select("nome, email").eq("id", x.user_id).maybeSingle();
+        const titolo = asr.find((c) => c.id === x.course_id)?.titolo || "";
+        if (pr?.email) {
+          try {
+            await tx.sendMail({
+              from: `"Campus · Orientamento" <${user}>`, to: pr.email, replyTo: SEGRETERIA,
+              subject: `Il corso ${titolo} è disponibile · Campus`,
+              html: `<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#3a3a3a;max-width:560px"><p>Ciao ${esc(pr.nome || "")},</p><p>da oggi puoi seguire il corso <b>${esc(titolo)}</b>: l'edizione a cui sei iscritto è iniziata. Hai tempo fino al <b>${dataIt(e.fine)}</b> per completarlo.</p><p style="margin-top:22px"><a href="${SITO}/#corso-${encodeURIComponent(x.course_id)}" style="display:inline-block;background:#c42424;color:#fff;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:999px">Inizia il corso</a></p><p style="font-size:13px;color:#6b6b6b">Per domande puoi rispondere a questa email o chiamare il 090 9392041.</p></div>`,
+            });
+          } catch (_) { continue; }
+        }
+        await sb.from("enrollments").update({ avviso_inizio_at: new Date().toISOString() }).eq("user_id", x.user_id).eq("course_id", x.course_id);
+        fatto.push("avviso inizio " + x.user_id);
       }
     }
   }

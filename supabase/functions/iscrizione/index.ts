@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   try {
-    const { user_id, course_id, tipo } = await req.json();
+    const { user_id, course_id, tipo, prossima, avvisa } = await req.json();
     if (typeof user_id !== "string" || typeof course_id !== "string") return json({ error: "dati" }, 400);
     let key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     if (!key) { try { key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default ?? ""; } catch (_) { /* */ } }
@@ -62,7 +62,11 @@ Deno.serve(async (req) => {
     const { data: en } = await sb.from("enrollments").select("enrolled_at, enrolled_by, modalita, notificata_at, completato_notificato_at, quiz, progress, edizione_id").eq("user_id", user_id).eq("course_id", course_id).maybeSingle();
     if (!en) return json({ error: "iscrizione non trovata" }, 404);
     // Corsi e-learning dell'Accordo: assegna l'edizione trimestrale (quella in corso se già comunicata all'ASP, altrimenti la successiva)
-    let disponibile = "";
+    let disponibile = "", fineEd = "";
+    if (en.edizione_id) {
+      const { data: e0 } = await sb.from("edizioni").select("inizio, fine").eq("id", en.edizione_id).maybeSingle();
+      if (e0) { fineEd = e0.fine; const oggi0 = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" }); if (e0.inizio > oggi0) disponibile = e0.inizio; }
+    }
     if (!en.edizione_id && tipo !== "completato") {
       const { data: c0 } = await sb.from("courses").select("id, data").eq("id", course_id).maybeSingle();
       const cd = (c0?.data ?? {}) as Record<string, unknown>;
@@ -73,9 +77,12 @@ Deno.serve(async (req) => {
         const riga = (aa: number, qq: number) => ({ id: `${course_id}-${aa}-T${qq}`, course_id, anno: aa, trimestre: qq, inizio: `${aa}-${pad(qq * 3 - 2)}-01`, fine: new Date(Date.UTC(aa, qq * 3, 0)).toISOString().slice(0, 10), codice: `${sg}-${aa}-T${qq}` });
         await sb.from("edizioni").upsert([riga(a, q), riga(n.a, n.q)], { onConflict: "id", ignoreDuplicates: true });
         const { data: cur } = await sb.from("edizioni").select("avvio_inviata_at").eq("id", `${course_id}-${a}-T${q}`).maybeSingle();
-        const ed = cur?.avvio_inviata_at ? `${course_id}-${a}-T${q}` : `${course_id}-${n.a}-T${n.q}`;
-        await sb.from("enrollments").update({ edizione_id: ed }).eq("user_id", user_id).eq("course_id", course_id);
-        if (!cur?.avvio_inviata_at) disponibile = riga(n.a, n.q).inizio;
+        // Edizione in corso solo se già comunicata all'ASP e se la persona non ha scelto la prossima
+        const inCorso = !!cur?.avvio_inviata_at && !prossima;
+        const ed = inCorso ? `${course_id}-${a}-T${q}` : `${course_id}-${n.a}-T${n.q}`;
+        await sb.from("enrollments").update({ edizione_id: ed, ...(avvisa && !inCorso ? { avviso_inizio: true } : {}) }).eq("user_id", user_id).eq("course_id", course_id);
+        if (!inCorso) disponibile = riga(n.a, n.q).inizio;
+        fineEd = inCorso ? riga(a, q).fine : riga(n.a, n.q).fine;
       }
     }
     if (tipo === "completato" ? en.completato_notificato_at || !(en.quiz && (en.quiz as { ok?: unknown }).ok) : en.notificata_at) return json({ ok: true, gia: true });
@@ -85,8 +92,14 @@ Deno.serve(async (req) => {
 
     const d = (co.data ?? {}) as Record<string, unknown>;
     const titolo = (co.titolo || d.t || "Corso") as string;
-    const gg = parseInt(String(d.scad ?? ""), 10) > 0 ? parseInt(String(d.scad), 10) : 90;
-    const scad = new Date((disponibile ? Date.parse(disponibile + "T00:00:00Z") : new Date(en.enrolled_at).getTime()) + gg * 864e5);
+    let gg = parseInt(String(d.scad ?? ""), 10) > 0 ? parseInt(String(d.scad), 10) : 90;
+    let scad = new Date((disponibile ? Date.parse(disponibile + "T00:00:00Z") : new Date(en.enrolled_at).getTime()) + gg * 864e5);
+    // Corsi dell'Accordo: si completa entro la fine dell'edizione (fine trimestre)
+    if (fineEd) {
+      scad = new Date(fineEd + "T12:00:00Z");
+      const da = disponibile ? Date.parse(disponibile + "T00:00:00Z") : Date.now();
+      gg = Math.max(1, Math.ceil((Date.parse(fineEd + "T23:59:59Z") - da) / 864e5));
+    }
     const durata = (d.hl || (d.h ? d.h + " ore" : "")) as string;
     const elearning = (en.modalita || "E-learning") === "E-learning";
     const nome = [pr.nome, pr.cognome].filter(Boolean).join(" ");

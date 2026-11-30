@@ -604,6 +604,10 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 
 .edbox{display:flex;gap:16px;align-items:flex-start;border-left:4px solid var(--acc)}
 .edbox .cb{flex:none}
+
+.iedpop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(20,20,22,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:iedf .25s ease}
+.iedpop>.panel{max-width:460px;width:100%}
+@keyframes iedf{from{opacity:0}to{opacity:1}}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -1196,6 +1200,34 @@ const pecBadge=()=>{const n=Array.isArray(PECL)?PECL.filter(p=>p.stato==='bozza'
 const itD=d=>d?d.split('-').reverse().join('/'):'';
 const asrCourses=()=>Object.values(DC).filter(c=>+c.ob&&asrOf(c)&&c.stato==='pubblicato'&&(!c.mod||c.mod.includes('E-learning')));
 const qRange=per=>{const m=/^(\d{4})-T(\d)$/.exec(per||'');if(!m)return null;const a=+m[1],q=+m[2],i=a+'-'+String(q*3-2).padStart(2,'0')+'-01',f=new Date(Date.UTC(a,q*3,0)).toISOString().slice(0,10);return {a,q,i,f}};
+const isAsrEl=id=>{const c=DC[id]||pc(id);return !!(c&&+c.ob&&asrOf(c)&&(!c.mod||c.mod.includes('E-learning')))};
+const oggiIt=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
+const finEd=e=>Date.parse(e.fine+'T23:59:59');
+const edScaduto=id=>{const k=st.corsi[id];if(!k||!k.ed||admin||(k.quiz&&k.quiz.ok))return '';const e=EDZ[k.ed];return e&&Date.now()>finEd(e)?e.fine:''};
+function edScelta(id){const o=oggiIt(),a=+o.slice(0,4),q=Math.floor((+o.slice(5,7)-1)/3)+1,n=q===4?{a:a+1,q:1}:{a,q:q+1};
+ const rg=(x,y)=>({id:id+'-'+x+'-T'+y,inizio:x+'-'+String(y*3-2).padStart(2,'0')+'-01',fine:new Date(Date.UTC(x,y*3,0)).toISOString().slice(0,10)});
+ const cur=rg(a,q),nx=rg(n.a,n.q),ce=EDZ[cur.id];return {cur:ce&&ce.avvio_inviata_at?cur:null,next:nx}}
+const dLong=d=>new Date(d+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+let IED=null;
+function vIscrEd(id){const c=pc(id)||DC[id]||{},E=edScelta(id),dur=c.hl||(c.h?c.h+' ore':'');
+ const gg=E.cur?Math.max(0,Math.ceil((finEd(E.cur)-Date.now())/864e5)):0;
+ let body;
+ if(E.cur)body='<div class="eyb">Edizione in corso</div><h2 style="margin:6px 0 10px">'+dLong(E.cur.inizio).replace(/ \d{4}$/,'')+' – '+dLong(E.cur.fine)+'</h2>'+
+  '<p style="margin:0">Mancano <b>'+(gg===1?'1 giorno':gg+' giorni')+'</b> alla chiusura dell\'edizione: se ti iscrivi ora hai <b>'+(gg===1?'1 giorno':gg+' giorni')+'</b> per completare il corso'+(dur?' (durata '+esc(String(dur))+')':'')+'.</p>'+
+  '<p class="note" style="margin:8px 0 0">Il corso è comunicato all\'ASP per edizioni trimestrali: se non lo completi entro il '+dLong(E.cur.fine)+' il corso scade. Se pensi di non farcela, iscriviti alla prossima edizione, che inizia il '+dLong(E.next.inizio)+'.</p>'+
+  '<div class="pact" style="margin-top:16px"><button class="btn" type="button" data-ie="cur" data-id="'+esc(id)+'">Iscrivimi a questa edizione</button><button class="btn ghost" type="button" data-ie="ask" data-id="'+esc(id)+'">Preferisco la prossima, dal '+dLong(E.next.inizio)+'</button></div>';
+ else body='<div class="eyb">Prossima edizione</div><h2 style="margin:6px 0 10px">'+dLong(E.next.inizio).replace(/ \d{4}$/,'')+' – '+dLong(E.next.fine)+'</h2>'+
+  '<p style="margin:0">Il corso si sblocca il <b>'+dLong(E.next.inizio)+'</b> e va completato entro il <b>'+dLong(E.next.fine)+'</b>'+(dur?' (durata '+esc(String(dur))+')':'')+'.</p>'+
+  '<div class="pact" style="margin-top:16px"><button class="btn" type="button" data-ie="ask" data-id="'+esc(id)+'">Iscrivimi alla prossima edizione</button></div>';
+ const pop=IED===id?'<div class="iedpop" role="dialog" aria-modal="true" aria-label="Avviso di disponibilità"><div class="panel gl"><span class="cb dk">'+ic('mail')+'</span><h3 style="margin:12px 0 6px">Ti avvisiamo quando inizia?</h3><p style="margin:0;color:var(--mut)">Ti iscriviamo all\'edizione che inizia il '+dLong(E.next.inizio)+'. Vuoi ricevere un\'email quel giorno, quando il corso diventa disponibile?</p><div class="pact" style="margin-top:16px"><button class="btn" type="button" data-ie="next1" data-id="'+esc(id)+'">Sì, avvisami</button><button class="btn ghost" type="button" data-ie="next0" data-id="'+esc(id)+'">No, grazie</button><button class="lnk" type="button" data-ie="x">Annulla</button></div></div></div>':'';
+ return '<section class="band"><a href="#corsi" class="note">← I miei corsi</a><h1 style="margin-top:8px">'+esc(c.t||'')+'</h1><div class="panel gl edbox" style="margin-top:18px"><span class="cb dk">'+ic('cal')+'</span><div>'+body+'</div></div></section>'+pop}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ie]');if(!b)return;e.preventDefault();const a=b.dataset.ie,id=b.dataset.id;
+ if(a==='x'){IED=null;route();return}
+ if(a==='ask'){IED=id;route();return}
+ const E=edScelta(id),nx=a!=='cur',ed=nx?E.next:E.cur;if(!ed)return;IED=null;
+ st.corsi[id]={iscr:Date.now(),lez:{},quiz:null,tent:0,mod:'E-learning',ed:ed.id,pref:nx?'next':'cur',avvisa:a==='next1'};
+ if(!EDZ[ed.id])EDZ[ed.id]={id:ed.id,course_id:id,inizio:ed.inizio,fine:ed.fine};
+ log('Iscrizione al corso (edizione dal '+itD(ed.inizio)+')',id);location.hash='corso-'+id;route()});
 const edBlocked=id=>{const k=st.corsi[id];if(!k||!k.ed||admin)return '';const e=EDZ[k.ed];const oggi=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});return e&&oggi<e.inizio?e.inizio:''};
 function pecVars(p){const S=pS(),c=DC[p.course_id]||{},r=qRange(p.periodo),e=p.edizione_id&&EDZ[p.edizione_id];
  return {corso:c.t||'',ore:c.h||'',codice:(e&&e.codice)||p.periodo||'',periodo:r?('T'+r.q+' '+r.a):p.periodo||'',inizio:itD(e?e.inizio:r&&r.i),fine:itD(e?e.fine:r&&r.f),data:itD(p.periodo&&/^\d{4}-\d\d-\d\d$/.test(p.periodo)?p.periodo:new Date().toISOString().slice(0,10)),
@@ -1418,7 +1450,7 @@ async function doUpload(k,file){
 }
 
 const scadGg=id=>{const d=DC[id];const n=parseInt(d&&d.scad,10);return n>0?n:90};
-const scadLine=(id,k)=>{if(!k||!k.iscr||k.es||(k.quiz&&k.quiz.ok))return '';const t=k.iscr+scadGg(id)*864e5,g=Math.ceil((t-Date.now())/864e5);return '<p class="note" style="margin:10px 0 0'+(g<=7?';color:var(--acc)':'')+'">'+(g<0?'Termine per completare il corso superato il ':'Da completare entro il ')+'<b>'+new Date(t).toLocaleDateString('it-IT')+'</b>'+(g>=0?' ('+(g===1?'1 giorno':g+' giorni')+')':'')+'</p>'};
+const scadLine=(id,k)=>{if(!k||!k.iscr||k.es||(k.quiz&&k.quiz.ok))return '';const E=k.ed&&EDZ[k.ed],t=E?finEd(E):k.iscr+scadGg(id)*864e5,g=Math.ceil((t-Date.now())/864e5);return '<p class="note" style="margin:10px 0 0'+(g<=7?';color:var(--acc)':'')+'">'+(g<0?'Termine per completare il corso superato il ':'Da completare entro il ')+'<b>'+new Date(t).toLocaleDateString('it-IT')+'</b>'+(g>=0?' ('+(g===1?'1 giorno':g+' giorni')+')':'')+'</p>'};
 const ASR_CAT=['Lavoratori','Preposti','Dirigenti','Datori di lavoro','Attrezzature e cantiere'];
 const asrOf=c=>!c||!+c.ob?0:c.asr!=null&&c.asr!==''?+c.asr:0;
 const tipoFld=c=>{const ob=+c.ob?1:0,set=c.asr!=null&&c.asr!=='',a=asrOf(c),R=(n,v,on,l)=>'<label class="ck"><input type="radio" name="ed-'+n+'" data-ed="'+n+'" value="'+v+'"'+(on?' checked':'')+'> '+l+'</label>';
@@ -1429,8 +1461,9 @@ const aspFld=c=>{if(!c.asp||typeof c.asp!=='object')c.asp={sigla:String(c.id||''
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.aspr&&ed){if(!ed.asp)ed.asp={};ed.asp[t.dataset.aspr]=t.value;edDirty=true;rerenderEd()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='ed-ob'&&ed){if(!+t.value)ed.asr='';edDirty=true;rerenderEd()}else if(t.name==='ed-asr'&&ed){rerenderEd()}});
 function vCorso(id){
- const c=pc(id),k=cs(id),s=status(id),A=AC[id],blk=edBlocked(id);
- if(blk)return '<section class="band"><a href="#corsi" class="note">← I miei corsi</a><h1 style="margin-top:8px">'+c.t+'</h1><div class="panel gl" style="margin-top:18px"><span class="cb dk">'+ic('cal')+'</span><h2 style="margin-top:12px">Il corso sarà disponibile dal '+itD(blk)+'</h2><p style="color:var(--mut)">Sei iscritto all\'edizione che inizia il '+itD(blk)+'. Da quel giorno potrai seguire le lezioni; il termine per completarlo decorre dalla stessa data.</p></div></section>';
+ const c=pc(id),k=cs(id),s=status(id),A=AC[id],blk=edBlocked(id),scd=edScaduto(id);
+ if(scd)return '<section class="band"><a href="#corsi" class="note">← I miei corsi</a><h1 style="margin-top:8px">'+c.t+'</h1><div class="panel gl" style="margin-top:18px"><span class="cb dk">'+ic('cal')+'</span><h2 style="margin-top:12px">Il corso è scaduto il '+itD(scd)+'</h2><p style="color:var(--mut)">L\'edizione a cui eri iscritto si è chiusa prima che completassi il corso. Contattaci per iscriverti a una nuova edizione.</p><a class="btn" href="#sedi">Contattaci</a></div></section>';
+ if(blk)return '<section class="band"><a href="#corsi" class="note">← I miei corsi</a><h1 style="margin-top:8px">'+c.t+'</h1><div class="panel gl" style="margin-top:18px"><span class="cb dk">'+ic('cal')+'</span><h2 style="margin-top:12px">Il corso sarà disponibile dal '+itD(blk)+'</h2><p style="color:var(--mut)">Sei iscritto all\'edizione che inizia il '+itD(blk)+'. Da quel giorno potrai seguire le lezioni'+(k.ed&&EDZ[k.ed]&&EDZ[k.ed].fine?', da completare entro il '+itD(EDZ[k.ed].fine):'')+'.</p></div></section>';
  const row=(t,m,i)=>'<li><span class="dot '+(done(id,i)?'ok':'')+'">'+(done(id,i)?'✓':i+1)+'</span><div><b>'+t+'</b><div class="note">'+(m||'')+(k.lez&&k.lez[i]&&k.lez[i].sec?' · registrati '+fmtT(k.lez[i].sec):'')+'</div></div>'+(A&&!k.es?'<a class="btn ghost" href="#lezione-'+id+'-'+(i+1)+'">'+(done(id,i)?'Rivedi':'Apri')+'</a>':'<span></span>')+'</li>';
  let list;
  if(A&&A.mods){list=A.mods.map((mt,mi)=>'<li class="modh"><span class="note">Modulo '+(mi+1)+'</span><b>'+mt+'</b></li>'+A.L.map((l,i)=>l.mi===mi?row((l.mi+1)+'.'+(A.L.slice(0,i+1).filter(x=>x.mi===mi).length)+' '+l.t,(l.v?'Video · ':'')+l.min,i):'').join('')).join('')}
@@ -1669,7 +1702,10 @@ function route(){
  if(edDirty&&ed&&h!=='admin-'+ed.id)saveCourse(ed);
  let v=h,html,pv=null;const has=id=>{if(!st.corsi[id]&&AC[id]&&AC[id].dyn){st.corsi[id]={iscr:Date.now(),lez:{},quiz:null,tent:0,mod:'E-learning'};log('Iscrizione al corso',id)}return !!(st.corsi[id]&&pc(id))};
  const ml=h.match(/^lezione-(.+)-(\d+)$/),mo=h.match(/^(corso|test|attestato)-(.+)$/);
- if(ml&&has(ml[1])&&edBlocked(ml[1])){html=vCorso(ml[1]);v='corsi'}
+ const ie=(ml&&ml[1])||(mo&&mo[1]!=='attestato'&&mo[2]);
+ if(ie&&!st.corsi[ie]&&!admin&&AC[ie]&&AC[ie].dyn&&isAsrEl(ie)){html=vIscrEd(ie);v='corsi'}
+ else if(ml&&has(ml[1])&&(edBlocked(ml[1])||edScaduto(ml[1]))){html=vCorso(ml[1]);v='corsi'}
+ else if(mo&&mo[1]==='test'&&has(mo[2])&&(edBlocked(mo[2])||edScaduto(mo[2]))){html=vCorso(mo[2]);v='corsi'}
  else if(ml&&has(ml[1])){const id=ml[1],i=+ml[2]-1,k=cs(id);html=vLezione(id,i);v='corsi';if(AC[id]&&AC[id].L[i]&&!k.es){k.lez=k.lez||{};if(!k.lez[i])k.lez[i]={sec:0};startTimer(id,i);pv=[id,i];if(!k.lez[i].op){k.lez[i].op=1;log('Aperta lezione '+(i+1)+': '+AC[id].L[i].t,id)}}}
  else if(mo&&has(mo[2])){html={corso:vCorso,test:vTest,attestato:vAttestato}[mo[1]](mo[2]);v=mo[1]==='attestato'?'percorso':'corsi'}
  else if(h==='utenti'){html=vUtenti();v='admin'}
@@ -1893,7 +1929,7 @@ async function writeReg(u,doc){
  const cor=doc.corsi||{};
  for(const [k,x] of Object.entries(cor)){if(!x||x.es)continue;const row={user_id:u,course_id:k,modalita:x.mod||'E-learning',progress:{lez:x.lez||{},tent:x.tent||0},quiz:x.quiz||null,attempts:x.att||[]};
   const o=(old.corsi||{})[k];if(o&&JSON.stringify({m:o.mod,l:o.lez,t:o.tent,q:o.quiz,a:o.att})===JSON.stringify({m:x.mod,l:x.lez||{},t:x.tent||0,q:x.quiz||null,a:x.att||[]}))continue;
-  if(!o)row.enrolled_by=me;const r=await sb.from('enrollments').upsert(row,{onConflict:'user_id,course_id'});if(r.error)errs.push(r.error);else{if(!o)sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k}}).catch(()=>{});if(x.quiz&&x.quiz.ok&&!(o&&o.quiz&&o.quiz.ok))setTimeout(()=>sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k,tipo:'completato'}}).catch(()=>{}),o?0:4000)}}
+  if(!o)row.enrolled_by=me;const r=await sb.from('enrollments').upsert(row,{onConflict:'user_id,course_id'});if(r.error)errs.push(r.error);else{if(!o)sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k,prossima:x.pref==='next',avvisa:!!x.avvisa}}).catch(()=>{});if(x.quiz&&x.quiz.ok&&!(o&&o.quiz&&o.quiz.ok))setTimeout(()=>sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k,tipo:'completato'}}).catch(()=>{}),o?0:4000)}}
  for(const k of Object.keys(old.corsi||{}))if(!cor[k]){const r=await sb.from('enrollments').delete().eq('user_id',u).eq('course_id',k);if(r.error)errs.push(r.error)}
  const nev=(doc.ev||[]).filter(e=>!e._id&&!e._sending).reverse();
  if(nev.length){nev.forEach(e=>e._sending=1);const r=await sb.from('events').insert(nev.map(e=>({user_id:u,course_id:e.c||null,tipo:tipoOf(e.t),testo:String(e.t).slice(0,500),actor:me}))).select('id');
