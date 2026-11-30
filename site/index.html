@@ -2112,9 +2112,9 @@ initApp().catch(()=>{}).finally(()=>{READY=true;route()});
  const on=()=>{measure();if(!hd.classList.contains('hpub'))hd.style.height=hd.offsetHeight+'px';hd.classList.add('fly')};
  const off=()=>{hd.classList.remove('fly','show');hd.style.height=''};
  const tick=()=>{raf=0;const y=scrollY,d=y-last;measure();
-  if(!fly()){if(y>th+160){on();last=y}else last=y;return}
+  if(!fly()){if(y>th+160){on();last=y;return}if(y>th&&d<=-10){on();hd.classList.add('show');last=y;return}if(Math.abs(d)>=10||y<=th)last=y;return}
   if(y<=4){off();last=y;return}
-  if(y<=th+160){hd.classList.add('show');last=y;return}
+  if(y<=th){hd.classList.add('show');last=y;return}
   if(Math.abs(d)<10)return;
   hd.classList.toggle('show',d<0||mouse);last=y};
  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
