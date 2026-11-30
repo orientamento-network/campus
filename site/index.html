@@ -659,6 +659,10 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 #hd.hpub.fly .ghead{padding-top:12px;padding-bottom:12px}
 #hd.fly .ghead.ahead{margin-top:0}
 @media(prefers-reduced-motion:reduce){#hd.fly>.gw{transition:none}}
+
+/* Home: niente barra delle scorciatoie a sinistra */
+.hgrid .rail{display:none!important}
+.hgrid{grid-template-columns:minmax(0,1fr)!important}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
