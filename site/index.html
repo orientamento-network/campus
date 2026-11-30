@@ -648,6 +648,10 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .schip.soft b{text-transform:none;letter-spacing:0;font-weight:500;font-size:16px}
 .schip.soft small{color:var(--mut)}
 .schip.soft .ic{color:light-dark(#2e7d32,#7fc98a)}
+
+.okpop .pact{flex-wrap:wrap}
+.iedm.okpop h2{margin:4px 0 12px!important}
+.iedm.okpop .note{text-align:center}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -1280,7 +1284,7 @@ function iedModal(id,step){let w=document.getElementById('iedm');if(!w){w=docume
   w.addEventListener('click',e=>{if(e.target===w)iedClose()});document.body.appendChild(w)}
  const c=pc(id)||DC[id]||{},E=edScelta(id),x='<button class="iedx" type="button" data-ie="x" aria-label="Chiudi">'+ic('x')+'</button>';
  w.innerHTML=step==='avviso'?'<div class="panel gl okpop">'+x+'<span class="cb dk okic">'+ic('mail')+'</span><h3 style="margin:14px 0 6px">Ti avvisiamo quando inizia?</h3><p style="margin:0;color:var(--mut)">Ti iscriviamo all\'edizione che inizia il '+dLong(E.next.inizio)+'. Vuoi ricevere un\'email quel giorno, quando il corso diventa disponibile?</p><div class="pact" style="margin-top:18px"><button class="btn" type="button" data-ie="next1" data-id="'+esc(id)+'">Sì, avvisami</button><button class="btn ghost" type="button" data-ie="next0" data-id="'+esc(id)+'">No, grazie</button></div></div>'
-  :'<div class="panel gl iedm">'+x+'<p class="note" style="margin:0 0 4px">Iscrizione al corso</p><h3 style="margin:0 0 14px">'+esc(c.t||'')+'</h3>'+iedBody(id)+'</div>';
+  :'<div class="panel gl iedm okpop">'+x+'<span class="cb dk okic">'+ic('cal')+'</span><h3 style="margin:14px 0 4px">Iscrizione al corso</h3><p style="margin:0 0 16px;color:var(--mut)">'+esc(c.t||'')+'</p>'+iedBody(id)+'</div>';
  const f=w.querySelector('.btn');if(f)f.focus()}
 function iedClose(){const w=document.getElementById('iedm');if(w)w.remove()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')iedClose()});
