@@ -86,7 +86,10 @@ async function cron(sb: ReturnType<typeof admin>, avvisa = true) {
     const { data: en } = await sb.from("enrollments").select("user_id, course_id, edizione_id").in("course_id", ids).is("pec_iscritti_id", null).not("edizione_id", "is", null);
     const { data: av } = await sb.from("edizioni").select("id").in("course_id", ids).not("avvio_inviata_at", "is", null);
     const ok = new Set((av ?? []).map((e) => e.id));
-    attesa = (en ?? []).filter((x) => ok.has(x.edizione_id)).map(({ user_id, course_id }) => ({ user_id, course_id }));
+    // Gli amministratori (iscrizioni di prova) non vengono mai comunicati all'ASP
+    const { data: adm } = await sb.from("profiles").select("id").eq("role", "admin");
+    const no = new Set((adm ?? []).map((x) => x.id));
+    attesa = (en ?? []).filter((x) => ok.has(x.edizione_id) && !no.has(x.user_id)).map(({ user_id, course_id }) => ({ user_id, course_id }));
   }
   const aperta = (pecs ?? []).find((p) => p.tipo === "iscritti" && (p.stato === "bozza" || p.stato === "errore"));
   if (attesa.length) {

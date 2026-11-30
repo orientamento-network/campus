@@ -1745,7 +1745,7 @@ function route(){
  let v=h,html,pv=null;const has=id=>{if(!st.corsi[id]&&AC[id]&&AC[id].dyn){st.corsi[id]={iscr:Date.now(),lez:{},quiz:null,tent:0,mod:'E-learning'};log('Iscrizione al corso',id)}return !!(st.corsi[id]&&pc(id))};
  const ml=h.match(/^lezione-(.+)-(\d+)$/),mo=h.match(/^(corso|test|attestato)-(.+)$/);
  const ie=(ml&&ml[1])||(mo&&mo[1]!=='attestato'&&mo[2]);
- if(ie&&!st.corsi[ie]&&!admin&&AC[ie]&&AC[ie].dyn&&isAsrEl(ie)){html=vIscrEd(ie);v='corsi'}
+ if(ie&&!st.corsi[ie]&&AC[ie]&&AC[ie].dyn&&isAsrEl(ie)){html=vIscrEd(ie);v='corsi'}
  else if(ml&&has(ml[1])&&(edBlocked(ml[1])||edScaduto(ml[1]))){html=vCorso(ml[1]);v='corsi'}
  else if(mo&&mo[1]==='test'&&has(mo[2])&&(edBlocked(mo[2])||edScaduto(mo[2]))){html=vCorso(mo[2]);v='corsi'}
  else if(ml&&has(ml[1])){const id=ml[1],i=+ml[2]-1,k=cs(id);html=vLezione(id,i);v='corsi';if(AC[id]&&AC[id].L[i]&&!k.es){k.lez=k.lez||{};if(!k.lez[i])k.lez[i]={sec:0};startTimer(id,i);pv=[id,i];if(!k.lez[i].op){k.lez[i].op=1;log('Aperta lezione '+(i+1)+': '+AC[id].L[i].t,id)}}}
