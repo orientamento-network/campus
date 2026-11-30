@@ -153,10 +153,13 @@ body.pub h1,body.pub h2,body.pub h3{font-family:Jost,sans-serif;font-weight:400;
 .pill{display:flex;gap:4px;padding:6px;border-radius:40px;overflow-x:auto;scrollbar-width:none;position:relative}
 .ind{position:absolute;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none;transform-origin:0 0;will-change:transform;border-radius:30px;background:var(--acc);box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 35%,transparent);transition:transform .6s cubic-bezier(.22,1,.36,1),width .6s cubic-bezier(.22,1,.36,1),height .6s cubic-bezier(.22,1,.36,1),opacity .2s;z-index:0}
 .ghead{view-transition-name:ghead}
-::view-transition-old(ghead){display:none}
-::view-transition-new(ghead){animation:none}
+::view-transition-group(ghead){animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-old(ghead){animation:.22s ease both vtout}
+::view-transition-new(ghead){animation:.4s ease .14s both vtfade}
+@keyframes vtfade{from{opacity:0}}
+::view-transition-image-pair(ghead){isolation:isolate}
 ::view-transition-old(root){animation:.28s cubic-bezier(.4,0,1,1) both vtout}
-::view-transition-new(root){animation:.55s cubic-bezier(.22,1,.36,1) .06s both vtin}
+::view-transition-new(root){animation:.5s cubic-bezier(.22,1,.36,1) .16s both vtin}
 @keyframes vtout{to{opacity:0}}
 @keyframes vtin{from{opacity:0;transform:translateY(10px)}}
 .pill a{padding:10px 20px;border-radius:30px;text-decoration:none;color:var(--ink);white-space:nowrap;font-size:15px;position:relative;z-index:1;transition:color .45s ease,background-color .25s}
@@ -1988,6 +1991,8 @@ document.addEventListener('input',e=>{if(e.target.id==='cenrq'){const q=e.target
 document.addEventListener('submit',e=>{if(['lf','rf','pf','npf'].includes(e.target.id)){e.preventDefault();authSubmit(e.target.id);return}if(e.target.id!=='cf')return;e.preventDefault();sendContact()});
 let navT=null,lastH=location.hash.slice(1);const TABG=[['admin','utenti'],['accedi','registrati']];window.addEventListener('hashchange',()=>{const ap=$('#app'),ft=$('#ft'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,nh=location.hash.slice(1),same=TABG.some(g=>g.includes(lastH)&&g.includes(nh));lastH=nh;
  if(same){clearTimeout(navT);ap.classList.remove('pout','pin');ft.classList.remove('pout');route();return}
+ // Passaggio tra sito e area riservata: dissolvenza unica di pagina e barra in alto
+ if(!rm&&document.startViewTransition&&isApp()!==document.body.classList.contains('app')){clearTimeout(navT);ap.classList.remove('pout','pin');ft.classList.remove('pout');document.startViewTransition(()=>{route();scrollTo(0,0)});return}
  if(rm||!document.body.classList.contains('pub')){route();scrollTo(0,0);return}
  clearTimeout(navT);ap.classList.remove('pin');ap.classList.add('pout');ft.classList.add('pout');
  navT=setTimeout(()=>{route();scrollTo(0,0);ap.classList.remove('pout');ft.classList.remove('pout');void ap.offsetWidth;ap.classList.add('pin');setTimeout(()=>ap.classList.remove('pin'),600)},190)});
