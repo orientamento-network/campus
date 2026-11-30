@@ -2103,19 +2103,20 @@ initApp().catch(()=>{}).finally(()=>{READY=true;route()});
 
 /* Barra in alto che ricompare: scorrendo verso il basso si nasconde, risale scorrendo verso l'alto o portando il mouse in cima */
 (()=>{const hd=document.getElementById('hd');if(!hd)return;let last=scrollY,th=0,mouse=false,raf=0;
- const inner=()=>hd.firstElementChild;
- const measure=()=>{if(!hd.classList.contains('fly'))th=hd.offsetTop+hd.offsetHeight};
- const set=(fly,show)=>{if(fly&&!hd.classList.contains('fly')){measure();if(!hd.classList.contains('hpub'))hd.style.height=hd.offsetHeight+'px';hd.classList.add('fly')}
-  if(!fly&&hd.classList.contains('fly')){hd.classList.remove('fly','show');hd.style.height=''}
-  if(fly)hd.classList.toggle('show',!!show)};
+ const inner=()=>hd.firstElementChild,fly=()=>hd.classList.contains('fly');
+ const measure=()=>{if(!fly())th=hd.offsetTop+hd.offsetHeight};
+ const on=()=>{measure();if(!hd.classList.contains('hpub'))hd.style.height=hd.offsetHeight+'px';hd.classList.add('fly')};
+ const off=()=>{hd.classList.remove('fly','show');hd.style.height=''};
  const tick=()=>{raf=0;const y=scrollY,d=y-last;measure();
-  if(y<=Math.max(th,40)){set(false);last=y;return}
-  if(Math.abs(d)<6)return;
-  set(true,d<0||mouse);last=y};
+  if(!fly()){if(y>th+160){on();last=y}else last=y;return}
+  if(y<=4){off();last=y;return}
+  if(y<=th+160){hd.classList.add('show');last=y;return}
+  if(Math.abs(d)<10)return;
+  hd.classList.toggle('show',d<0||mouse);last=y};
  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
- addEventListener('mousemove',e=>{if(!hd.classList.contains('fly'))return;const i=inner(),b=i?i.getBoundingClientRect().bottom:90;
-  if(e.clientY<70){mouse=true;hd.classList.add('show')}else if(mouse&&e.clientY>b+30){mouse=false;hd.classList.remove('show')}},{passive:true});
- addEventListener('hashchange',()=>{hd.classList.remove('fly','show');hd.style.height='';last=0});
+ addEventListener('mousemove',e=>{if(!fly())return;const i=inner(),b=i?i.getBoundingClientRect().bottom:90;
+  if(e.clientY<70){mouse=true;hd.classList.add('show')}else if(mouse&&e.clientY>b+30){mouse=false;if(scrollY>th+160)hd.classList.remove('show')}},{passive:true});
+ addEventListener('hashchange',()=>{last=scrollY});
 })();
 
 }
