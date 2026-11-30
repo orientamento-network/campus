@@ -643,6 +643,11 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .iedpop h3{font-weight:400;font-size:22px}
 .iedpop .schip b{font-weight:600}
 .iedpop .schip small{font-weight:400}
+
+.schip.soft{background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.06));border-color:var(--ln);color:var(--ink)}
+.schip.soft b{text-transform:none;letter-spacing:0;font-weight:500;font-size:16px}
+.schip.soft small{color:var(--mut)}
+.schip.soft .ic{color:light-dark(#2e7d32,#7fc98a)}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -1255,11 +1260,11 @@ function edScelta(id){const o=oggiIt(),a=+o.slice(0,4),q=Math.floor((+o.slice(5,
  const rg=(x,y)=>({id:id+'-'+x+'-T'+y,inizio:x+'-'+String(y*3-2).padStart(2,'0')+'-01',fine:new Date(Date.UTC(x,y*3,0)).toISOString().slice(0,10)});
  const cur=rg(a,q),nx=rg(n.a,n.q),ce=EDZ[cur.id];return {cur:ce&&ce.avvio_inviata_at?cur:null,next:nx}}
 const dLong=d=>new Date(d+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
-const bigChip=(top,sub,u)=>'<div class="schip big'+(u?' u':'')+'">'+ic('clock')+'<span><b>'+top+'</b><small>'+sub+'</small></span></div>';
+const bigChip=(top,sub,u)=>'<div class="schip big'+(u===2?' soft':u?' u':'')+'">'+ic('clock')+'<span><b>'+top+'</b><small>'+sub+'</small></span></div>';
 function iedBody(id){const c=pc(id)||DC[id]||{},E=edScelta(id),dur=c.hl||(c.h?c.h+' ore':'');
  const gg=E.cur?Math.max(0,Math.ceil((finEd(E.cur)-Date.now())/864e5)):0,D=x=>dLong(x.inizio).replace(/ \d{4}$/,'')+' – '+dLong(x.fine);
  if(E.cur&&gg>20)return '<div class="eyb">Edizione in corso</div><h2 style="margin:6px 0 10px">'+D(E.cur)+'</h2>'+
-  bigChip('Hai '+ggTxt(gg)+' per completarlo','entro il '+dLong(E.cur.fine)+(dur?' · durata del corso '+esc(String(dur)):''))+
+  bigChip('Hai '+ggTxt(gg)+' per completarlo','entro il '+dLong(E.cur.fine)+(dur?' · durata del corso '+esc(String(dur)):''),2)+
   '<div class="pact" style="margin-top:16px"><button class="btn" type="button" data-ie="cur" data-id="'+esc(id)+'">Iscriviti e inizia</button></div>';
  if(E.cur)return '<div class="eyb">Edizione in corso</div><h2 style="margin:6px 0 10px">'+D(E.cur)+'</h2>'+
   bigChip(gg===0?'Ultimo giorno dell\'edizione':'Mancano solo '+ggTxt(gg),'alla chiusura dell\'edizione: se ti iscrivi ora hai '+ggTxt(gg)+' per completare il corso'+(dur?' (durata '+esc(String(dur))+')':''),1)+
@@ -1290,7 +1295,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ie]');if(!
 function iscrOk(id,ed,nx,avv){const c=pc(id)||DC[id]||{},w=document.createElement('div');w.className='iedpop';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
  const g=Math.max(0,Math.ceil((finEd(ed)-Date.now())/864e5));
  w.innerHTML='<div class="panel gl okpop"><button class="iedx" type="button" data-okp="" aria-label="Chiudi">'+ic('x')+'</button><span class="cb dk okic">'+ic('award')+'</span><h3 style="margin:14px 0 6px">Complimenti, sei iscritto!</h3><p style="margin:0 0 14px;color:var(--mut)">'+esc(c.t||'')+'</p>'+
-  (nx?bigChip('Disponibile dal '+dLong(ed.inizio),'da completare entro il '+dLong(ed.fine))+'<p class="note" style="margin:12px 0 0">'+(avv?'Ti mandiamo un\'email il giorno in cui il corso diventa disponibile.':'Il corso comparirà tra i tuoi corsi e si sbloccherà da solo il '+dLong(ed.inizio)+'.')+'</p>':bigChip('Hai '+ggTxt(g)+' per completarlo','entro il '+dLong(ed.fine),g<=7))+
+  (nx?bigChip('Disponibile dal '+dLong(ed.inizio),'da completare entro il '+dLong(ed.fine))+'<p class="note" style="margin:12px 0 0">'+(avv?'Ti mandiamo un\'email il giorno in cui il corso diventa disponibile.':'Il corso comparirà tra i tuoi corsi e si sbloccherà da solo il '+dLong(ed.inizio)+'.')+'</p>':bigChip('Hai '+ggTxt(g)+' per completarlo','entro il '+dLong(ed.fine),g>20?2:g<=7))+
   '<div class="pact" style="margin-top:18px">'+(nx?'<button class="btn" type="button" data-okp="#corsi">Vai ai miei corsi</button>':'<button class="btn" type="button" data-okp="'+(AC[id]?next(id):'#corso-'+id)+'">Vai al corso</button><button class="lnk" type="button" data-okp="">Più tardi</button>')+'</div></div>';
  w.addEventListener('click',e=>{const b=e.target.closest('[data-okp]');if(!b&&e.target!==w)return;w.remove();if(b&&b.dataset.okp)location.hash=b.dataset.okp.slice(1)});document.body.appendChild(w);const f=w.querySelector('.btn');if(f)f.focus()}
 const edBlocked=id=>{const k=st.corsi[id];if(!k||!k.ed||admin)return '';const e=EDZ[k.ed];const oggi=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});return e&&oggi<e.inizio?e.inizio:''};
