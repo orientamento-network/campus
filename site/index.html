@@ -982,7 +982,7 @@ function applyDC(){
   const L=subs(c).map(x=>({t:E(x.t||'Sottomodulo'),min:x.dur?fmtDur(x.dur)+' min':'',k:[],p:E(x.testo||''),q:qq(x.q),v:x.v||'',dur:x.dur||0,mi:x.mi,mt:E(x.mt||'Modulo')}));
   const hasEl=mod.includes('E-learning')&&L.length>0;
   const prog=(c.prog&&c.prog.length?c.prog:(c.moduli||[]).map(m=>m.t||'Modulo')).map(E);
-  const po={id:c.id,t:E(c.t||'Corso senza titolo'),s:c.s||'x',i:c.i||((!c.s||c.s==='x')?(CATIC[c.cat]||'monitor'):''),cat:E(c.cat||'Tutti'),h:+c.h||Math.max(.25,Math.round(totDur(c)/900)/4),hl:E(c.hl||''),mod,ob:c.ob?1:0,demo:hasEl?1:0,dyn:1,d:E(c.d||''),req:E(c.req||'Nessuno'),agg:E(c.agg||'—'),x:E(c.x||''),prog};
+  const po={id:c.id,t:E(c.t||'Corso senza titolo'),s:c.s||'x',i:c.i||((!c.s||c.s==='x')?(CATIC[c.cat]||'monitor'):''),cat:E(c.cat||'Tutti'),h:+c.h||Math.max(.25,Math.round(totDur(c)/900)/4),hl:E(c.hl||''),mod,ob:c.ob?1:0,asr:c.asr,demo:hasEl?1:0,dyn:1,d:E(c.d||''),req:E(c.req||'Nessuno'),agg:E(c.agg||'—'),x:E(c.x||''),prog};
   if(hasEl)AC[c.id]={dyn:1,pc:po,L,Q:(c.test||[]).map(qq).filter(Boolean),mods:(c.moduli||[]).map(m=>E(m.t||'Modulo')),pass:(+c.soglia||70)/100,minPct:(+c.minPct||90)/100,pres:c.pres?(+c.presMin||10):0};
   if(c.stato==='pubblicato')P.push(po);else if(admin)AC[c.id]=AC[c.id]||{dyn:1,pc:po,L:[],Q:[],mods:[]},AC[c.id].pc=po;
  });
