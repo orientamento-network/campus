@@ -608,6 +608,16 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .iedpop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(20,20,22,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:iedf .25s ease}
 .iedpop>.panel{max-width:460px;width:100%}
 @keyframes iedf{from{opacity:0}to{opacity:1}}
+
+.schip{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:14px;background:rgba(196,36,36,.08);border:1px solid rgba(196,36,36,.22);color:var(--acc);width:fit-content;max-width:100%}
+.schip .ic{width:20px;height:20px;flex:none}
+.schip span{display:grid;line-height:1.25}
+.schip b{font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.schip small{font-size:12.5px;color:light-dark(#7a2a2a,#e8b4b4)}
+.schip.u{background:var(--acc);border-color:var(--acc);color:#fff}.schip.u small{color:rgba(255,255,255,.88)}
+.schip.x{background:light-dark(#1d1d1f,#f2f2f2);border-color:transparent;color:light-dark(#fff,#1d1d1f)}
+.schip.n{background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07));border-color:var(--ln);color:var(--ink)}
+.hero .schip{margin-top:12px}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -949,10 +959,15 @@ function next(id){if(cs(id).es)return '#attestato-'+id;if(!AC[id])return '#corso
 function nextLabel(id){const n=next(id);if(n.startsWith('#corso'))return 'Vedi il programma';return n.startsWith('#attestato')?'Vedi l\'attestato':n.startsWith('#test')?'Vai al test finale':nDone(id)?'Riprendi la lezione '+n.split('-').pop():'Inizia il corso'}
 const mine=()=>Object.keys(st.corsi).filter(id=>pc(id));
 const lastAct=id=>{const e=st.ev.find(x=>x.c===id);return e?e.ts:cs(id).iscr||0};
+const scadChip=(id,k,s)=>{if(s==='ok'||!k||k.es)return '';const d=t=>new Date(t).toLocaleDateString('it-IT');const b=edBlocked(id);
+ if(b)return '<div class="schip n">'+ic('cal')+'<span><b>Disponibile dal '+itD(b)+'</b></span></div>';
+ const T=termine(id,k);if(!T)return '';
+ if(T.g<0)return '<div class="schip x">'+ic('cal')+'<span><b>Scaduto il '+d(T.t)+'</b></span></div>';
+ return '<div class="schip'+(T.g<=7?' u':'')+'">'+ic('clock')+'<span><b>'+(T.g===0?'Ultimo giorno':'Mancano '+ggTxt(T.g))+'</b><small>da completare entro il '+d(T.t)+'</small></span></div>'};
 function ccardA(id){const c=pc(id),s=status(id),k=cs(id);
  return '<div class="acard gl" data-s="'+s+'"'+(fSt&&fSt!==s?' hidden':'')+'>'+thumb(c)+'<div class="bd"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag '+(s==='ok'?'g':s==='run'?'y':'')+'">'+SLAB[s]+'</span>'+expTag(id)+(k.es?'<span class="tag">esempio</span>':'')+'</div><h3>'+c.t+'</h3>'+seg(id)+
  '<div class="cmeta" style="margin-top:0;padding-top:0"><span>'+ic('list')+nDone(id)+'/'+nL(id)+' lezioni</span><span>'+ic('clock')+fmtT(secOf(k))+'</span><span>'+ic(MIC[k.mod||'E-learning'])+(k.mod||'E-learning')+'</span></div>'+
- (()=>{const t=(()=>{if(s==='ok')return '';const b=edBlocked(id);if(b)return 'Disponibile dal '+itD(b);const T=termine(id,k);if(!T)return '';if(T.g<0)return '<span style="color:var(--acc)">Scaduto il '+new Date(T.t).toLocaleDateString('it-IT')+'</span>';return '<span'+(T.g<=7?' style="color:var(--acc);font-weight:500"':'')+'>'+(T.g===0?'Ultimo giorno':'Ancora '+ggTxt(T.g))+'</span> · entro il '+new Date(T.t).toLocaleDateString('it-IT')})();return t?'<p class="note" style="margin:0">'+t+'</p>':''})()+'<div class="cfoot"><span class="note">'+(s==='ok'?'Concluso il '+fmtG(k.quiz.at):'Iscritto il '+fmtG(k.iscr))+'</span><a class="btn '+(s==='ok'?'ghost':'')+'" href="'+(s==='ok'?'#attestato-'+id:next(id))+'">'+(s==='ok'?'Attestato':nextLabel(id))+'</a></div></div></div>'}
+ scadChip(id,k,s)+'<div class="cfoot"><span class="note">'+(s==='ok'?'Concluso il '+fmtG(k.quiz.at):'Iscritto il '+fmtG(k.iscr))+'</span><a class="btn '+(s==='ok'?'ghost':'')+'" href="'+(s==='ok'?'#attestato-'+id:next(id))+'">'+(s==='ok'?'Attestato':nextLabel(id))+'</a></div></div></div>'}
 function vCorsi(){
  const ids=mine().sort((a,b)=>lastAct(b)-lastAct(a));
  const run=ids.find(id=>status(id)==='run')||ids.find(id=>status(id)==='new');
@@ -960,7 +975,7 @@ function vCorsi(){
  const ch=(v,l)=>'<button data-st="'+v+'" aria-pressed="'+(fSt===v)+'">'+l+' <span class="note">'+(v?ids.filter(id=>status(id)===v).length:ids.length)+'</span></button>';
  return '<section class="band"><h1>I miei corsi</h1>'+
  '<div class="kpis k4"><div class="kpi"><b>'+ids.length+'</b><span>corsi</span></div><div class="kpi"><b>'+ids.filter(id=>status(id)==='run').length+'</b><span>in corso</span></div><div class="kpi"><b>'+ids.filter(id=>status(id)==='ok').length+'</b><span>attestati</span></div><div class="kpi'+(soon?' warn':'')+'"><b>'+soon+'</b><span>aggiornamenti entro 6 mesi</span></div></div>'+
- (run?'<div class="hero" style="margin-top:20px">'+thumb(pc(run))+'<div><span class="tag y">Continua da qui</span><h2 style="margin-top:8px">'+pc(run).t+'</h2>'+seg(run)+'<div class="meta" style="margin-top:8px"><span>'+nDone(run)+' di '+nL(run)+' lezioni</span><span>Tempo registrato: '+fmtT(secOf(cs(run)))+'</span></div>'+scadLine(run,cs(run))+'<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="'+next(run)+'">'+nextLabel(run)+'</a><a class="btn ghost" href="#corso-'+run+'">Programma</a></div></div></div>':'')+
+ (run?'<div class="hero" style="margin-top:20px">'+thumb(pc(run))+'<div><span class="tag y">Continua da qui</span><h2 style="margin-top:8px">'+pc(run).t+'</h2>'+seg(run)+'<div class="meta" style="margin-top:8px"><span>'+nDone(run)+' di '+nL(run)+' lezioni</span><span>Tempo registrato: '+fmtT(secOf(cs(run)))+'</span></div>'+scadChip(run,cs(run),status(run))+'<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="'+next(run)+'">'+nextLabel(run)+'</a><a class="btn ghost" href="#corso-'+run+'">Programma</a></div></div></div>':'')+
  '<div class="frow" style="margin-top:32px"><div class="seg2 gl" data-k="st"><span class="ind"></span>'+ch('','Tutti')+ch('run','In corso')+ch('new','Da iniziare')+ch('ok','Completati')+'</div></div>'+
  '<div class="agrid">'+ids.map(ccardA).join('')+'<p class="note" id="stEmpty" hidden>Nessun corso in questo stato.</p>'+
  '<a class="acard more" href="#elearning"><span class="cb dk">'+ic('monitor')+'</span><h3>Iscriviti a un altro corso</h3><p class="note" style="margin:0">'+ELC().length+' corsi disponibili online.</p><span class="lpill">Vai al catalogo online '+ic('ar')+'</span></a></div>'+
