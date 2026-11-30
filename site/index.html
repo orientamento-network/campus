@@ -602,7 +602,7 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 @media(min-width:861px){.ahead.hadm{flex-wrap:nowrap}.ahead.hadm .dpill{padding:6px;min-height:48px;font-size:0;gap:0;flex:none}.ahead.hadm .pill{flex:0 1 auto;min-width:0}}
 @media(min-width:861px) and (max-width:1180px){.ahead.hadm .whon{display:none}.ahead.hadm .who{padding:4px}.ahead.hadm .pill a{padding-left:12px;padding-right:12px}}
 
-.edbox{display:flex;gap:16px;align-items:flex-start;border-left:4px solid var(--acc)}
+.edbox{display:flex;gap:16px;align-items:flex-start}
 .edbox .cb{flex:none}
 
 .iedpop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(20,20,22,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:iedf .25s ease}
@@ -652,6 +652,13 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .okpop .pact{flex-wrap:wrap}
 .iedm.okpop h2{margin:4px 0 12px!important}
 .iedm.okpop .note{text-align:center}
+
+#hd.fly>.gw{position:fixed;top:0;left:0;right:0;z-index:60;padding-top:10px;transform:translateY(-130%);transition:transform .38s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#hd.fly.show>.gw{transform:none;pointer-events:auto}
+#hd.fly .ghead{box-shadow:0 10px 30px rgba(0,0,0,.12);background:light-dark(rgba(255,255,255,.84),rgba(30,30,32,.84));-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--gb);border-radius:34px}
+#hd.hpub.fly .ghead{padding-top:12px;padding-bottom:12px}
+#hd.fly .ghead.ahead{margin-top:0}
+@media(prefers-reduced-motion:reduce){#hd.fly>.gw{transition:none}}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -2093,6 +2100,24 @@ initApp().catch(()=>{}).finally(()=>{READY=true;route()});
   $('#u-nome').value=o.nome;$('#u-cognome').value=o.cognome;
   $('#u-cf').value=cfMake(o,c.cod);note('Codice fiscale calcolato. Controlla che sia uguale a quello della tessera sanitaria: in rari casi (omocodia) l\'Agenzia delle Entrate assegna un codice diverso.','ok')});
 })();
+
+/* Barra in alto che ricompare: scorrendo verso il basso si nasconde, risale scorrendo verso l'alto o portando il mouse in cima */
+(()=>{const hd=document.getElementById('hd');if(!hd)return;let last=scrollY,th=0,mouse=false,raf=0;
+ const inner=()=>hd.firstElementChild;
+ const measure=()=>{if(!hd.classList.contains('fly'))th=hd.offsetTop+hd.offsetHeight};
+ const set=(fly,show)=>{if(fly&&!hd.classList.contains('fly')){measure();if(!hd.classList.contains('hpub'))hd.style.height=hd.offsetHeight+'px';hd.classList.add('fly')}
+  if(!fly&&hd.classList.contains('fly')){hd.classList.remove('fly','show');hd.style.height=''}
+  if(fly)hd.classList.toggle('show',!!show)};
+ const tick=()=>{raf=0;const y=scrollY,d=y-last;measure();
+  if(y<=Math.max(th,40)){set(false);last=y;return}
+  if(Math.abs(d)<6)return;
+  set(true,d<0||mouse);last=y};
+ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
+ addEventListener('mousemove',e=>{if(!hd.classList.contains('fly'))return;const i=inner(),b=i?i.getBoundingClientRect().bottom:90;
+  if(e.clientY<70){mouse=true;hd.classList.add('show')}else if(mouse&&e.clientY>b+30){mouse=false;hd.classList.remove('show')}},{passive:true});
+ addEventListener('hashchange',()=>{hd.classList.remove('fly','show');hd.style.height='';last=0});
+})();
+
 }
 
 
