@@ -1232,7 +1232,10 @@ let IED=null;
 function vIscrEd(id){const c=pc(id)||DC[id]||{},E=edScelta(id),dur=c.hl||(c.h?c.h+' ore':'');
  const gg=E.cur?Math.max(0,Math.ceil((finEd(E.cur)-Date.now())/864e5)):0;
  let body;
- if(E.cur)body='<div class="eyb">Edizione in corso</div><h2 style="margin:6px 0 10px">'+dLong(E.cur.inizio).replace(/ \d{4}$/,'')+' – '+dLong(E.cur.fine)+'</h2>'+
+ if(E.cur&&gg>20)body='<div class="eyb">Edizione in corso</div><h2 style="margin:6px 0 10px">'+dLong(E.cur.inizio).replace(/ \d{4}$/,'')+' – '+dLong(E.cur.fine)+'</h2>'+
+  '<p style="margin:0">Hai <b>'+ggTxt(gg)+'</b> per completare il corso'+(dur?' (durata '+esc(String(dur))+')':'')+', entro il <b>'+dLong(E.cur.fine)+'</b>.</p>'+
+  '<div class="pact" style="margin-top:16px"><button class="btn" type="button" data-ie="cur" data-id="'+esc(id)+'">Iscriviti e inizia</button></div>';
+ else if(E.cur)body='<div class="eyb">Edizione in corso</div><h2 style="margin:6px 0 10px">'+dLong(E.cur.inizio).replace(/ \d{4}$/,'')+' – '+dLong(E.cur.fine)+'</h2>'+
   '<p style="margin:0">Mancano <b>'+(gg===1?'1 giorno':gg+' giorni')+'</b> alla chiusura dell\'edizione: se ti iscrivi ora hai <b>'+(gg===1?'1 giorno':gg+' giorni')+'</b> per completare il corso'+(dur?' (durata '+esc(String(dur))+')':'')+'.</p>'+
   '<p class="note" style="margin:8px 0 0">Il corso è comunicato all\'ASP per edizioni trimestrali: se non lo completi entro il '+dLong(E.cur.fine)+' il corso scade. Se pensi di non farcela, iscriviti alla prossima edizione, che inizia il '+dLong(E.next.inizio)+'.</p>'+
   '<div class="pact" style="margin-top:16px"><button class="btn" type="button" data-ie="cur" data-id="'+esc(id)+'">Iscrivimi a questa edizione</button><button class="btn ghost" type="button" data-ie="ask" data-id="'+esc(id)+'">Preferisco la prossima, dal '+dLong(E.next.inizio)+'</button></div>';
