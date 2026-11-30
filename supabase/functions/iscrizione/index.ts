@@ -59,8 +59,25 @@ Deno.serve(async (req) => {
       if (me?.role !== "admin") return json({ error: "permesso" }, 403);
     }
 
-    const { data: en } = await sb.from("enrollments").select("enrolled_at, enrolled_by, modalita, notificata_at, completato_notificato_at, quiz, progress").eq("user_id", user_id).eq("course_id", course_id).maybeSingle();
+    const { data: en } = await sb.from("enrollments").select("enrolled_at, enrolled_by, modalita, notificata_at, completato_notificato_at, quiz, progress, edizione_id").eq("user_id", user_id).eq("course_id", course_id).maybeSingle();
     if (!en) return json({ error: "iscrizione non trovata" }, 404);
+    // Corsi e-learning dell'Accordo: assegna l'edizione trimestrale (quella in corso se già comunicata all'ASP, altrimenti la successiva)
+    let disponibile = "";
+    if (!en.edizione_id && tipo !== "completato") {
+      const { data: c0 } = await sb.from("courses").select("id, data").eq("id", course_id).maybeSingle();
+      const cd = (c0?.data ?? {}) as Record<string, unknown>;
+      if (String(cd.ob) === "1" && String(cd.asr) === "1" && (en.modalita || "E-learning") === "E-learning") {
+        const oggi = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
+        const a = +oggi.slice(0, 4), q = Math.floor((+oggi.slice(5, 7) - 1) / 3) + 1, n = q === 4 ? { a: a + 1, q: 1 } : { a, q: q + 1 };
+        const pad = (x: number) => String(x).padStart(2, "0"), sg = String((cd.asp as Record<string, unknown>)?.sigla || course_id).toUpperCase();
+        const riga = (aa: number, qq: number) => ({ id: `${course_id}-${aa}-T${qq}`, course_id, anno: aa, trimestre: qq, inizio: `${aa}-${pad(qq * 3 - 2)}-01`, fine: new Date(Date.UTC(aa, qq * 3, 0)).toISOString().slice(0, 10), codice: `${sg}-${aa}-T${qq}` });
+        await sb.from("edizioni").upsert([riga(a, q), riga(n.a, n.q)], { onConflict: "id", ignoreDuplicates: true });
+        const { data: cur } = await sb.from("edizioni").select("avvio_inviata_at").eq("id", `${course_id}-${a}-T${q}`).maybeSingle();
+        const ed = cur?.avvio_inviata_at ? `${course_id}-${a}-T${q}` : `${course_id}-${n.a}-T${n.q}`;
+        await sb.from("enrollments").update({ edizione_id: ed }).eq("user_id", user_id).eq("course_id", course_id);
+        if (!cur?.avvio_inviata_at) disponibile = riga(n.a, n.q).inizio;
+      }
+    }
     if (tipo === "completato" ? en.completato_notificato_at || !(en.quiz && (en.quiz as { ok?: unknown }).ok) : en.notificata_at) return json({ ok: true, gia: true });
     const { data: pr } = await sb.from("profiles").select("nome, cognome, email, azienda").eq("id", user_id).maybeSingle();
     const { data: co } = await sb.from("courses").select("titolo, data").eq("id", course_id).maybeSingle();
@@ -69,7 +86,7 @@ Deno.serve(async (req) => {
     const d = (co.data ?? {}) as Record<string, unknown>;
     const titolo = (co.titolo || d.t || "Corso") as string;
     const gg = parseInt(String(d.scad ?? ""), 10) > 0 ? parseInt(String(d.scad), 10) : 90;
-    const scad = new Date(new Date(en.enrolled_at).getTime() + gg * 864e5);
+    const scad = new Date((disponibile ? Date.parse(disponibile + "T00:00:00Z") : new Date(en.enrolled_at).getTime()) + gg * 864e5);
     const durata = (d.hl || (d.h ? d.h + " ore" : "")) as string;
     const elearning = (en.modalita || "E-learning") === "E-learning";
     const nome = [pr.nome, pr.cognome].filter(Boolean).join(" ");
@@ -119,7 +136,7 @@ Deno.serve(async (req) => {
       html: layout(`Ciao ${esc(pr.nome || "")}, sei iscritto al corso`,
         `<p style="margin:0;${F};font-size:18px;line-height:1.4;color:#1b1b1b"><b>${esc(titolo)}</b></p>` +
         `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:16px 0 0;${F};font-size:14px;line-height:1.5">` +
-        riga("Modalità", en.modalita || "E-learning") + riga("Durata", durata) + riga("Da completare entro", dataIt(scad) + ` (${gg} giorni)`) + `</table>` +
+        riga("Modalità", en.modalita || "E-learning") + riga("Durata", durata) + (disponibile ? riga("Disponibile dal", dataIt(new Date(disponibile + "T12:00:00Z"))) : "") + riga("Da completare entro", dataIt(scad) + ` (${gg} giorni)`) + `</table>` +
         (elearning ? P("Come funziona: guarda i video nell'ordine previsto (non è possibile saltare in avanti), rispondi alle domande di verifica e, se richiesto, conferma di essere presente quando compare l'avviso. Al termine si sblocca il test finale e, superato il test, scarichi l'attestato.") : "") +
         btn(`${SITO}/#corso-${encodeURIComponent(course_id)}`, elearning ? "Inizia il corso" : "Vedi il corso") +
         `<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #eee8df;${F};font-size:13px;line-height:1.6;color:#6b6b6b">Per domande puoi rispondere a questa email o chiamare il 090 9392041.</p>`),

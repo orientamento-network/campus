@@ -593,6 +593,10 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .shead+.slist,.shead+.rg,.shead+.cgrid{margin-top:24px}.slist+.note{margin-top:14px}@media(max-width:600px){.shead+.slist,.shead+.rg{margin-top:20px}.slist{gap:14px}}
 .authw{align-items:start}
 .tipof{display:grid;gap:8px}.tipof input{accent-color:var(--acc)}.rgrp{display:flex;gap:10px 22px;flex-wrap:wrap}.rgrp .ck{margin:0}.asrq{display:grid;gap:8px;margin-top:6px;padding:14px 16px;border-radius:16px;background:light-dark(rgba(196,36,36,.05),rgba(255,255,255,.04));border:1px solid var(--ln)}
+.pecf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.pecf label{display:grid;gap:6px;font-size:13px;color:var(--mut)}.pecf .wide{grid-column:1/-1}.pecf textarea{min-height:90px;font:14px/1.5 Jost,sans-serif}
+.pecall{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.pecall li{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--ln);border-radius:12px}.pecall li>span:first-child{flex:1;min-width:180px}
+.aspf{display:grid;gap:10px;margin-top:10px;padding-top:12px;border-top:1px dashed var(--ln)}.aspf input{accent-color:var(--acc)}
+@media(max-width:700px){.pecf{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -656,7 +660,7 @@ const CATS=['Lavoratori','Preposti','Dirigenti','Datori di lavoro'];
 const MODS=['E-learning','Videoconferenza','Aula'];
 const fmtH=h=>h<1?Math.round(h*60)+' min':h%1?Math.floor(h)+' h '+Math.round(h%1*60)+' min':h+' h';
 let F={cat:'',mod:'',ob:'',q:''},sent=null,pre='',preS='';
-const appHead=v=>'<div class="gw"><header class="ghead gl ahead"><a class="logo" href="#home" aria-label="Campus, torna al sito"><img src="logo-campus.svg" alt="Campus" width="118" height="42"></a><nav class="pill" aria-label="Area riservata" data-k="nav"><span class="ind" aria-hidden="true"></span>'+[['corsi','I miei corsi'],['percorso','Il mio percorso'],['tutor','Area tutor'],...(admin?[['admin','Gestione generale'],['richieste','Richieste'+reqBadge()]]:[])].map(([h,l])=>'<a href="#'+h+'"'+(v===h?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav><a class="who" href="#profilo" title="Il mio profilo"'+(v==='profilo'?' aria-current="page"':'')+'><span class="cb sm">'+ic('user')+'</span><span class="whon">'+esc((st.prof&&st.prof.nome)||'Profilo')+'</span></a><a class="dpill" href="#home">Torna al sito<span class="cb">'+ic('home')+'</span></a></header></div>';
+const appHead=v=>'<div class="gw"><header class="ghead gl ahead"><a class="logo" href="#home" aria-label="Campus, torna al sito"><img src="logo-campus.svg" alt="Campus" width="118" height="42"></a><nav class="pill" aria-label="Area riservata" data-k="nav"><span class="ind" aria-hidden="true"></span>'+[['corsi','I miei corsi'],['percorso','Il mio percorso'],['tutor','Area tutor'],...(admin?[['admin','Gestione generale'],['richieste','Richieste'+reqBadge()],['pec','PEC'+pecBadge()]]:[])].map(([h,l])=>'<a href="#'+h+'"'+(v===h?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav><a class="who" href="#profilo" title="Il mio profilo"'+(v==='profilo'?' aria-current="page"':'')+'><span class="cb sm">'+ic('user')+'</span><span class="whon">'+esc((st.prof&&st.prof.nome)||'Profilo')+'</span></a><a class="dpill" href="#home">Torna al sito<span class="cb">'+ic('home')+'</span></a></header></div>';
 const IC={
  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
@@ -909,7 +913,7 @@ function setHead(mode,v){const hd=$('#hd');
 addEventListener('resize',()=>{const g=document.querySelector('#hd.hpub .ghead');if(g)document.documentElement.style.setProperty('--hh',g.offsetHeight+'px');syncAll()});
 if(document.fonts)document.fonts.ready.then(()=>{const g=document.querySelector('#hd.hpub .ghead');if(g)document.documentElement.style.setProperty('--hh',g.offsetHeight+'px');syncAll()});
 function banner(t){bmsg=t;$('#bannerTxt').textContent=t;$('#banner').hidden=!t||!isApp()}
-const isApp=()=>/^(corsi|corso|percorso|tutor|admin|utenti|richieste|profilo|admin-[a-z0-9-]+|(corso|test|attestato)-[a-z0-9-]+|lezione-[a-z0-9-]+-\d+)$/.test(location.hash.slice(1));
+const isApp=()=>/^(corsi|corso|percorso|tutor|admin|utenti|richieste|pec|profilo|admin-[a-z0-9-]+|(corso|test|attestato)-[a-z0-9-]+|lezione-[a-z0-9-]+-\d+)$/.test(location.hash.slice(1));
 function logAccess(){if(!accLogged&&db&&uid){accLogged=1;if(!st.ev.length||Date.now()-(st.ev[0].ts||0)>18e5)log('Accesso alla piattaforma')}}
 function log(t,c){st.ev=[{t,ts:Date.now(),c:c||''},...st.ev].slice(0,200);save()}
 async function save(){
@@ -1158,6 +1162,164 @@ function tsReset(k){try{if(TSW[k]!=null&&window.turnstile)turnstile.reset(TSW[k]
  document.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.3||Date.now()-t0>800)return;
   const f=$('#feat');if(!f)return;const d=dx<0?1:-1;fi=(fi+d+FEAT.length)%FEAT.length;f.innerHTML=featHTML();f.classList.remove('swl','swr');void f.offsetWidth;f.classList.add(d>0?'swl':'swr')},{passive:true});
 })();
+/* ================= Gestione PEC (comunicazioni all'ASP, corsi e-learning dell'Accordo) ================= */
+const PEC_DEF={den:'Orientamento Group s.r.l.',via:'Piazza XXV Aprile',n:'7',cap:'98057',comune:'Milazzo',prov:'ME',tel:'090 9392041',pec:'orientamentogroupsrl@pec.it',email:'campus@orientamento-group.com',piva:'03316140833',cf:'03316140833',codice:'BHO087',
+ lrNome:'Maria',lrCognome:'Gitto',lrLuogo:'Milazzo',lrProv:'ME',lrNascita:'04/02/1980',decN:'358',decDel:'20 marzo 2026',asp:'Messina',to:'spresal@pec.asp.messina.it',cc:'michela.miceli@asp.messina.it',
+ resp:'Bruno Antonio Tindaro',url:'https://campus-orientamento.netlify.app',luogo:'Milazzo',credenziali:'',datore:'Datori di lavoro vari, come da elenco partecipanti trasmesso via PEC',fissi:[],firma:'',
+ tAvvioO:'Comunicazione avvio corso e-learning – {corso} – edizione {codice} ({periodo}) – {soggetto} cod. {codice_ente}',
+ tAvvioC:'Spett.le Dipartimento di Prevenzione dell\'A.S.P. di {asp}\nArea Tutela della salute e sicurezza nei luoghi di lavoro – SPRESAL\n\n{soggetto}, soggetto formatore iscritto nell\'Elenco Regionale con codice {codice_ente}, ai sensi del D.A. n. {decreto}, dell\'art. 37 del D.Lgs. 81/2008 e dell\'Accordo Stato-Regioni n. 59 del 17 aprile 2025, comunica l\'avvio del corso in modalità e-learning:\n\n• Corso: {corso} ({ore} ore)\n• Edizione: {codice}\n• Periodo di erogazione: dal {inizio} al {fine}\n• Piattaforma: {url}\n• Responsabile del progetto formativo: {responsabile}\n\nCredenziali di accesso alla piattaforma per il personale dell\'A.S.P.:\n{credenziali}\n\nL\'elenco dei partecipanti sarà trasmesso tramite PEC a integrazione della presente, con cadenza giornaliera, man mano che avvengono le iscrizioni.\n\nSi allegano il modello AC compilato e la documentazione prevista.\n\nDistinti saluti\n\n{legale}\nLegale Rappresentante di {soggetto}',
+ tIscrO:'Integrazione elenco partecipanti corsi e-learning – {data} – {soggetto} cod. {codice_ente}',
+ tIscrC:'Spett.le Dipartimento di Prevenzione dell\'A.S.P. di {asp}\n\n{soggetto} (cod. {codice_ente}), a integrazione delle comunicazioni di avvio dei corsi in modalità e-learning, trasmette l\'elenco dei partecipanti iscritti ({n_iscritti}):\n\n{elenco}\n\nDistinti saluti\n\n{legale}\nLegale Rappresentante di {soggetto}',
+ tFineO:'Comunicazione fine trimestre corso e-learning – {corso} – {periodo} – {soggetto} cod. {codice_ente}',
+ tFineC:'Spett.le Dipartimento di Prevenzione dell\'A.S.P. di {asp}\n\n{soggetto} (cod. {codice_ente}), ai sensi delle Linee guida regionali per i corsi in modalità e-learning, trasmette con cadenza trimestrale il verbale delle verifiche finali di apprendimento del corso "{corso}" relativo al periodo dal {inizio} al {fine}, con l\'elenco dei soggetti idonei ({n_idonei}).\n\nDistinti saluti\n\n{legale}\nLegale Rappresentante di {soggetto}'};
+let PSET=null,PECL=null,EDZL=null,EDZ={},pecT='bozze',pecConf=null,pecMsg='',pecLoad=false;const PDRAFT={},PSIGNED={};
+const pS=()=>({...PEC_DEF,...(PSET||{})});
+async function loadPec(){if(!sb||!admin||pecLoad)return;pecLoad=true;try{
+ const [a,b,c]=await Promise.all([sb.from('impostazioni').select('valore').eq('chiave','pec').maybeSingle(),sb.from('pec').select('*').order('created_at',{ascending:false}).limit(300),sb.from('edizioni').select('*').order('inizio',{ascending:false})]);
+ if(a.error||b.error||c.error){PECL={err:(a.error||b.error||c.error).message}}else{PSET=(a.data&&a.data.valore)||{};PECL=b.data||[];EDZL=c.data||[];EDZ={};EDZL.forEach(e=>EDZ[e.id]=e)}
+}catch(e){PECL={err:String(e)}}pecLoad=false;const na=document.querySelector('.ahead .pill a[href="#pec"]');if(na)na.innerHTML='PEC'+pecBadge()}
+async function loadEdz(){if(!sb)return;try{const r=await sb.from('edizioni').select('id,course_id,inizio,fine,codice,avvio_inviata_at');if(!r.error){EDZ={};(r.data||[]).forEach(e=>EDZ[e.id]=e)}}catch(e){}}
+const pecBadge=()=>{const n=Array.isArray(PECL)?PECL.filter(p=>p.stato==='bozza'||p.stato==='errore').length:0;return n?' <span class="rqn">'+n+'</span>':''};
+const itD=d=>d?d.split('-').reverse().join('/'):'';
+const asrCourses=()=>Object.values(DC).filter(c=>+c.ob&&asrOf(c)&&c.stato==='pubblicato'&&(!c.mod||c.mod.includes('E-learning')));
+const qRange=per=>{const m=/^(\d{4})-T(\d)$/.exec(per||'');if(!m)return null;const a=+m[1],q=+m[2],i=a+'-'+String(q*3-2).padStart(2,'0')+'-01',f=new Date(Date.UTC(a,q*3,0)).toISOString().slice(0,10);return {a,q,i,f}};
+const edBlocked=id=>{const k=st.corsi[id];if(!k||!k.ed||admin)return '';const e=EDZ[k.ed];const oggi=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});return e&&oggi<e.inizio?e.inizio:''};
+function pecVars(p){const S=pS(),c=DC[p.course_id]||{},r=qRange(p.periodo),e=p.edizione_id&&EDZ[p.edizione_id];
+ return {corso:c.t||'',ore:c.h||'',codice:(e&&e.codice)||p.periodo||'',periodo:r?('T'+r.q+' '+r.a):p.periodo||'',inizio:itD(e?e.inizio:r&&r.i),fine:itD(e?e.fine:r&&r.f),data:itD(p.periodo&&/^\d{4}-\d\d-\d\d$/.test(p.periodo)?p.periodo:new Date().toISOString().slice(0,10)),
+  soggetto:S.den,codice_ente:S.codice,asp:S.asp,decreto:S.decN+' del '+S.decDel,responsabile:S.resp,credenziali:S.credenziali||'(credenziali da indicare nelle Impostazioni)',url:S.url,legale:S.lrNome+' '+S.lrCognome}}
+const fillT=(t,v)=>String(t||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m);
+function iscrittiRows(p){const list=p.iscritti||[];const R=people();return list.map(x=>{const pp=R.find(r=>r.uid===x.user_id);const pr=(pp&&(pp.prof||(pp.v&&pp.v.prof)))||{};const k=pp&&pp.v&&pp.v.corsi&&pp.v.corsi[x.course_id]||{};const e=k.ed&&EDZ[k.ed];
+ return {nome:((pr.cognome||'')+' '+(pr.nome||'')).trim()||(pp&&pName(pp))||'—',cf:pr.cf||'',nascita:(pr.nascita?itD(pr.nascita):'')+(pr.luogo?' · '+pr.luogo:''),azienda:pr.azienda||'',corso:(DC[x.course_id]||{}).t||x.course_id,ed:(e&&e.codice)||k.ed||'',iscr:k.iscr?new Date(k.iscr).toLocaleDateString('it-IT'):''}})}
+const elencoHtml=rows=>'<table cellpadding="6" cellspacing="0" border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px"><tr style="background:#eef2f8"><th>N.</th><th>Cognome e nome</th><th>Codice fiscale</th><th>Data e luogo di nascita</th><th>Azienda</th><th>Corso</th><th>Edizione</th><th>Iscrizione</th></tr>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.nome)+'</td><td>'+esc(r.cf)+'</td><td>'+esc(r.nascita)+'</td><td>'+esc(r.azienda)+'</td><td>'+esc(r.corso)+'</td><td>'+esc(r.ed)+'</td><td>'+esc(r.iscr)+'</td></tr>').join('')+'</table>';
+const elencoTxt=rows=>rows.map((r,i)=>(i+1)+'. '+r.nome+' – CF '+r.cf+' – nato/a '+r.nascita+(r.azienda?' – '+r.azienda:'')+' – '+r.corso+' ('+r.ed+') – iscritto il '+r.iscr).join('\n');
+function idonei(p){const r=qRange(p.periodo);if(!r)return [];const da=Date.parse(r.i+'T00:00:00'),a=Date.parse(r.f+'T23:59:59');const out=[];
+ people().forEach(pp=>{const k=pp.v&&pp.v.corsi&&pp.v.corsi[p.course_id];if(!k)return;const att=(k.att||[]).filter(t=>t.at>=da&&t.at<=a);if(!att.length)return;const last=att[att.length-1],ok=att.some(t=>t.ok);const pr=pp.prof||(pp.v&&pp.v.prof)||{};
+  const freq=Math.min(100,Math.round(pDone(p.course_id,k)/Math.max(1,nL(p.course_id))*100));const best=ok?att.filter(t=>t.ok).pop():last;
+  out.push({nome:((pr.cognome||'')+' '+(pr.nome||'')).trim()||pName(pp),cf:pr.cf||'',freq,amm:freq>=90?'S':'N',punti:Math.round((best.score||0)*100)+'%'+(best.at?' ('+new Date(best.at).toLocaleDateString('it-IT')+')':''),esito:ok?'Superato':'Non superato',ok})});
+ return out.sort((x,y)=>x.nome.localeCompare(y.nome))}
+function pecDraft(p){if(!PDRAFT[p.id]){const S=pS(),v=pecVars(p),T={avvio:['tAvvioO','tAvvioC'],iscritti:['tIscrO','tIscrC'],fine:['tFineO','tFineC']}[p.tipo];
+ if(p.tipo==='iscritti')v.n_iscritti=(p.iscritti||[]).length;if(p.tipo==='fine')v.n_idonei=idonei(p).filter(x=>x.ok).length;
+ PDRAFT[p.id]={to:p.destinatari||S.to,cc:p.cc!=null&&p.cc!==''?p.cc:S.cc,ogg:p.oggetto||fillT(S[T[0]],v),txt:p.corpo&&p.stato!=='errore'?p.corpo:fillT(S[T[1]],v)}}return PDRAFT[p.id]}
+const pecTipo={avvio:'Comunicazione di avvio',iscritti:'Elenco iscritti',fine:'Comunicazione di fine trimestre'};
+function vPec(){
+ if(!admin)return vAdmin();
+ const head='<section class="band"><div class="shead"><div><h1>Gestione PEC</h1><p class="txt" style="margin:10px 0 0">Comunicazioni all\'ASP di '+esc(pS().asp)+' per i corsi e-learning dell\'Accordo Stato-Regioni: avvio 20 giorni prima di ogni trimestre, iscritti a fine giornata, verbale a fine trimestre.</p></div><button class="btn ghost" type="button" data-pc="check">Controlla ora</button></div>';
+ if(PECL===null){loadPec().then(()=>{if(location.hash==='#pec')route()});return head+'<div class="panel gl" style="margin-top:20px;display:flex;gap:12px;align-items:center"><span class="spin"></span>Carico le comunicazioni…</div></section>'}
+ if(PECL.err)return head+'<div class="panel gl" style="margin-top:20px"><p style="margin:0;color:var(--acc)">Non riesco a leggere le comunicazioni. Se non l\'hai ancora fatto, esegui il file 11_pec.sql su Supabase.</p><p class="note" style="margin:8px 0 0">'+esc(PECL.err)+'</p></div></section>';
+ const nb=PECL.filter(p=>p.stato==='bozza'||p.stato==='errore').length;
+ const ch=(v,l)=>'<button data-pct="'+v+'" aria-pressed="'+(pecT===v)+'">'+l+'</button>';
+ let body='';
+ if(pecT==='bozze')body=pecBozze();else if(pecT==='inviate')body=pecInviate();else if(pecT==='edizioni')body=pecEdizioni();else body=pecImpostazioni();
+ return head+'<div class="frow" style="margin-top:22px"><div class="seg2 gl" data-k="pect"><span class="ind"></span>'+ch('bozze','Da inviare <span class="note">'+nb+'</span>')+ch('inviate','Inviate')+ch('edizioni','Edizioni')+ch('imp','Impostazioni')+'</div></div>'+(pecMsg?'<div class="panel gl" style="margin-top:14px;border-left:4px solid var(--acc)"><p style="margin:0">'+esc(pecMsg)+'</p></div>':'')+body+'</section>';
+}
+function pecBozze(){const L=PECL.filter(p=>p.stato==='bozza'||p.stato==='errore').sort((a,b)=>(a.scadenza||'').localeCompare(b.scadenza||''));
+ if(!L.length)return '<div class="panel gl" style="margin-top:18px"><p class="note" style="margin:0">Nessuna PEC da inviare. Le bozze compaiono da sole alle scadenze; il controllo automatico gira ogni sera.</p></div>';
+ const oggi=new Date().toISOString().slice(0,10);
+ return '<div class="rql">'+L.map(p=>{const d=pecDraft(p),c=DC[p.course_id]||{},late=p.scadenza&&p.scadenza<oggi,id=p.id;
+  let extra='';
+  if(p.tipo==='iscritti'){const rows=iscrittiRows(p);extra='<div class="scroll" style="margin:4px 0 0">'+elencoHtml(rows)+'</div>'}
+  if(p.tipo==='fine'){const I=idonei(p);extra='<p class="note" style="margin:0">'+I.length+' partecipanti con prova finale nel periodo, '+I.filter(x=>x.ok).length+' idonei.</p>'}
+  const auto=p.tipo==='avvio'?'<li><span>Modello AC1 compilato.pdf</span><button class="lnk" type="button" data-pc="prev" data-id="'+id+'">Scarica per controllare</button></li>':p.tipo==='fine'?'<li><span>'+(PSIGNED[id]?esc(PSIGNED[id].name)+' (versione firmata)':'Verbale verifiche finali.docx')+'</span><button class="lnk" type="button" data-pc="prev" data-id="'+id+'">Scarica per controllare</button><label class="lnk" style="cursor:pointer">'+(PSIGNED[id]?'Cambia':'Sostituisci con la versione firmata')+'<input type="file" data-pcsign="'+id+'" accept=".pdf,.docx,.p7m" hidden></label></li>':'';
+  const fissi=p.tipo==='avvio'?(pS().fissi||[]).map(f=>'<li><span>'+esc(f.name)+'</span><span class="note">documento fisso</span></li>').join(''):'';
+  return '<article class="panel gl rq new"><div class="rqh"><div><b>'+pecTipo[p.tipo]+'</b>'+(c.t?' · '+esc(c.t):'')+'<div class="note">'+(p.tipo==='iscritti'?(p.iscritti||[]).length+' iscritti da comunicare':esc((pecVars(p).codice)||''))+(p.scadenza?' · <span style="'+(late?'color:var(--acc);font-weight:600':'')+'">'+(late?'scaduta il ':'da inviare entro il ')+itD(p.scadenza)+'</span>':'')+'</div></div><span class="tag '+(p.stato==='errore'?'':'y')+'">'+(p.stato==='errore'?'Invio non riuscito':'Bozza')+'</span></div>'+
+  (p.stato==='errore'&&p.errore?'<p class="note" style="margin:0;color:var(--acc)">'+esc(p.errore)+'</p>':'')+
+  '<div class="pecf"><label>A<input type="text" data-pd="to" data-id="'+id+'" value="'+esc(d.to)+'"></label><label>Cc<input type="text" data-pd="cc" data-id="'+id+'" value="'+esc(d.cc)+'"></label><label class="wide">Oggetto<input type="text" data-pd="ogg" data-id="'+id+'" value="'+esc(d.ogg)+'"></label><label class="wide">Testo'+(p.tipo==='iscritti'?' <span class="note">({elenco} viene sostituito dalla tabella qui sotto)</span>':'')+'<textarea data-pd="txt" data-id="'+id+'" rows="12">'+esc(d.txt)+'</textarea></label></div>'+extra+
+  ((auto||fissi)?'<div><b style="font-weight:500">Allegati</b><ul class="pecall">'+auto+fissi+'</ul>'+(p.tipo==='avvio'&&!(pS().fissi||[]).length?'<p class="note" style="margin:4px 0 0;color:var(--acc)">Mancano i documenti fissi (autocertificazione, docenti e CV, programma): caricali in Impostazioni.</p>':'')+'</div>':'')+
+  '<div class="pact">'+(pecConf===id?'<span class="pconf">Inviare la PEC a '+esc(d.to)+'? <button class="btn" type="button" data-pc="sendY" data-id="'+id+'">Sì, invia</button> <button class="lnk" type="button" data-pc="no">No</button></span>':'<button class="btn" type="button" data-pc="send" data-id="'+id+'">Invia PEC</button>'+(p.tipo==='avvio'?'<button class="lnk" type="button" data-pc="mark" data-id="'+id+'" title="Se l\'hai già inviata in altro modo">Segna come già inviata</button>':'')+'<button class="lnk" type="button" data-pc="del" data-id="'+id+'" style="color:var(--acc)">Annulla bozza</button>')+'</div></article>'}).join('')+'</div>'}
+function pecInviate(){const L=PECL.filter(p=>p.stato==='inviata'||p.stato==='annullata');
+ if(!L.length)return '<div class="panel gl" style="margin-top:18px"><p class="note" style="margin:0">Nessuna PEC inviata finora.</p></div>';
+ return '<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Data</th><th>Tipo</th><th>Oggetto</th><th>Destinatari</th><th>Allegati</th></tr></thead><tbody>'+L.map(p=>'<tr><td data-l="Data">'+(p.inviata_at?new Date(p.inviata_at).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'—')+(p.stato==='annullata'?'<div class="note">annullata</div>':'')+'</td><td data-l="Tipo">'+pecTipo[p.tipo]+'</td><td data-l="Oggetto">'+esc(p.oggetto||'')+'</td><td data-l="Destinatari">'+esc(p.destinatari||'')+(p.cc?'<div class="note">cc '+esc(p.cc)+'</div>':'')+'</td><td data-l="Allegati">'+(p.allegati||[]).map(a=>'<button class="lnk" type="button" data-pc="file" data-path="'+esc(a.path)+'">'+esc(a.name)+'</button>').join('<br>')+'</td></tr>').join('')+'</tbody></table></div>'}
+function pecEdizioni(){const C=asrCourses();
+ if(!C.length)return '<div class="panel gl" style="margin-top:18px"><p class="note" style="margin:0">Nessun corso e-learning pubblicato con "Rientra nell\'Accordo: Sì".</p></div>';
+ const cnt={};people().forEach(pp=>Object.entries((pp.v&&pp.v.corsi)||{}).forEach(([k,x])=>{if(x.ed)cnt[x.ed]=(cnt[x.ed]||0)+1}));
+ return C.map(c=>{const E=EDZL.filter(e=>e.course_id===c.id);return '<div class="panel gl" style="margin-top:18px"><h3>'+esc(c.t)+'</h3>'+(E.length?'<div class="scroll" style="margin-top:10px;background:transparent;border:0;box-shadow:none;padding:0"><table class="stack"><thead><tr><th>Edizione</th><th>Periodo</th><th>Avvio comunicato</th><th class="n">Iscritti</th><th>Fine comunicata</th></tr></thead><tbody>'+E.map(e=>'<tr><td data-l="Edizione"><b style="font-weight:500">'+esc(e.codice||e.id)+'</b></td><td data-l="Periodo">'+itD(e.inizio)+' – '+itD(e.fine)+'</td><td data-l="Avvio">'+(e.avvio_inviata_at?new Date(e.avvio_inviata_at).toLocaleDateString('it-IT'):'—')+'</td><td class="n" data-l="Iscritti">'+(cnt[e.id]||0)+'</td><td data-l="Fine">'+(e.fine_inviata_at?new Date(e.fine_inviata_at).toLocaleDateString('it-IT'):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">Le edizioni vengono create dal controllo automatico (anche con "Controlla ora").</p>')+'</div>'}).join('')}
+function pecImpostazioni(){const S=pS(),F=(k,l,w)=>'<label'+(w?' class="wide"':'')+'>'+l+'<input type="text" data-ps="'+k+'" value="'+esc(S[k]||'')+'"></label>',T=(k,l,r)=>'<label class="wide">'+l+'<textarea data-ps="'+k+'" rows="'+(r||8)+'">'+esc(S[k]||'')+'</textarea></label>';
+ return '<div class="panel gl" style="margin-top:18px"><h3>Soggetto formatore (dati del modello AC)</h3><div class="pecf" style="margin-top:12px">'+F('den','Denominazione')+F('codice','Codice Elenco Regionale')+F('via','Via')+F('n','N°')+F('cap','CAP')+F('comune','Comune')+F('prov','Prov.')+F('tel','Telefono')+F('pec','PEC mittente')+F('email','Email')+F('piva','Partita IVA')+F('cf','Codice fiscale')+'</div>'+
+ '<h3 style="margin-top:22px">Legale rappresentante</h3><div class="pecf" style="margin-top:12px">'+F('lrNome','Nome')+F('lrCognome','Cognome')+F('lrLuogo','Nato/a a')+F('lrProv','Prov.')+F('lrNascita','Il')+F('luogo','Luogo della firma')+'</div>'+
+ '<h3 style="margin-top:22px">ASP e normativa</h3><div class="pecf" style="margin-top:12px">'+F('asp','ASP di')+F('decN','D.A. n.')+F('decDel','del')+F('to','Destinatario PEC')+F('cc','In copia (Cc)')+F('resp','Responsabile del progetto formativo')+F('url','Indirizzo della piattaforma',1)+F('datore','Testo per "Datore di lavoro" nel modello AC1',1)+T('credenziali','Credenziali di accesso per il personale ASP (compaiono nella PEC di avvio)',3)+'</div>'+
+ '<h3 style="margin-top:22px">Documenti fissi allegati alla PEC di avvio</h3><p class="note" style="margin:6px 0 10px">Autocertificazione del responsabile del progetto formativo, elenco docenti con CV, programma e calendario…</p><ul class="pecall">'+(S.fissi||[]).map((f,i)=>'<li><span>'+esc(f.name)+'</span><button class="lnk" type="button" data-pc="file" data-path="'+esc(f.path)+'">Apri</button><button class="lnk" type="button" data-pc="fdel" data-i="'+i+'" style="color:var(--acc)">Rimuovi</button></li>').join('')+'</ul><label class="btn ghost" style="cursor:pointer;margin-top:8px">Aggiungi documenti<input type="file" data-pcfix="1" multiple hidden></label>'+
+ '<h3 style="margin-top:22px">Timbro e firma</h3><p class="note" style="margin:6px 0 10px">Immagine (PNG o JPG) inserita nel modello AC1 al posto di "Timbro e Firma". Facoltativa.</p>'+(S.firma?'<p style="margin:0 0 8px"><button class="lnk" type="button" data-pc="file" data-path="'+esc(S.firma)+'">Vedi immagine attuale</button> <button class="lnk" type="button" data-pc="firmadel" style="color:var(--acc)">Rimuovi</button></p>':'')+'<label class="btn ghost" style="cursor:pointer">'+(S.firma?'Cambia immagine':'Carica immagine')+'<input type="file" data-pcfirma="1" accept="image/png,image/jpeg" hidden></label>'+
+ '<h3 style="margin-top:22px">Testi delle PEC</h3><p class="note" style="margin:6px 0 10px">Segnaposto: {corso} {ore} {codice} {periodo} {inizio} {fine} {data} {soggetto} {codice_ente} {asp} {decreto} {responsabile} {credenziali} {url} {legale} {n_iscritti} {elenco} {n_idonei}</p><div class="pecf">'+F('tAvvioO','Avvio – oggetto',1)+T('tAvvioC','Avvio – testo',14)+F('tIscrO','Iscritti – oggetto',1)+T('tIscrC','Iscritti – testo',8)+F('tFineO','Fine trimestre – oggetto',1)+T('tFineC','Fine trimestre – testo',8)+'</div>'+
+ '<div class="pact" style="margin-top:16px"><button class="btn" type="button" data-pc="save">Salva le impostazioni</button><button class="lnk" type="button" data-pc="reset">Ripristina i testi predefiniti</button></div></div>'}
+/* ---- documenti ---- */
+async function pecUrl(path){const r=await sb.storage.from('pec').createSignedUrl(path,600);if(r.error)throw r.error;return r.data.signedUrl}
+async function ac1Pdf(p){await loadJs('lib/pdf-lib.min.js');const {PDFDocument,StandardFonts,rgb}=PDFLib;const S=pS(),c=DC[p.course_id]||{},a=c.asp||{},v=pecVars(p);
+ const doc=await PDFDocument.load(await (await fetch('tpl/AC1.pdf')).arrayBuffer());const font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);const pg=doc.getPages(),H=841.92,col=rgb(.05,.08,.3);
+ const T=(pi,x,top,t,sz)=>{if(t)pg[pi].drawText(String(t),{x,y:H-top-8.6,size:sz||9.5,font,color:col})},X=(pi,x,top)=>pg[pi].drawText('X',{x:x+1.4,y:H-top-8.2,size:9.5,font:bold,color:col});
+ T(0,337,166.2,S.decN);T(0,398,166.2,S.decDel);T(0,403,223,S.asp);
+ T(0,90,288.8,S.lrNome);T(0,352,288.8,S.lrCognome);T(0,94,306.4,S.lrLuogo);T(0,383,306.4,S.lrProv);T(0,434,306.4,S.lrNascita);T(0,230,323.9,S.den);
+ T(0,130,357.7,S.via);T(0,484,357.7,S.n);T(0,86,375.3,S.cap);T(0,190,375.3,S.comune);T(0,490,375.3,S.prov);
+ T(0,76,392.8,S.tel,9);T(0,213,392.8,S.pec,8.5);T(0,410,392.8,S.email,8);T(0,112,410.3,S.piva);T(0,338,410.3,S.cf);T(0,362,427.9,S.codice);
+ T(0,152,522.5,S.datore,8.5);
+ X(0,a.tipo==='A'?313.9:172.3,664.5);
+ if((a.dest||'L')==='L'){X(0,56.8,715.5);if(a.rischio){X(0,{basso:189.2,medio:265.9,alto:345.5}[a.rischio],730.3)}T(0,232,748,a.macro,9);T(0,232,765.5,a.ateco,9)}
+ if(a.dest==='D')X(1,56.8,146.3);
+ X(1,74.6,261);
+ T(1,62,590.6,S.luogo);T(1,136,590.6,new Date().toLocaleDateString('it-IT'));
+ if(S.firma){try{const b=await (await fetch(await pecUrl(S.firma))).arrayBuffer();const img=/\.png$/i.test(S.firma)?await doc.embedPng(b):await doc.embedJpg(b);const w=150,h=img.height*w/img.width;pg[1].drawImage(img,{x:390,y:H-640-Math.min(h,70)+20,width:w,height:Math.min(h,70)})}catch(e){}}
+ return new Blob([await doc.save()],{type:'application/pdf'})}
+async function verbaleDocx(p){await loadJs('lib/jszip.min.js');const c=DC[p.course_id]||{},v=pecVars(p),S=pS(),I=idonei(p);
+ const zip=await JSZip.loadAsync(await (await fetch('tpl/verbale.docx')).arrayBuffer());const xml=await zip.file('word/document.xml').async('string');
+ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',dom=new DOMParser().parseFromString(xml,'application/xml'),E=(n)=>dom.createElementNS(W,'w:'+n);
+ const ptext=p=>[...p.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join('');
+ const run=(par,txt,rPrFrom)=>{const r=E('r');const rp=rPrFrom&&rPrFrom.cloneNode(true);if(rp){[...rp.childNodes].forEach(n=>{if(n.localName==='b'||n.localName==='bCs')rp.removeChild(n)});r.appendChild(rp)}const t=E('t');t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');t.textContent=txt;r.appendChild(t);par.appendChild(r)};
+ const rprOf=par=>{const rs=par.getElementsByTagNameNS(W,'r');if(rs.length){const x=rs[rs.length-1].getElementsByTagNameNS(W,'rPr')[0];if(x)return x}const pp=par.getElementsByTagNameNS(W,'pPr')[0];return pp&&[...pp.childNodes].find(n=>n.localName==='rPr')};
+ const P=[...dom.getElementsByTagNameNS(W,'p')];
+ const after=(label,val)=>{const par=P.find(x=>ptext(x).trim().startsWith(label));if(par&&val)run(par,' '+val,rprOf(par))};
+ after('Titolo del corso:',c.t);after('Codice Corso:',v.codice);after('Periodo di svolgimento:','dal '+v.inizio+' al '+v.fine);after('Luogo e data:',S.luogo+', '+new Date().toLocaleDateString('it-IT'));
+ const dPar=P.find(x=>ptext(x).trim()==='Data:');if(dPar)run(dPar,' dal '+v.inizio+' al '+v.fine+' (data della prova di ciascun partecipante indicata nella sezione 5)',rprOf(dPar));
+ const nq=(c.test||[]).length||((AC[p.course_id]||{}).Q||[]).length,soglia=Math.ceil(nq*((+c.soglia||70)/100));
+ const setNum=(label,n)=>{const par=P.find(x=>ptext(x).includes(label));if(!par||!n)return;const ts=[...par.getElementsByTagNameNS(W,'t')];for(let i=ts.length-1;i>=0;i--){if(/\d/.test(ts[i].textContent)){ts[i].textContent=ts[i].textContent.replace(/\d+/,String(n));break}}};
+ setNum('N. quesiti:',nq);setNum('Soglia di superamento:',soglia);
+ const rows=[...dom.getElementsByTagNameNS(W,'tr')],cellsOf=tr=>[...tr.childNodes].filter(n=>n.localName==='tc'),setCell=(tc,txt)=>{const par=tc.getElementsByTagNameNS(W,'p')[0];if(par&&txt!=null&&txt!=='')run(par,String(txt),rprOf(par))};
+ const hi=rows.findIndex(r=>ptext(r).includes('Modulo / Unit'));if(hi>=0){const mr=rows[hi+1];if(mr&&!ptext(mr).includes('Totale')){const cl=cellsOf(mr);setCell(cl[0],c.t);setCell(cl[1],c.h);setCell(cl[2],'E-learning');setCell(cl[3],v.inizio+' – '+v.fine)}const tr=rows.find(r=>ptext(r).includes('Totale ore'));if(tr){const cl=cellsOf(tr);setCell(cl[1],c.h)}}
+ const s5=rows.findIndex(r=>ptext(r).includes('Cognome e Nome'));let pr=rows.filter((r,i)=>i>s5&&/^\s*\d+\s*$/.test(ptext(cellsOf(r)[0]||r)));
+ while(pr.length<I.length){const last=pr[pr.length-1],cl=last.cloneNode(true);last.parentNode.insertBefore(cl,last.nextSibling);const t=[...cl.getElementsByTagNameNS(W,'t')][0];if(t)t.textContent=String(pr.length+1);pr.push(cl)}
+ I.forEach((x,i)=>{const cl=cellsOf(pr[i]);setCell(cl[1],x.nome);setCell(cl[2],x.cf);setCell(cl[3],x.freq+'%');setCell(cl[4],x.amm);setCell(cl[5],x.punti);setCell(cl[6],x.esito)});
+ zip.file('word/document.xml',new XMLSerializer().serializeToString(dom));
+ return await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const saveBlob=(b,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
+const pecFile=p=>p.tipo==='avvio'?'AC1 '+(pecVars(p).codice||'')+'.pdf':'Verbale verifiche finali '+(DC[p.course_id]||{}).t+' '+p.periodo+'.docx';
+async function pecGen(p){return p.tipo==='avvio'?await ac1Pdf(p):await verbaleDocx(p)}
+const txt2html=t=>'<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#222">'+esc(t).split(/\n{2,}/).map(x=>'<p style="margin:0 0 12px">'+x.replace(/\n/g,'<br>')+'</p>').join('')+'</div>';
+async function pecSend(id){const p=PECL.find(x=>x.id===id);if(!p)return;const d=pecDraft(p);busy(true);pecMsg='';
+ try{const all=[];
+  if(p.tipo==='avvio'||p.tipo==='fine'){let blob,name;if(p.tipo==='fine'&&PSIGNED[id]){blob=PSIGNED[id];name=PSIGNED[id].name}else{blob=await pecGen(p);name=pecFile(p)}
+   const path=id+'/'+Date.now()+'-'+name.replace(/[^\w.\- ]+/g,'_');const u=await sb.storage.from('pec').upload(path,blob,{upsert:true,contentType:blob.type||undefined});if(u.error)throw u.error;all.push({name,path})}
+  if(p.tipo==='avvio')(pS().fissi||[]).forEach(f=>all.push({name:f.name,path:f.path}));
+  let txt=d.txt,html;
+  if(p.tipo==='iscritti'){const rows=iscrittiRows(p);html=txt2html(txt.replace('{elenco}','§§E§§')).replace('§§E§§',elencoHtml(rows));txt=txt.replace('{elenco}',elencoTxt(rows))}else html=txt2html(txt);
+  const r=await sb.functions.invoke('pec',{body:{azione:'invia',id,destinatari:d.to,cc:d.cc,oggetto:d.ogg,corpo:html,testo:txt,allegati:all,iscritti:p.tipo==='iscritti'?p.iscritti:undefined}});
+  if(r.error){let m='';try{m=(await r.error.context.json()).error}catch(e){}throw new Error(m||r.error.message)}
+  pecMsg='PEC inviata. Le ricevute di accettazione e consegna arrivano nella casella '+pS().pec+'.';log('PEC inviata all\'ASP: '+d.ogg);delete PDRAFT[id];delete PSIGNED[id]}
+ catch(e){pecMsg='Invio non riuscito: '+((e&&e.message)||e)}
+ busy(false);pecConf=null;PECL=null;await loadPec();if(p.tipo==='avvio')await loadEdz();route()}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.pd){const d=PDRAFT[+t.dataset.id];if(d)d[t.dataset.pd]=t.value}});
+document.addEventListener('change',async e=>{const t=e.target;if(!admin||!sb)return;
+ if(t.dataset&&t.dataset.pcsign&&t.files[0]){PSIGNED[+t.dataset.pcsign]=t.files[0];route();return}
+ if(t.dataset&&(t.dataset.pcfix||t.dataset.pcfirma)&&t.files.length){busy(true);try{const S={...(PSET||{})};
+  for(const f of t.files){const path=(t.dataset.pcfirma?'firma/':'fissi/')+Date.now()+'-'+f.name.replace(/[^\w.\- ]+/g,'_');const u=await sb.storage.from('pec').upload(path,f,{upsert:true});if(u.error)throw u.error;if(t.dataset.pcfirma)S.firma=path;else S.fissi=[...(S.fissi||PEC_DEF.fissi),{name:f.name,path}]}
+  const r=await sb.from('impostazioni').upsert({chiave:'pec',valore:S,updated_at:new Date().toISOString()});if(r.error)throw r.error;PSET=S;pecMsg='Caricato.'}catch(x){pecMsg='Caricamento non riuscito: '+((x&&x.message)||x)}busy(false);route()}});
+document.addEventListener('click',async e=>{
+ const tb=e.target.closest('[data-pct]');if(tb){pecT=tb.dataset.pct;pecMsg='';route();return}
+ const b=e.target.closest('[data-pc]');if(!b||!admin)return;e.preventDefault();const a=b.dataset.pc,id=+b.dataset.id,p=PECL&&PECL.find&&PECL.find(x=>x.id===id);
+ if(a==='no'){pecConf=null;route();return}
+ if(a==='send'){const d=p&&pecDraft(p);if(!d||!d.to.trim()){pecMsg='Indica il destinatario.';route();return}if(p.tipo==='avvio'&&!/\S/.test(pS().credenziali||'')){pecMsg='Prima di inviare l\'avvio, indica in Impostazioni le credenziali di accesso per il personale ASP.';route();return}pecConf=id;route();return}
+ if(a==='sendY'){await pecSend(id);return}
+ if(a==='prev'&&p){busy(true);try{saveBlob(p.tipo==='fine'&&PSIGNED[id]?PSIGNED[id]:await pecGen(p),p.tipo==='fine'&&PSIGNED[id]?PSIGNED[id].name:pecFile(p))}catch(x){pecMsg='Non riesco a generare il documento: '+((x&&x.message)||x);route()}busy(false);return}
+ if(a==='file'){try{window.open(await pecUrl(b.dataset.path),'_blank')}catch(x){pecMsg='File non disponibile.';route()}return}
+ busy(true);try{
+  if(a==='check'){const r=await sb.functions.invoke('pec',{body:{azione:'controlla'}});if(r.error){let m='';try{m=(await r.error.context.json()).error}catch(x){}throw new Error(m||r.error.message)}const f=(r.data&&r.data.fatto)||[];pecMsg=f.length?'Controllo fatto: '+f.length+' novità.':'Controllo fatto: nessuna nuova comunicazione da preparare.'}
+  if(a==='del'&&p){const r=await sb.from('pec').update({stato:'annullata'}).eq('id',id);if(r.error)throw r.error}
+  if(a==='mark'&&p){const now=new Date().toISOString();const r=await sb.from('pec').update({stato:'inviata',inviata_at:now,inviata_da:SESSION.user.id,oggetto:'(segnata come già inviata) '+pecDraft(p).ogg}).eq('id',id);if(r.error)throw r.error;if(p.edizione_id)await sb.from('edizioni').update({avvio_inviata_at:now}).eq('id',p.edizione_id)}
+  if(a==='save'||a==='reset'||a==='fdel'||a==='firmadel'){const S={...(PSET||{})};
+   if(a==='save')document.querySelectorAll('[data-ps]').forEach(x=>S[x.dataset.ps]=x.value.trim());
+   if(a==='reset')['tAvvioO','tAvvioC','tIscrO','tIscrC','tFineO','tFineC'].forEach(k=>delete S[k]);
+   if(a==='fdel'){S.fissi=[...(S.fissi||[])];S.fissi.splice(+b.dataset.i,1)}
+   if(a==='firmadel')S.firma='';
+   const r=await sb.from('impostazioni').upsert({chiave:'pec',valore:S,updated_at:new Date().toISOString()});if(r.error)throw r.error;PSET=S;Object.keys(PDRAFT).forEach(k=>delete PDRAFT[k]);pecMsg='Impostazioni salvate.'}
+ }catch(x){pecMsg='Operazione non riuscita: '+((x&&x.message)||x)}
+ busy(false);PECL=null;await loadPec();route()});
 function adFilter(){const q=adQ.trim().toLowerCase();let n=0;document.querySelectorAll('#adt tbody tr').forEach(r=>{const ok=(!q||r.dataset.q.includes(q))&&(!adM||r.dataset.m.split('|').includes(adM));r.hidden=!ok;if(ok)n++});const e=$('#adEmpty');if(e)e.hidden=n>0}
 function fld(lab,html,wide){return '<div'+(wide?' class="wide"':'')+'><label>'+lab+'</label>'+html+'</div>'}
 const inp=(path,val,ph,type)=>'<input type="'+(type||'text')+'" data-ed="'+path+'" value="'+esc(val??'')+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>';
@@ -1230,13 +1392,17 @@ async function doUpload(k,file){
 const scadGg=id=>{const d=DC[id];const n=parseInt(d&&d.scad,10);return n>0?n:90};
 const scadLine=(id,k)=>{if(!k||!k.iscr||k.es||(k.quiz&&k.quiz.ok))return '';const t=k.iscr+scadGg(id)*864e5,g=Math.ceil((t-Date.now())/864e5);return '<p class="note" style="margin:10px 0 0'+(g<=7?';color:var(--acc)':'')+'">'+(g<0?'Termine per completare il corso superato il ':'Da completare entro il ')+'<b>'+new Date(t).toLocaleDateString('it-IT')+'</b>'+(g>=0?' ('+(g===1?'1 giorno':g+' giorni')+')':'')+'</p>'};
 const ASR_CAT=['Lavoratori','Preposti','Dirigenti','Datori di lavoro','Attrezzature e cantiere'];
-const asrOf=c=>!c||!+c.ob?0:c.asr!=null&&c.asr!==''?+c.asr:(ASR_CAT.includes(c.cat)?1:0);
+const asrOf=c=>!c||!+c.ob?0:c.asr!=null&&c.asr!==''?+c.asr:0;
 const tipoFld=c=>{const ob=+c.ob?1:0,set=c.asr!=null&&c.asr!=='',a=asrOf(c),R=(n,v,on,l)=>'<label class="ck"><input type="radio" name="ed-'+n+'" data-ed="'+n+'" value="'+v+'"'+(on?' checked':'')+'> '+l+'</label>';
  return '<div class="wide tipof"><label>Tipo di corso</label><div class="rgrp">'+R('ob',1,ob,'Obbligatorio')+R('ob',0,!ob,'Approfondimento')+'</div>'+
- (ob?'<div class="asrq"><label>Rientra nell\'Accordo Stato-Regioni 2025?</label><div class="rgrp">'+R('asr',1,a===1,'Sì (lavoratori, preposti, dirigenti, datori di lavoro, attrezzature…)')+R('asr',0,a===0,'No (es. antincendio, primo soccorso, RLS, coordinatori)')+'</div>'+(set?'':'<p class="note" style="margin:6px 0 0;color:var(--acc)">Risposta proposta in base alla categoria: conferma o cambia, poi salva.</p>')+'</div>':'')+'</div>'};
-document.addEventListener('change',e=>{const t=e.target;if(t.name==='ed-ob'&&ed){if(!+t.value)ed.asr='';else if(ed.asr===''||ed.asr==null)ed.asr=asrOf({...ed,ob:1,asr:null});edDirty=true;rerenderEd()}else if(t.name==='ed-asr'&&ed){rerenderEd()}});
+ (ob?'<div class="asrq"><label>Rientra nell\'Accordo Stato-Regioni 2025?</label><div class="rgrp">'+R('asr',1,a===1,'Sì (lavoratori, preposti, dirigenti, datori di lavoro, attrezzature…)')+R('asr',0,a===0,'No (es. antincendio, primo soccorso, RLS, coordinatori)')+'</div>'+(set?'':'<p class="note" style="margin:6px 0 0;color:var(--acc)">Non ancora indicato: per ora vale come «No». Scegli e salva.</p>')+(a===1?aspFld(c):'')+'</div>':'')+'</div>'};
+const aspFld=c=>{if(!c.asp||typeof c.asp!=='object')c.asp={sigla:String(c.id||'').toUpperCase().slice(0,10),tipo:'F',dest:'L',rischio:'',macro:'',ateco:''};const a=c.asp,R=(k,v,l)=>'<label class="ck"><input type="radio" name="ed-asp-'+k+'" data-aspr="'+k+'" value="'+v+'"'+(a[k]===v?' checked':'')+'> '+l+'</label>',I=(k,l,ph)=>'<label>'+l+'<input type="text" data-ed="asp.'+k+'" value="'+esc(a[k]||'')+'" placeholder="'+(ph||'')+'"></label>';
+ return '<div class="aspf"><b style="font-weight:500">Dati per la comunicazione all\'ASP (modello AC1)</b><div class="rgrp">'+R('tipo','F','Formazione')+R('tipo','A','Aggiornamento')+'</div><div class="rgrp">'+R('dest','L','Lavoratori')+R('dest','D','Dirigenti')+'</div>'+(a.dest==='L'?'<div class="rgrp"><span class="note">Rischio:</span>'+R('rischio','','non indicato (formazione generale)')+R('rischio','basso','basso')+R('rischio','medio','medio')+R('rischio','alto','alto')+'</div>':'')+'<div class="pecf">'+I('sigla','Sigla per il codice edizione','Es. FGL')+I('macro','Macrosettore/i','Es. Tutti i settori')+I('ateco','Codice/i ATECO 2007','Es. Tutti')+'</div><p class="note" style="margin:0">Le PEC all\'ASP (avvio, iscritti, fine trimestre) si gestiscono nella sezione PEC.</p></div>'};
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.aspr&&ed){if(!ed.asp)ed.asp={};ed.asp[t.dataset.aspr]=t.value;edDirty=true;rerenderEd()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='ed-ob'&&ed){if(!+t.value)ed.asr='';edDirty=true;rerenderEd()}else if(t.name==='ed-asr'&&ed){rerenderEd()}});
 function vCorso(id){
- const c=pc(id),k=cs(id),s=status(id),A=AC[id];
+ const c=pc(id),k=cs(id),s=status(id),A=AC[id],blk=edBlocked(id);
+ if(blk)return '<section class="band"><a href="#corsi" class="note">← I miei corsi</a><h1 style="margin-top:8px">'+c.t+'</h1><div class="panel gl" style="margin-top:18px"><span class="cb dk">'+ic('cal')+'</span><h2 style="margin-top:12px">Il corso sarà disponibile dal '+itD(blk)+'</h2><p style="color:var(--mut)">Sei iscritto all\'edizione che inizia il '+itD(blk)+'. Da quel giorno potrai seguire le lezioni; il termine per completarlo decorre dalla stessa data.</p></div></section>';
  const row=(t,m,i)=>'<li><span class="dot '+(done(id,i)?'ok':'')+'">'+(done(id,i)?'✓':i+1)+'</span><div><b>'+t+'</b><div class="note">'+(m||'')+(k.lez&&k.lez[i]&&k.lez[i].sec?' · registrati '+fmtT(k.lez[i].sec):'')+'</div></div>'+(A&&!k.es?'<a class="btn ghost" href="#lezione-'+id+'-'+(i+1)+'">'+(done(id,i)?'Rivedi':'Apri')+'</a>':'<span></span>')+'</li>';
  let list;
  if(A&&A.mods){list=A.mods.map((mt,mi)=>'<li class="modh"><span class="note">Modulo '+(mi+1)+'</span><b>'+mt+'</b></li>'+A.L.map((l,i)=>l.mi===mi?row((l.mi+1)+'.'+(A.L.slice(0,i+1).filter(x=>x.mi===mi).length)+' '+l.t,(l.v?'Video · ':'')+l.min,i):'').join('')).join('')}
@@ -1475,10 +1641,12 @@ function route(){
  if(edDirty&&ed&&h!=='admin-'+ed.id)saveCourse(ed);
  let v=h,html,pv=null;const has=id=>{if(!st.corsi[id]&&AC[id]&&AC[id].dyn){st.corsi[id]={iscr:Date.now(),lez:{},quiz:null,tent:0,mod:'E-learning'};log('Iscrizione al corso',id)}return !!(st.corsi[id]&&pc(id))};
  const ml=h.match(/^lezione-(.+)-(\d+)$/),mo=h.match(/^(corso|test|attestato)-(.+)$/);
- if(ml&&has(ml[1])){const id=ml[1],i=+ml[2]-1,k=cs(id);html=vLezione(id,i);v='corsi';if(AC[id]&&AC[id].L[i]&&!k.es){k.lez=k.lez||{};if(!k.lez[i])k.lez[i]={sec:0};startTimer(id,i);pv=[id,i];if(!k.lez[i].op){k.lez[i].op=1;log('Aperta lezione '+(i+1)+': '+AC[id].L[i].t,id)}}}
+ if(ml&&has(ml[1])&&edBlocked(ml[1])){html=vCorso(ml[1]);v='corsi'}
+ else if(ml&&has(ml[1])){const id=ml[1],i=+ml[2]-1,k=cs(id);html=vLezione(id,i);v='corsi';if(AC[id]&&AC[id].L[i]&&!k.es){k.lez=k.lez||{};if(!k.lez[i])k.lez[i]={sec:0};startTimer(id,i);pv=[id,i];if(!k.lez[i].op){k.lez[i].op=1;log('Aperta lezione '+(i+1)+': '+AC[id].L[i].t,id)}}}
  else if(mo&&has(mo[2])){html={corso:vCorso,test:vTest,attestato:vAttestato}[mo[1]](mo[2]);v=mo[1]==='attestato'?'percorso':'corsi'}
  else if(h==='utenti'){html=vUtenti();v='admin'}
  else if(h==='richieste'){html=vRichieste();v='richieste'}
+ else if(h==='pec'){html=vPec();v='pec'}
  else if(h==='profilo'){html=vProfilo();v='profilo'}
  else if(h==='admin'||h.startsWith('admin-')&&!SEEDED){if(admin&&!SEEDED&&!db)seedAll().then(()=>route());html=vAdmin();v='admin';setTimeout(adFilter,0)}
  else if(h.startsWith('admin-')){html=vAdminEdit(h.slice(6));v='admin'}
@@ -1687,7 +1855,7 @@ async function loadReg(uids){
  const [P1,E1,V1]=await Promise.all([qp,qe,qv]);if(P1.error)throw P1.error;
  const out={};
  (P1.data||[]).forEach(p=>{out[p.id]={nome:((p.nome||'')+' '+(p.cognome||'')).trim(),prof:{nome:p.nome||'',cognome:p.cognome||'',cf:p.cf||'',nascita:p.nascita||'',sesso:p.sesso||'',luogo:p.luogo_nascita||'',email:p.email||'',tel:p.tel||'',azienda:p.azienda||'',piva:p.piva||'',mansione:p.mansione||'',reg:msOf(p.created_at),privacy:msOf(p.privacy_at),termini:msOf(p.termini_at),mk:msOf(p.marketing_at),role:p.role},corsi:{},ev:[],ultimo:0}});
- (E1.data||[]).forEach(e=>{const d=out[e.user_id];if(!d)return;const pr=e.progress||{};d.corsi[e.course_id]={iscr:msOf(e.enrolled_at),lez:pr.lez||{},tent:pr.tent||0,quiz:e.quiz||null,att:e.attempts||[],mod:e.modalita||'E-learning'}});
+ (E1.data||[]).forEach(e=>{const d=out[e.user_id];if(!d)return;const pr=e.progress||{};d.corsi[e.course_id]={iscr:msOf(e.enrolled_at),lez:pr.lez||{},tent:pr.tent||0,quiz:e.quiz||null,att:e.attempts||[],mod:e.modalita||'E-learning',ed:e.edizione_id||null}});
  (V1.data||[]).forEach(v=>{const d=out[v.user_id];if(!d)return;const ts=msOf(v.created_at);d.ev.push({t:v.testo,ts,c:v.course_id||'',_id:v.id});if(ts>d.ultimo)d.ultimo=ts});
  Object.entries(out).forEach(([k,v])=>CACHE[k]=jcp(v));return out}
 async function writeReg(u,doc){
@@ -1728,7 +1896,7 @@ async function initApp(){
  uid=session.user.id;LOGGED=true;
  const me=await sb.from('profiles').select('role').eq('id',uid).maybeSingle();MYROLE=(me.data&&me.data.role)||'studente';
  try{const d=await db.doc('registro/'+uid).get();if(d.exists){const v=d.data();st={nome:v.nome,prof:v.prof,admAt:0,corsi:v.corsi||{},ev:v.ev||[]}}else PROFERR='Nessun profilo associato a questo account ('+(session.user.email||'')+').'}catch(e){PROFERR='Errore: '+((e&&e.message)||e)}
- admin=MYROLE==='admin';assets=admin?ASSETS:null;if(admin)loadReq();$('#hd').dataset.m='';
+ admin=MYROLE==='admin';assets=admin?ASSETS:null;if(admin){loadReq();loadPec()}loadEdz();$('#hd').dataset.m='';
  if(/^#?(accedi|registrati)?$/.test(location.hash)||/access_token|type=/.test(location.hash))history.replaceState(null,'',location.pathname+'#corsi');
  let firstSnap=true;db.collection('corsi').onSnapshot(snap=>{onCourses(snap);if(!SEEDED&&admin&&firstSnap){firstSnap=false;seedAll().then(()=>{if(/^#admin/.test(location.hash))route()})}},()=>{});
  if(admin){
