@@ -58,6 +58,7 @@ function buildCrane() {
   const tt = new Mesh(new CylinderGeometry(1.3, 1.3, .6, 24), dark); tt.position.y = .3; tt.castShadow = true; slew.add(tt);
   // Cabina
   const cab = new Group(); cab.position.set(-1.1, .1, 1.55); slew.add(cab);
+  NIGHT.cab = glass; NIGHT.cabG = cab;
   const cb = new Mesh(new BoxGeometry(1.6, 1.6, 1.3), yel); cb.position.y = .8; cb.castShadow = true; cab.add(cb);
   const win = new Mesh(new BoxGeometry(1.1, .8, .05), glass); win.position.set(0, 1, .66); cab.add(win);
   const win2 = new Mesh(new BoxGeometry(.05, .8, .9), glass); win2.position.set(-.81, 1, 0); cab.add(win2);
@@ -244,6 +245,7 @@ function start(el, opt = {}) {
   [-.35, -.7].forEach(f => { const sp = new SpotLight(0xffd59a, 0, 60, .55, .6, 1.2); sp.position.set(C.L * f, C.H + C.by - .2, 0); const t = new Object3D(); t.position.set(C.L * f, 0, 0); C.slew.add(sp); C.slew.add(t); sp.position.y = C.by - .2; t.position.y = -C.H; sp.target = t; spots.push(sp); });
   const towL = new SpotLight(0xfff0d0, 0, 70, .7, .5, 1.1); towL.position.set(9 + 6.6 * 1.5 * Math.cos(.35), 14.4, -30 + 6.6 * 1.5 * Math.sin(.35) + 1); const towT = new Object3D(); towT.position.set(-6, 0, -6); root.add(towL); root.add(towT); towL.target = towT; spots.push(towL);
   const signL = new PointLight(0xffffff, 0, 8, 1.6); signL.position.set(-7.5, C.by - 4.5, 3.5); C.slew.add(signL); spots.push(signL);
+  const cabL = new PointLight(0xffc77a, 0, 6, 1.5); cabL.position.set(0, 1, .2); NIGHT.cabG.add(cabL);
   let night = false;
   function setNight(n) {
     night = !!n;
@@ -251,6 +253,7 @@ function start(el, opt = {}) {
     NIGHT.win.forEach(m => m.emissiveIntensity = night ? 1.6 : (m.userData.day ?? .55));
     NIGHT.lamps.forEach(l => l.material.color.set(night ? 0xfff0c8 : 0x555555)); NIGHT.flood.color.set(night ? 0xfff0c8 : 0x555555);
     if (NIGHT.sign) NIGHT.sign.emissiveIntensity = night ? .9 : .08;
+    NIGHT.cab.emissive.set(night ? 0xffcf86 : 0x2a4a58); NIGHT.cab.emissiveIntensity = night ? 1.5 : .25; cabL.intensity = night ? 6 : 0;
     spots.forEach(l => l.intensity = night ? (l.isSpotLight ? 120 : l === signL ? 14 : 40) : 0);
     wake();
   }
