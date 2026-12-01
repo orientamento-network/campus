@@ -115,10 +115,10 @@ Deno.serve(async (req) => {
       Object.assign(en, { edizione_id: null, notificata_at: null, completato_notificato_at: null, enrolled_at: ora });
     }
     // Corsi e-learning dell'Accordo: assegna l'edizione trimestrale (quella in corso se già comunicata all'ASP, altrimenti la successiva)
-    let disponibile = "", fineEd = "";
+    let disponibile = "", fineEd = "", edCod = "";
     if (en.edizione_id) {
-      const { data: e0 } = await sb.from("edizioni").select("inizio, fine").eq("id", en.edizione_id).maybeSingle();
-      if (e0) { fineEd = e0.fine; const oggi0 = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" }); if (e0.inizio > oggi0) disponibile = e0.inizio; }
+      const { data: e0 } = await sb.from("edizioni").select("inizio, fine, codice").eq("id", en.edizione_id).maybeSingle();
+      if (e0) { fineEd = e0.fine; edCod = e0.codice || ""; const oggi0 = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" }); if (e0.inizio > oggi0) disponibile = e0.inizio; }
     }
     if (!en.edizione_id && tipo !== "completato") {
       const { data: c0 } = await sb.from("courses").select("id, data").eq("id", course_id).maybeSingle();
@@ -136,6 +136,7 @@ Deno.serve(async (req) => {
         await sb.from("enrollments").update({ edizione_id: ed, ...(avvisa && !inCorso ? { avviso_inizio: true } : {}) }).eq("user_id", user_id).eq("course_id", course_id);
         if (!inCorso) disponibile = riga(n.a, n.q).inizio;
         fineEd = inCorso ? riga(a, q).fine : riga(n.a, n.q).fine;
+        edCod = inCorso ? riga(a, q).codice : riga(n.a, n.q).codice;
       }
     }
     if (tipo === "completato" ? en.completato_notificato_at || !(en.quiz && (en.quiz as { ok?: unknown }).ok) : en.notificata_at) return json({ ok: true, gia: true });
@@ -198,23 +199,27 @@ Deno.serve(async (req) => {
     // 1. Email alla persona iscritta
     await tx.sendMail({
       from, to: pr.email, replyTo: SEGRETERIA,
-      subject: `Sei iscritto al corso ${titolo} · Campus`,
+      subject: disponibile ? `Sei iscritto al corso ${titolo} (dal ${dataIt(new Date(disponibile + "T12:00:00Z"))}) · Campus` : `Sei iscritto al corso ${titolo} · Campus`,
       html: layout(`Ciao ${esc(pr.nome || "")}, sei iscritto al corso`,
         `<p style="margin:0;${F};font-size:18px;line-height:1.4;color:#1b1b1b"><b>${esc(titolo)}</b></p>` +
         `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:16px 0 0;${F};font-size:14px;line-height:1.5">` +
-        riga("Modalità", en.modalita || "E-learning") + riga("Durata", durata) + (disponibile ? riga("Disponibile dal", dataIt(new Date(disponibile + "T12:00:00Z"))) : "") + riga("Da completare entro", dataIt(scad) + ` (${gg} giorni)`) + `</table>` +
-        (elearning ? P("Come funziona: guarda i video nell'ordine previsto (non è possibile saltare in avanti), rispondi alle domande di verifica e, se richiesto, conferma di essere presente quando compare l'avviso. Al termine si sblocca il test finale e, superato il test, scarichi l'attestato.") : "") +
-        btn(`${SITO}/#corso-${encodeURIComponent(course_id)}`, elearning ? "Inizia il corso" : "Vedi il corso") +
+        riga("Modalità", en.modalita || "E-learning") + riga("Durata", durata) + (edCod ? riga("Edizione", edCod) : "") + (disponibile ? riga("Disponibile dal", dataIt(new Date(disponibile + "T12:00:00Z"))) : "") + riga("Da completare entro", dataIt(scad) + ` (${gg} giorni)`) + `</table>` +
+        (disponibile
+          ? `<p style="margin:18px 0 0;padding:14px 16px;border-radius:12px;background:#f6f3ee;border:1px solid #eee8df;${F};font-size:15px;line-height:1.55;color:#1b1b1b">Il corso si apre il <b>${dataIt(new Date(disponibile + "T12:00:00Z"))}</b>: fino a quel giorno lo vedi tra i tuoi corsi ma le lezioni restano chiuse. ` +
+            (avvisa ? "<b>Ti avvisiamo noi con un'email quando sarà disponibile.</b>" : "Quel giorno si sbloccherà da solo nella tua area riservata.") + `</p>` +
+            (elearning ? P("Come funzionerà: guarderai i video nell'ordine previsto, risponderai alle domande di verifica e al termine sosterrai il test finale (30 domande, 3 tentativi); superato il test scarichi l'attestato.") : "")
+          : (elearning ? P("Come funziona: guarda i video nell'ordine previsto (non è possibile saltare in avanti), rispondi alle domande di verifica e, se richiesto, conferma di essere presente quando compare l'avviso. Al termine si sblocca il test finale e, superato il test, scarichi l'attestato.") : "") +
+            btn(`${SITO}/#corso-${encodeURIComponent(course_id)}`, elearning ? "Inizia il corso" : "Vedi il corso")) +
         `<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #eee8df;${F};font-size:13px;line-height:1.6;color:#6b6b6b">Per domande puoi rispondere a questa email o chiamare il 090 9392041.</p>`),
     });
     // 2. Avviso alla segreteria se la persona si è iscritta da sola
     if (!en.enrolled_by || en.enrolled_by === user_id) {
       await tx.sendMail({
         from, to: SEGRETERIA, replyTo: pr.email,
-        subject: `Nuova iscrizione: ${nome} · ${titolo}`,
-        html: layout("Nuova iscrizione a un corso",
+        subject: `Nuova iscrizione${disponibile ? " (edizione futura)" : ""}: ${nome} · ${titolo}`,
+        html: layout(disponibile ? "Nuova iscrizione a un'edizione futura" : "Nuova iscrizione a un corso",
           `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 0;${F};font-size:14px;line-height:1.5">` +
-          riga("Persona", nome) + riga("Email", pr.email) + riga("Azienda", pr.azienda || "") + riga("Corso", titolo) + riga("Modalità", en.modalita || "") + riga("Da completare entro", dataIt(scad)) + `</table>` +
+          riga("Persona", nome) + riga("Email", pr.email) + riga("Azienda", pr.azienda || "") + riga("Corso", titolo) + riga("Modalità", en.modalita || "") + (edCod ? riga("Edizione", edCod) : "") + (disponibile ? riga("Inizia il", dataIt(new Date(disponibile + "T12:00:00Z"))) + riga("Avviso email all'inizio", avvisa ? "sì" : "no") : "") + riga("Da completare entro", dataIt(scad)) + (rinnovo ? riga("Nota", "nuova iscrizione dopo corso non superato") : "") + `</table>` +
           btn(`${SITO}/#admin-${encodeURIComponent(course_id)}`, "Apri il corso in Campus")),
       });
     }
