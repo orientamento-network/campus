@@ -690,10 +690,8 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .pvbody{overflow:auto;padding:14px 0 30px}
 .pvbody a,.pvbody button{pointer-events:none}
 
-/* Barra laterale della gestione: sempre visibile e tutta raggiungibile */
-@media(min-width:901px){.adside{top:16px;max-height:calc(100vh - 170px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;transition:top .38s cubic-bezier(.2,.8,.2,1),max-height .38s}
-body.hdshow .adside{top:112px;max-height:calc(100vh - 270px)}
-.adm>div:first-child{min-height:calc(100vh + 120px)}}
+/* Pagina del corso: la colonna di destra scorre insieme alla pagina */
+@media(min-width:901px){.sg aside{position:static}}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
