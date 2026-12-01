@@ -729,6 +729,39 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .bizlogo img{height:44px;width:auto;display:block}
 .bizlogo span{font:500 13px/1 Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;padding:8px 0 8px 14px;border-left:1px solid currentColor;color:var(--ink)}
 .bizlogo.dk span{color:#fff;border-color:rgba(255,255,255,.35)}
+
+/* ===== Campus Business: pagina in tema scuro ===== */
+body.biz{color-scheme:dark;--st:#111113;--ink:#f3f1ee;--mut:#a9a8ad;--ln:rgba(255,255,255,.12);--gl:rgba(32,32,35,.72);--gb:rgba(255,255,255,.1);--gold:#c9a25a;background:radial-gradient(1200px 600px at 85% -10%,rgba(196,36,36,.16),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(201,162,90,.08),transparent 60%),#111113}
+body.biz #bgs{opacity:0}
+body.biz .eyb{color:var(--gold)}
+.bizhero{position:relative;overflow:hidden;margin-top:calc(var(--hh,88px) + 26px);border-radius:36px;padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center;background:linear-gradient(135deg,#1c1c1f,#141416);border:1px solid rgba(255,255,255,.08);color:#f3f1ee}
+.bizglow{position:absolute;inset:auto -10% -40% auto;width:60%;height:120%;background:radial-gradient(closest-side,rgba(196,36,36,.28),transparent);pointer-events:none}
+.bizl,.bizr{position:relative}
+.bizhero .bizlogo img{height:54px}.bizhero .bizlogo span{font-size:15px}
+.bizhero h1{font-size:clamp(38px,5.4vw,72px);line-height:1.02;font-weight:400;margin:10px 0 16px;letter-spacing:-.01em}
+.bizhero h1 em{font-style:normal;color:var(--gold)}
+.bizhero p{color:#c9c8cc;max-width:52ch;font-size:16px;line-height:1.6;margin:0}
+.bizcta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:28px}
+.bizghost{color:#f3f1ee}
+.bizsoon{display:inline-flex;gap:10px;align-items:center;margin-top:26px;padding:10px 16px;border-radius:40px;border:1px solid rgba(201,162,90,.35);color:#d9c6a0;font-size:14px}.bizsoon .ic{width:18px;height:18px}.bizsoon b{color:var(--gold);font-weight:500}
+.bizr .sch{color-scheme:light;--ink:#1b1b1d;--mut:#646468;--ln:rgba(27,27,29,.12);background:#f5f3ef;color:#1b1b1d}
+.bizsh{max-width:760px;margin-bottom:22px}.bizsh h2{margin-top:6px}
+.bizgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bizf{position:relative;border-radius:26px;padding:24px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);display:grid;gap:12px;align-content:start;transition:border-color .25s,transform .25s}
+.bizf:hover{border-color:rgba(201,162,90,.45);transform:translateY(-2px)}
+.bizf .cb{background:rgba(201,162,90,.12);border-color:rgba(201,162,90,.35);color:var(--gold)}
+.bizf h3{margin:4px 0 0;font-weight:500;font-size:19px}.bizf p{margin:0;color:var(--mut);font-size:15px;line-height:1.55}
+.bizn{position:absolute;top:22px;right:24px;font-size:12px;letter-spacing:.14em;color:rgba(255,255,255,.35)}
+.bizsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.bizsteps li{border-top:1px solid rgba(201,162,90,.4);padding-top:18px;display:grid;gap:8px;align-content:start}
+.bizsn{font-size:34px;font-weight:300;color:var(--gold);line-height:1}
+.bizsteps b{font-weight:500;font-size:17px}.bizsteps p{margin:0;color:var(--mut);font-size:15px;line-height:1.55}
+.bizend{border-radius:32px;padding:clamp(26px,4vw,44px);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:linear-gradient(120deg,rgba(196,36,36,.22),rgba(201,162,90,.12));border:1px solid rgba(255,255,255,.1)}
+.bizend h2{margin:4px 0 6px}.bizend p{margin:0;color:var(--mut)}.bizend .bizlogo{margin-bottom:12px}
+body.biz .ghead{color-scheme:dark}
+body.biz #hdLogin,body.biz .ghead>.bizb{box-shadow:0 0 0 1px rgba(255,255,255,.18)}body.biz .ghead>.bizb[aria-current]{box-shadow:0 0 0 2px var(--acc)}
+@media(max-width:1000px){.bizhero{grid-template-columns:minmax(0,1fr)}.bizgrid,.bizsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.bizgrid,.bizsteps{grid-template-columns:minmax(0,1fr)}.bizhero{border-radius:28px}.bizhero .bizlogo img{height:42px}}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -913,11 +946,16 @@ function vScheda(id){
  (rel.length?'<div class="gsec"><div class="eyb">Potrebbe interessarti</div><h2>Corsi correlati</h2><div class="cg">'+rel.map(ccard).join('')+'</div></div>':'')+'</section>';
 }
 function vAziende(){
- return pframe('aziende','Formazione per le aziende','Tutta la squadra,<br>sempre in regola','Dall\'analisi del fabbisogno all\'attestato: organizziamo la formazione del personale e ti lasciamo un quadro aggiornato di chi è in regola e cosa scade.','<a class="dpill" href="#sedi">Parliamone<span class="cb">'+ic('ar')+'</span></a>')+
- '<section class="gw gsec"><div class="sg"><div class="panel gl"><div class="eyb">Il metodo</div><h2 style="margin-top:8px">Come lavoriamo</h2><ol class="steps">'+[['Analisi del fabbisogno','Partiamo da mansioni, livello di rischio e attestati già posseduti, per non far ripetere corsi inutili.'],['Piano formativo','Corsi, modalità e calendario: e-learning dove ammesso, videoconferenza o aula in sede per il resto.'],['Erogazione e registri','Iscriviamo i dipendenti, seguiamo presenze e verifiche, conserviamo registri e log.'],['Attestati e scadenze','Attestati scaricabili dall\'area riservata e avviso prima di ogni aggiornamento.']].map(s=>'<li><span><b style="font-weight:500">'+s[0]+'</b><br><span style="color:var(--mut)">'+s[1]+'</span></span></li>').join('')+'</ol></div>'+sch()+'</div></section>'+
- '<section class="gw gsec" style="padding-top:0"><div class="eyb">I più richiesti</div><h2>Corsi per le aziende</h2><div class="cg">'+['lav-gen','lav-alto','preposti','datore'].map(i=>ccard(P.find(p=>p.id===i))).join('')+'</div></section>';
+ const feat=[['users','Iscrizioni multiple','Iscrivi tutti i dipendenti in una volta sola, ai corsi giusti per mansione e livello di rischio.'],['chart','Avanzamento in tempo reale','Vedi chi ha iniziato, chi ha finito e chi è indietro, con tempi di fruizione e tentativi del test.'],['award','Attestati e registri','Attestati, registri e tracciamenti sempre scaricabili, pronti per un controllo.'],['cal','Scadenzario','Ti avvisiamo prima di ogni aggiornamento, così nessuno resta scoperto.']];
+ const steps=[['Analisi del fabbisogno','Partiamo da mansioni, livello di rischio e attestati già posseduti, per non far ripetere corsi inutili.'],['Piano formativo','Corsi e modalità: e-learning dove ammesso, aula in sede per il resto.'],['Erogazione','Iscriviamo i dipendenti e seguiamo frequenza e verifiche finali.'],['Attestati e scadenze','Attestati nell\'area riservata e avviso prima di ogni aggiornamento.']];
+ return '<section class="gw"><div class="bizhero"><div class="bizglow" aria-hidden="true"></div><div class="bizl">'+bizLogo(1)+'<div class="eyb">Formazione per le aziende</div><h1>Tutta la squadra,<br><em>sempre in regola</em></h1><p>Dall\'analisi del fabbisogno all\'attestato: organizziamo la formazione del personale e ti lasciamo un quadro aggiornato di chi è in regola e di cosa scade.</p><div class="bizcta"><a class="dpill red" href="#sedi">Richiedi una consulenza<span class="cb">'+ic('ar')+'</span></a><a class="lpill bizghost" href="#catalogo">Vedi i corsi '+ic('ar')+'</a></div><div class="bizsoon">'+ic('build')+'<span>Area aziende con accesso dedicato <b>in arrivo</b></span></div></div><div class="bizr">'+sch()+'</div></div></section>'+
+ '<section class="gw gsec"><div class="bizsh"><div class="eyb">Cosa ottieni</div><h2>Un unico pannello per la formazione dei tuoi dipendenti</h2></div><div class="bizgrid">'+feat.map((f,i)=>'<div class="bizf"><span class="bizn">0'+(i+1)+'</span><span class="cb">'+ic(f[0])+'</span><h3>'+f[1]+'</h3><p>'+f[2]+'</p></div>').join('')+'</div></section>'+
+ '<section class="gw gsec" style="padding-top:0"><div class="bizsh"><div class="eyb">Il metodo</div><h2>Come lavoriamo</h2></div><ol class="bizsteps">'+steps.map((x,i)=>'<li><span class="bizsn">'+(i+1)+'</span><b>'+x[0]+'</b><p>'+x[1]+'</p></li>').join('')+'</ol></section>'+
+ '<section class="gw gsec" style="padding-top:0"><div class="bizsh"><div class="eyb">I più richiesti</div><h2>Corsi per le aziende</h2></div><div class="cg">'+['lav-gen','lav-alto','preposti','datore'].map(i=>P.find(p=>p.id===i)).filter(Boolean).map(ccard).join('')+'</div></section>'+
+ '<section class="gw gsec" style="padding-top:0"><div class="bizend"><div>'+bizLogo(1)+'<h2>Parliamo della formazione della tua azienda</h2><p>Ti prepariamo un piano su misura, con preventivo, in pochi giorni.</p></div><a class="dpill red" href="#sedi">Contattaci<span class="cb">'+ic('ar')+'</span></a></div></section>';
 }
 Object.assign(IC,{
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
  alert:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/>',
  flame:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/>',
@@ -1903,7 +1941,7 @@ function route(){
  const sm=h.match(/^scheda-(.+)$/);
  if(PUB[h]||sm||!isApp()){
   const k=PUB[h]?(h==='contatti'?'sedi':h):sm?'catalogo':'home';
-  trackSession('');document.body.className='pub';$('#bgs').hidden=false;if(!$('#bgs').innerHTML)$('#bgs').innerHTML=scene('b');setHead('pub',k);$('#app').className='';setApp(sm?vScheda(sm[1]):(PUB[h]||vHome)());$('#ft').innerHTML=pubFootF();$('#banner').hidden=true;
+  trackSession('');document.body.className='pub'+(h==='aziende'?' biz':'');$('#bgs').hidden=false;if(!$('#bgs').innerHTML)$('#bgs').innerHTML=scene('b');setHead('pub',k);$('#app').className='';setApp(sm?vScheda(sm[1]):(PUB[h]||vHome)());$('#ft').innerHTML=pubFootF();$('#banner').hidden=true;
   syncAll();if(k==='catalogo'&&!sm){grid();if(wantFocus){wantFocus=0;$('#cq').focus()}}
   document.title=(sm?(P.find(p=>p.id===sm[1])||{t:'Catalogo'}).t:{home:'Campus',catalogo:'Catalogo corsi',elearning:'Corsi e-learning',calendario:'Calendario videoconferenze',sedi:'Sedi e contatti',aziende:'Per le aziende',accedi:'Accedi',registrati:'Registrati'}[k]);
   return;
