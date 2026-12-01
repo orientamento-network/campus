@@ -802,7 +802,7 @@ body.biz #hdLogin,body.biz .ghead>.bizb{box-shadow:0 0 0 1px rgba(255,255,255,.1
 
 .frame.home .scene{position:absolute}
 canvas.crane3d{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.frame.home.c3d .scene .crane{display:none}
+.frame.home.c3d .scene .crane,.frame.home.c3d .scene .bld{display:none}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -916,7 +916,7 @@ const scene=(id,par)=>{
  '<path d="M0 620L180 560 360 600 520 540 700 610 860 560 1040 620 1240 570 1600 640V900H0Z" fill="url(#'+g('h')+')" opacity=".9"/>'+
  '<rect y="640" width="1600" height="60" fill="#ebe6e0" opacity=".85"/><path d="M200 668H520M620 684H860M300 692H420" stroke="#fff" stroke-width="3" opacity=".6"/>'+
  '<path d="M0 700L260 680 520 700 760 690 1000 700 1600 690V900H0Z" fill="#83817c"/>'+
- '<g><rect x="1010" y="560" width="520" height="150" fill="url(#'+g('w')+')"/><path d="M1010 560h520M1010 635h520" stroke="#3a312a" stroke-width="3"/>'+[1060,1130,1200,1270,1340,1410,1480].map(x=>'<path d="M'+x+' 560V710" stroke="#3a312a" stroke-width="5"/>').join('')+
+ '<g class="bld"><rect x="1010" y="560" width="520" height="150" fill="url(#'+g('w')+')"/><path d="M1010 560h520M1010 635h520" stroke="#3a312a" stroke-width="3"/>'+[1060,1130,1200,1270,1340,1410,1480].map(x=>'<path d="M'+x+' 560V710" stroke="#3a312a" stroke-width="5"/>').join('')+
  '<path d="M960 540Q960 520 990 520H1560V560H960Z" fill="#efefed"/><path d="M960 560H1560V570H990Q960 570 960 560Z" fill="#b4b3b0"/>'+
  '<rect x="1060" y="420" width="420" height="100" fill="#d2cec8" opacity=".95"/>'+[1100,1170,1240].map(x=>'<rect x="'+x+'" y="440" width="50" height="60" fill="#ffe0ab" opacity=".85"/>').join('')+
  '<path d="M1030 400Q1030 384 1056 384H1520V420H1030Z" fill="#efefed"/><path d="M1030 420H1520V428H1056Q1030 428 1030 420Z" fill="#b4b3b0"/>'+

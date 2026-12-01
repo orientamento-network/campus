@@ -117,6 +117,50 @@ function buildCrane() {
   return { crane, slew, trolley, hook, cable, H, by, L };
 }
 
+
+function buildSite() {
+  const g = new Group();
+  const conc = new MeshStandardMaterial({ color: 0xdcd8d1, roughness: .92 });
+  const concD = new MeshStandardMaterial({ color: 0xbdb8b0, roughness: .95 });
+  const brick = new MeshStandardMaterial({ color: 0xc98a5c, roughness: .9 });
+  const win = new MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffc47a, emissiveIntensity: .55, roughness: .3 });
+  const glass = new MeshStandardMaterial({ color: 0x9cb7c4, metalness: .3, roughness: .15 });
+  const tube = new MeshStandardMaterial({ color: 0x8a8d92, metalness: .7, roughness: .35 });
+  const wood = new MeshStandardMaterial({ color: 0xb8894f, roughness: .85 });
+  const net = new MeshStandardMaterial({ color: 0x3f7f4a, transparent: true, opacity: .14, roughness: 1, depthWrite: false });
+  const box = (w, h, d, m, x, y, z) => { const b = new Mesh(new BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; g.add(b); return b; };
+  // Edificio in costruzione: telaio in calcestruzzo, 5 piani (l'ultimo ancora al grezzo)
+  const X0 = -12, X1 = 12, Z0 = -5, Z1 = 5, FH = 3.2, NF = 6, W = X1 - X0, D = Z1 - Z0, cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2;
+  for (let f = 0; f <= NF; f++) { const y = f * FH; box(W + .6, .35, D + .6, f ? conc : concD, cx, y + .175, cz); }
+  const cols = []; for (let x = X0; x <= X1 + .01; x += 4) for (const z of [Z0, Z1]) cols.push([x, z]);
+  for (let f = 0; f < NF; f++) cols.forEach(([x, z]) => box(.45, FH - .35, .45, conc, x, f * FH + .35 + (FH - .35) / 2, z));
+  // Tamponamenti con finestre sui primi 3 piani (fronte e lato)
+  for (let f = 0; f < 4; f++) {
+    const y0 = f * FH + .35, hh = FH - .35;
+    for (let x = X0; x < X1 - .01; x += 4) {
+      box(3.55, .9, .3, brick, x + 2, y0 + .45, Z1);
+      box(3.55, .55, .3, brick, x + 2, y0 + hh - .28, Z1);
+      box(.5, hh - 1.45, .3, brick, x + .55, y0 + .9 + (hh - 1.45) / 2, Z1); box(.5, hh - 1.45, .3, brick, x + 3.45, y0 + .9 + (hh - 1.45) / 2, Z1);
+      box(2.4, hh - 1.45, .08, (x / 4 + f) % 3 === 0 ? glass : win, x + 2, y0 + .9 + (hh - 1.45) / 2, Z1 - .05);
+    }
+    for (let z = Z0; z < Z1 - .01; z += 5) { box(.3, hh, 5, brick, X1, y0 + hh / 2, z + 2.5); box(.08, hh - 1.45, 2.6, win, X1 + .05, y0 + .9 + (hh - 1.45) / 2, z + 2.5); }
+  }
+  // Piano in corso: solo pilastri con ferri d'attesa
+  const reb = []; cols.forEach(([x, z]) => { for (const [dx, dz] of [[-.12, -.12], [.12, -.12], [-.12, .12], [.12, .12]]) reb.push([V(x + dx, NF * FH + .35, z + dz), V(x + dx, NF * FH + 1.6, z + dz), .035]); });
+  g.add(members(reb, .035, new MeshStandardMaterial({ color: 0x6b4a32, roughness: .7 })));
+  // Ponteggio sul fronte
+  const SX0 = 0, SX1 = 12, SZ0 = Z1 + .5, SZ1 = Z1 + 1.7, SH = 19.8, LV = 2;
+  const T = [];
+  for (let x = SX0; x <= SX1 + .01; x += 2) for (const z of [SZ0, SZ1]) T.push([V(x, .35, z), V(x, SH, z), .07]);
+  for (let y = LV; y <= SH; y += LV) { for (const z of [SZ0, SZ1]) T.push([V(SX0, y, z), V(SX1, y, z), .06]); for (let x = SX0; x <= SX1 + .01; x += 2) T.push([V(x, y, SZ0), V(x, y, SZ1), .05]); T.push([V(SX0, y + 1, SZ1), V(SX1, y + 1, SZ1), .05]); }
+  for (let x = SX0; x < SX1 - .01; x += 4) for (let y = 0; y < SH - LV; y += LV * 2) T.push([V(x, y + .35, SZ1), V(x + 4, y + LV * 2, SZ1), .05]);
+  g.add(members(T, .06, tube));
+  for (let y = LV; y <= SH; y += LV) { box(SX1 - SX0, .08, SZ1 - SZ0 - .1, wood, (SX0 + SX1) / 2, y + .05, (SZ0 + SZ1) / 2); box(SX1 - SX0, .22, .04, wood, (SX0 + SX1) / 2, y + .19, SZ1 + .02); }
+  const n = new Mesh(new PlaneGeometry(SX1 - SX0, SH - 4), net); n.position.set((SX0 + SX1) / 2, 4 + (SH - 4) / 2, SZ1 + .12); g.add(n);
+  g.position.set(-15, 0, -3); g.rotation.y = .42;
+  return g;
+}
+
 function start(el, opt = {}) {
   let renderer;
   try { renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); } catch (e) { return null; }
@@ -136,7 +180,7 @@ function start(el, opt = {}) {
   scene.add(sun); scene.add(sun.target);
 
   const C = buildCrane();
-  const root = new Group(); root.add(C.crane); scene.add(root); scene.add(C.hook); scene.add(C.cable);
+  const root = new Group(); root.add(C.crane); root.add(buildSite()); scene.add(root); scene.add(C.hook); scene.add(C.cable);
   const ground = new Mesh(new PlaneGeometry(400, 400), new ShadowMaterial({ opacity: .18 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; root.add(ground);
 
   // Posiziona la gru in un punto preciso dello schermo (frazioni della larghezza/altezza)
