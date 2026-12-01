@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
       const da = disponibile ? Date.parse(disponibile + "T00:00:00Z") : Date.now();
       gg = Math.max(1, Math.ceil((Date.parse(fineEd + "T23:59:59Z") - da) / 864e5));
     }
-    const durata = (d.hl || (d.h ? d.h + " ore" : "")) as string;
+    const durata = (d.h ? d.h + " ore" : "") as string;
     const elearning = (en.modalita || "E-learning") === "E-learning";
     const nome = [pr.nome, pr.cognome].filter(Boolean).join(" ");
 
