@@ -689,6 +689,11 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .pvbar>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pvbar .iedx{position:static}
 .pvbody{overflow:auto;padding:14px 0 30px}
 .pvbody a,.pvbody button{pointer-events:none}
+
+/* Barra laterale della gestione: sempre visibile e tutta raggiungibile */
+@media(min-width:901px){.adside{top:16px;max-height:calc(100vh - 170px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;transition:top .38s cubic-bezier(.2,.8,.2,1),max-height .38s}
+body.hdshow .adside{top:112px;max-height:calc(100vh - 270px)}
+.adm>div:first-child{min-height:calc(100vh + 120px)}}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -2208,6 +2213,7 @@ initApp().catch(()=>{}).finally(()=>{READY=true;route()});
  addEventListener('mousemove',e=>{if(!fly())return;const i=inner(),b=i?i.getBoundingClientRect().bottom:90;
   if(e.clientY<70){mouse=true;hd.classList.add('show')}else if(mouse&&e.clientY>b+30){mouse=false;if(scrollY>th+160)hd.classList.remove('show')}},{passive:true});
  addEventListener('hashchange',()=>{last=scrollY});
+ new MutationObserver(()=>document.body.classList.toggle('hdshow',hd.classList.contains('fly')&&hd.classList.contains('show'))).observe(hd,{attributes:true,attributeFilter:['class']});
 })();
 
 
