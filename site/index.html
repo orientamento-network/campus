@@ -2389,12 +2389,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-prev
 
 /* Gru in 3D nella home (three.js, caricato solo quando serve). Se il 3D non è disponibile resta la gru disegnata */
 let C3D=null,c3dLoad=null;
+const isNight=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(C3D)C3D.setNight(isNight())});
+new MutationObserver(()=>{if(C3D)C3D.setNight(isNight())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 function crane3d(){const fr=document.querySelector('.frame.home'),sc=fr&&fr.querySelector('.scene');if(!sc||sc.querySelector('canvas.crane3d'))return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||innerWidth<700)return;
  try{const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl')))return}catch(e){return}
  if(C3D){try{C3D.destroy()}catch(e){}C3D=null}
  c3dLoad=c3dLoad||new Promise((r,j)=>{const x=document.createElement('script');x.src='lib/crane3d.js';x.onload=r;x.onerror=j;document.head.appendChild(x)});
- c3dLoad.then(()=>{if(!sc.isConnected||!window.Crane3D)return;C3D=window.Crane3D.start(sc,{x:.86,y:.84});if(C3D)fr.classList.add('c3d')}).catch(()=>{})}
+ c3dLoad.then(()=>{if(!sc.isConnected||!window.Crane3D)return;C3D=window.Crane3D.start(sc,{x:.86,y:.84});if(C3D){fr.classList.add('c3d');C3D.setNight(isNight())}}).catch(()=>{})}
 
 }
 

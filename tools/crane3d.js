@@ -3,7 +3,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, BoxGeometry, CylinderGeometry,
   MeshStandardMaterial, MeshBasicMaterial, ShadowMaterial, PlaneGeometry, HemisphereLight, DirectionalLight, AmbientLight,
   Object3D, Vector3, Vector2, Quaternion, Matrix4, Raycaster, Plane, BufferGeometry, Float32BufferAttribute, Line, LineSegments, LineBasicMaterial,
-  PCFSoftShadowMap, SRGBColorSpace, Color,
+  PCFSoftShadowMap, SRGBColorSpace, Color, SpotLight, PointLight, CanvasTexture, DoubleSide,
 } from 'three';
 
 const RED = 0xc42424, DARK = 0x2f2f33, YEL = 0xf4b000, STEEL = 0x8d8f93, CONC = 0xb9b6b0;
@@ -114,16 +114,22 @@ function buildCrane() {
   const cable = new LineSegments(cableG, new LineBasicMaterial({ color: 0x222226 }));
   cable.frustumCulled = false;
 
+  const bm = new MeshBasicMaterial({ color: 0x551010 });
+  [[0, 5.35, 0], [-L + .2, ty + .15, 0], [CL, by + .3, 0]].forEach(([x, y, z]) => { const b = new Mesh(new CylinderGeometry(.18, .18, .3, 12), bm); b.position.set(x, y, z); slew.add(b); });
+  NIGHT.beacon = bm;
+  const fl = new MeshBasicMaterial({ color: 0x555555 }); NIGHT.flood = fl;
+  [-L * .35, -L * .7].forEach(x => { const f = new Mesh(new BoxGeometry(.5, .14, .5), fl); f.position.set(x, by - .12, 0); slew.add(f); });
   return { crane, slew, trolley, hook, cable, H, by, L };
 }
 
 
+const NIGHT = { win: [], lamps: [], beacons: [] };
 function buildSite() {
   const g = new Group();
   const conc = new MeshStandardMaterial({ color: 0xdcd8d1, roughness: .92 });
   const concD = new MeshStandardMaterial({ color: 0xbdb8b0, roughness: .95 });
   const brick = new MeshStandardMaterial({ color: 0xc98a5c, roughness: .9 });
-  const win = new MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffc47a, emissiveIntensity: .55, roughness: .3 });
+  const win = new MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffc47a, emissiveIntensity: .55, roughness: .3 }); NIGHT.win.push(win);
   const glass = new MeshStandardMaterial({ color: 0x9cb7c4, metalness: .3, roughness: .15 });
   const tube = new MeshStandardMaterial({ color: 0x8a8d92, metalness: .7, roughness: .35 });
   const wood = new MeshStandardMaterial({ color: 0xb8894f, roughness: .85 });
@@ -161,6 +167,69 @@ function buildSite() {
   return g;
 }
 
+// Cartellone con il logo Campus (texture disegnata su canvas)
+function billboard() {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 420; const x = cv.getContext('2d');
+  const draw = img => {
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1024, 420);
+    x.fillStyle = '#c42424'; x.fillRect(0, 0, 1024, 18); x.fillRect(0, 402, 1024, 18);
+    if (img) { const h = 190, w = img.width / img.height * h || 520; x.drawImage(img, (1024 - w) / 2, 52, w, h); }
+    x.fillStyle = '#2b2b2e'; x.font = '500 46px Jost, Helvetica, Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('Formazione sicurezza sul lavoro', 512, 312);
+    x.fillStyle = '#8a8a90'; x.font = '400 34px Jost, Helvetica, Arial, sans-serif'; x.fillText('Orientamento Group · corsi online e in aula', 512, 364);
+    tex.needsUpdate = true;
+  };
+  const tex = new CanvasTexture(cv); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 4;
+  draw(null);
+  const im = new Image(); im.onload = () => draw(im); im.src = 'logo-campus.svg';
+  const mat = new MeshStandardMaterial({ map: tex, roughness: .6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .08 });
+  NIGHT.sign = mat;
+  const g = new Group();
+  const p = new Mesh(new BoxGeometry(7.2, 2.95, .12), [new MeshStandardMaterial({ color: 0xdedede }), new MeshStandardMaterial({ color: 0xdedede }), new MeshStandardMaterial({ color: 0xdedede }), new MeshStandardMaterial({ color: 0xdedede }), mat, new MeshStandardMaterial({ color: 0xcfcfcf })]);
+  p.castShadow = true; g.add(p);
+  const fr = new MeshStandardMaterial({ color: 0x3a3a3c, metalness: .5, roughness: .5 });
+  [[-2.2], [2.2]].forEach(([xx]) => { const b = new Mesh(new BoxGeometry(.12, .12, 1.1), fr); b.position.set(xx, 0, -.6); g.add(b); });
+  return g;
+}
+
+// A destra della gru: baraccamenti di cantiere, materiali, recinzione
+function buildYard() {
+  const g = new Group();
+  const wall = new MeshStandardMaterial({ color: 0xeeeeea, roughness: .7 }), blue = new MeshStandardMaterial({ color: 0x2e5a8a, roughness: .6 });
+  const winM = new MeshStandardMaterial({ color: 0xbcd6e2, emissive: 0xffd08a, emissiveIntensity: 0, roughness: .2 }); NIGHT.win.push(winM); winM.userData.day = 0;
+  const box = (w, h, d, m, x, y, z, par = g) => { const b = new Mesh(new BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; par.add(b); return b; };
+  // Due container ufficio sovrapposti
+  for (let k = 0; k < 3; k++) {
+    const y = k * 2.7;
+    box(6.2, 2.6, 2.5, wall, 0, y + 1.3, 0);
+    box(6.2, .18, 2.55, blue, 0, y + 2.55, 0); box(6.2, .18, 2.55, blue, 0, y + .09, 0);
+    [-1.8, .4].forEach(xx => box(1.3, .9, .06, winM, xx, y + 1.5, 1.27));
+    box(.9, 2, .06, new MeshStandardMaterial({ color: 0x9a9da2, metalness: .4, roughness: .5 }), 2.2, y + 1.15, 1.27);
+  }
+  // Scala esterna e ballatoio
+  const st = new MeshStandardMaterial({ color: 0x55575c, metalness: .6, roughness: .45 });
+  box(6.2, .1, 1, st, 0, 2.7, 1.8); for (let i = 0; i < 9; i++) box(.9, .08, .35, st, 3.6, .2 + i * .3, 1.8 - i * .0);
+  // Bancali di mattoni e blocchi
+  const brk = new MeshStandardMaterial({ color: 0xb75a3f, roughness: .9 }), pal = new MeshStandardMaterial({ color: 0x8b6a43, roughness: .9 }), blk = new MeshStandardMaterial({ color: 0xa7a49e, roughness: .95 });
+  [[-1.5, 4.2, brk], [1, 4.4, blk], [3.3, 4.1, brk]].forEach(([xx, zz, m]) => { box(1.8, .2, 1.3, pal, xx, .1, zz); box(1.7, 1.1, 1.2, m, xx, .75, zz); });
+  // Bagno chimico
+  box(1.2, 2.3, 1.2, new MeshStandardMaterial({ color: 0x2b78c4, roughness: .6 }), 5.2, 1.15, 2.6);
+  // Coni
+  const cone = new MeshStandardMaterial({ color: 0xf05a1a, roughness: .6 });
+  [[-3.6, 6], [-1, 6.4], [1.6, 6.6]].forEach(([xx, zz]) => { const c = new Mesh(new CylinderGeometry(.04, .3, .75, 14), cone); c.position.set(xx, .38, zz); c.castShadow = true; g.add(c); });
+  // Lampione da cantiere
+  const pole = box(.12, 7, .12, st, -4, 3.5, 2.5); const head = box(.9, .3, .5, new MeshStandardMaterial({ color: 0x333336 }), -4, 7, 2.8);
+  const lamp = new Mesh(new BoxGeometry(.8, .08, .4), new MeshBasicMaterial({ color: 0x555555 })); lamp.position.set(-4, 6.83, 2.85); g.add(lamp); NIGHT.lamps.push(lamp);
+  // Torre faro
+  const tw = new Group(); tw.position.set(6.6, 0, -.5); g.add(tw);
+  box(1.6, .6, 1.6, new MeshStandardMaterial({ color: 0xe8b322, roughness: .6 }), 0, .3, 0, tw);
+  box(.14, 9, .14, st, 0, 4.8, 0, tw);
+  box(1.8, .9, .2, new MeshStandardMaterial({ color: 0x333336 }), 0, 9.4, .15, tw);
+  for (const [xx, yy] of [[-.45, 9.6], [.45, 9.6], [-.45, 9.2], [.45, 9.2]]) { const l = new Mesh(new BoxGeometry(.7, .32, .06), new MeshBasicMaterial({ color: 0x555555 })); l.position.set(xx, yy, .28); tw.add(l); NIGHT.lamps.push(l); }
+  g.position.set(9, 0, -30); g.rotation.y = -.35; g.scale.setScalar(1.5);
+  return g;
+}
+
 function start(el, opt = {}) {
   let renderer;
   try { renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); } catch (e) { return null; }
@@ -178,9 +247,27 @@ function start(el, opt = {}) {
   const sun = new DirectionalLight(0xfff1dc, 2.1); sun.position.set(-40, 70, 45); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -10, near: 10, far: 200 }); sun.shadow.bias = -.0005;
   scene.add(sun); scene.add(sun.target);
+  const hemi = scene.children.find(o => o.isHemisphereLight), amb = scene.children.find(o => o.isAmbientLight);
+  const spots = [];
 
   const C = buildCrane();
-  const root = new Group(); root.add(C.crane); root.add(buildSite()); scene.add(root); scene.add(C.hook); scene.add(C.cable);
+  const root = new Group(); root.add(C.crane); root.add(buildSite()); root.add(buildYard());
+  const bb = billboard(); bb.position.set(0, 21, 1.5); bb.scale.setScalar(1.45); root.add(bb); scene.add(root); scene.add(C.hook); scene.add(C.cable);
+  // Luci notturne: fari sul braccio e lampione del cantiere
+  [-.35, -.7].forEach(f => { const sp = new SpotLight(0xffd59a, 0, 60, .55, .6, 1.2); sp.position.set(C.L * f, C.H + C.by - .2, 0); const t = new Object3D(); t.position.set(C.L * f, 0, 0); C.slew.add(sp); C.slew.add(t); sp.position.y = C.by - .2; t.position.y = -C.H; sp.target = t; spots.push(sp); });
+  const lampL = new PointLight(0xffc27a, 0, 22, 1.4); lampL.position.set(9 - 6 * Math.cos(.35), 10, -30 + 4.5); root.add(lampL); spots.push(lampL);
+  const towL = new SpotLight(0xfff0d0, 0, 70, .7, .5, 1.1); towL.position.set(9 + 6.6 * 1.5 * Math.cos(.35), 14.4, -30 + 6.6 * 1.5 * Math.sin(.35) + 1); const towT = new Object3D(); towT.position.set(-6, 0, -6); root.add(towL); root.add(towT); towL.target = towT; spots.push(towL);
+  const signL = new PointLight(0xffffff, 0, 8, 1.6); signL.position.set(0, 24.5, 5); root.add(signL); spots.push(signL);
+  let night = false;
+  function setNight(n) {
+    night = !!n;
+    hemi.intensity = night ? .28 : 1.15; amb.intensity = night ? .08 : .2; sun.intensity = night ? .35 : 2.1; sun.color.set(night ? 0x9fb6ff : 0xfff1dc);
+    NIGHT.win.forEach(m => m.emissiveIntensity = night ? 1.6 : (m.userData.day ?? .55));
+    NIGHT.lamps.forEach(l => l.material.color.set(night ? 0xfff0c8 : 0x555555)); NIGHT.flood.color.set(night ? 0xfff0c8 : 0x555555);
+    if (NIGHT.sign) NIGHT.sign.emissiveIntensity = night ? .9 : .08;
+    spots.forEach(l => l.intensity = night ? (l.isSpotLight ? 120 : l === signL ? 14 : 40) : 0);
+    wake();
+  }
   const ground = new Mesh(new PlaneGeometry(400, 400), new ShadowMaterial({ opacity: .18 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; root.add(ground);
 
   // Posiziona la gru in un punto preciso dello schermo (frazioni della larghezza/altezza)
@@ -231,12 +318,13 @@ function start(el, opt = {}) {
     const hp = new Vector3(0, .45, 0).applyQuaternion(C.hook.quaternion).multiplyScalar(root.scale.x).add(P);
     pos.setXYZ(0, A.x - off, A.y, A.z); pos.setXYZ(1, hp.x - off, hp.y, hp.z); pos.setXYZ(2, A.x + off, A.y, A.z); pos.setXYZ(3, hp.x + off, hp.y, hp.z);
     pos.needsUpdate = true;
+    NIGHT.beacon.color.set(night && (t % 1600) < 700 ? 0xff2a2a : 0x551010);
     renderer.render(scene, cam);
-    const moving = Math.abs(slewV) > .002 || Math.abs(trV) > .01 || Math.abs(LcV) > .01 || vel.length() > .0005 * root.scale.x || idle > 6;
+    const moving = Math.abs(slewV) > .002 || Math.abs(trV) > .01 || Math.abs(LcV) > .01 || vel.length() > .0005 * root.scale.x || idle > 6 || night;
     if (moving || !opt.lazy) raf = requestAnimationFrame(frame); else last = 0;
   }
   function wake() { if (!raf) raf = requestAnimationFrame(frame); }
   place(); wake();
-  return { destroy() { window.removeEventListener('pointermove', onMove); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); renderer.dispose(); cv.remove(); } };
+  return { setNight, destroy() { window.removeEventListener('pointermove', onMove); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); renderer.dispose(); cv.remove(); } };
 }
 window.Crane3D = { start };
