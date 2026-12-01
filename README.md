@@ -38,3 +38,8 @@ Funzioni da portare in produzione: registrazione con conferma email e recupero p
 ## Sito
 
 - `site/` – il sito pubblicato (Netlify, configurato da `netlify.toml`).
+
+### Gru 3D della home
+`site/lib/crane3d.js` è generato da `tools/crane3d.js` (three.js 0.170) con:
+`esbuild tools/crane3d.js --bundle --minify --format=iife --outfile=site/lib/crane3d.js`
+Viene caricato solo nella home, su schermi ≥ 700 px con WebGL e senza "riduci movimento"; altrimenti resta la gru disegnata in SVG.
