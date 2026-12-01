@@ -984,7 +984,7 @@ const bizDemo=()=>{const P2=[['S. Urso','Preposti · aggiornamento','sc','Scade 
  const st={sc:['In scadenza','#c42424'],run:['In corso','#c9a25a'],ok:['In regola','#5f8a4e'],new:['Da iniziare','#8a8a90']};
  const pct=79,R=34,C=2*Math.PI*R;
  return '<div class="bdemo" aria-label="Anteprima dimostrativa dell\'area aziende"><div class="bdbar"><span class="bddots"><i></i><i></i><i></i></span><span class="bdurl">campus · area aziende</span><span class="bdtag">Demo</span></div>'+
- '<div class="bdbody"><div class="bdhead"><div><span class="note">Azienda</span><b>Edil Sud s.r.l.</b></div><span class="bdbtn">'+ic('users')+'Iscrivi dipendenti</span></div>'+
+ '<div class="bdbody"><div class="bdhead"><div><span class="note">Azienda</span><b>Pergollozzi s.r.l.</b></div><span class="bdbtn">'+ic('users')+'Iscrivi dipendenti</span></div>'+
  '<div class="bdtop"><div class="bdring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="'+R+'" class="bg"/><circle cx="40" cy="40" r="'+R+'" class="fg" style="stroke-dasharray:'+C.toFixed(1)+';--off:'+(C*(1-pct/100)).toFixed(1)+'"/></svg><span><b>'+pct+'%</b><small>in regola</small></span></div>'+
  '<div class="bdkpi">'+[['24','dipendenti'],['19','in regola'],['3','in corso'],['2','in scadenza']].map((k,i)=>'<div'+(i===3?' class="w"':'')+'><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('')+'</div></div>'+
  '<div class="bdlist">'+P2.map(x=>'<div class="bdrow"><span class="cb sm">'+ic(x[5])+'</span><div class="bdn"><b>'+x[0]+'</b><span>'+x[1]+'</span></div><div class="bds"><span class="bdchip" style="--c:'+st[x[2]][1]+'">'+st[x[2]][0]+'</span><span class="bdbarw"><i style="--w:'+x[4]+'%;--c:'+st[x[2]][1]+'"></i></span><small>'+x[3]+'</small></div></div>').join('')+'</div></div>'+
