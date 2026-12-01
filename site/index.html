@@ -692,6 +692,9 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 
 /* Pagina del corso: la colonna di destra scorre insieme alla pagina */
 @media(min-width:901px){.sg aside{position:static}}
+
+.howmod{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}.howmod .ic{width:14px;height:14px}
+.how .howmod+b{display:block}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -914,12 +917,12 @@ const S=[['2026-12-03','preposti',3,'9:00–13:00',6],['2026-12-09','lav-agg',1,
 const dd=d=>d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
 const sessLabel=x=>x.c.t+', dal '+x.d.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
 const sessRow=x=>'<div class="srow gl"><div class="sdate"><b>'+x.d.getDate()+'</b><span>'+x.d.toLocaleDateString('it-IT',{month:'short'})+'</span></div><div><a href="#scheda-'+x.c.id+'" style="text-decoration:none"><b style="font-weight:500;font-size:18px">'+x.c.t+'</b></a><div class="cmeta" style="padding-top:4px;margin-top:0"><span>'+ic('cal')+dd(x.d)+'</span><span>'+ic('clock')+x.o+'</span><span>'+ic('video')+x.n+(x.n===1?' incontro':' incontri')+' · '+fmtH(x.c.h)+'</span></div></div><span class="seats'+(x.p<=6?' low':'')+'">'+x.p+' posti</span><button class="dpill" data-sess="'+S.indexOf(x)+'">Prenota<span class="cb">'+ic('ar')+'</span></button></div>';
-const iscrBox=c=>{const k=LOGGED&&st&&st.corsi&&st.corsi[c.id];if(!k||k.es)return '';const b=(ic0,t,p,href,l,dk)=>'<div class="how gl"><span class="cb'+(dk?' dk':'')+'">'+ic(ic0)+'</span><div><b>'+t+'</b><p>'+p+'</p></div><a class="dpill red" href="'+href+'">'+l+'<span class="cb">'+ic('ar')+'</span></a></div>';
+const iscrBox=c=>{const k=LOGGED&&st&&st.corsi&&st.corsi[c.id];if(!k||k.es)return '';const md=k.mod||'E-learning',b=(ic0,t,p,href,l,dk)=>'<div class="how gl"><span class="cb'+(dk?' dk':'')+'">'+ic(ic0)+'</span><div><span class="howmod">'+ic(MIC[md]||'monitor')+md+'</span><b>'+t+'</b><p>'+p+'</p></div><a class="dpill red" href="'+href+'">'+l+'<span class="cb">'+ic('ar')+'</span></a></div>';
  if(k.quiz&&k.quiz.ok)return b('award','Corso completato','Concluso il '+fmtG(k.quiz.at)+'. L\'attestato è nella tua area riservata.','#attestato-'+c.id,'Attestato',1);
 if(tFail(k))return '<div class="how gl"><span class="cb">'+ic('x')+'</span><div><b>Corso non superato</b><p>Hai esaurito i '+TMAX+' tentativi del test finale. Puoi iscriverti di nuovo.</p></div><button class="dpill red" type="button" data-rein="'+c.id+'">Iscriviti di nuovo<span class="cb">'+ic('ar')+'</span></button></div>';
  const sc=edScaduto(c.id);if(sc)return b('cal','Il corso è scaduto','L\'edizione si è chiusa il '+itD(sc)+'. Contattaci per iscriverti a una nuova edizione.','#sedi','Contattaci');
- const bl=edBlocked(c.id);if(bl)return b('cal','Sei già iscritto','Il corso sarà disponibile dal '+itD(bl)+'.','#corsi','I miei corsi',1);
- const T=termine(c.id,k);return b('monitor','Sei già iscritto',(T&&T.g>=0?(T.g===0?'Oggi è l\'ultimo giorno':'Hai ancora '+ggTxt(T.g))+' per completarlo, entro il '+new Date(T.t).toLocaleDateString('it-IT')+'.':'Riprendi da dove eri rimasto.'),AC[c.id]?next(c.id):'#corsi',AC[c.id]?(nDone(c.id)?'Continua il corso':'Inizia il corso'):'I miei corsi',1)};
+ const bl=edBlocked(c.id);if(bl)return b(MIC[md]||'monitor','Sei già iscritto','Il corso sarà disponibile dal '+itD(bl)+'.','#corsi','I miei corsi',1);
+ const T=termine(c.id,k);return b(MIC[md]||'monitor','Sei già iscritto',(T&&T.g>=0?(T.g===0?'Oggi è l\'ultimo giorno':'Hai ancora '+ggTxt(T.g))+' per completarlo, entro il '+new Date(T.t).toLocaleDateString('it-IT')+'.':'Riprendi da dove eri rimasto.'),AC[c.id]?next(c.id):'#corsi',AC[c.id]?(nDone(c.id)?'Continua il corso':'Inizia il corso'):'I miei corsi',1)};
 const howTo=c=>{let h='';const ib=iscrBox(c);
  if(ib)h+=ib;else if(c.mod.includes('E-learning')&&c.dyn&&c.demo&&isAsrEl(c.id))h+='<div class="how gl"><span class="cb dk">'+ic('monitor')+'</span><div><b>Online, quando vuoi</b><p>Iscriviti e segui il corso dall\'area riservata.</p></div><button class="dpill red" type="button" data-ie="open" data-id="'+c.id+'">Iscriviti<span class="cb">'+ic('ar')+'</span></button></div>';
  else if(c.mod.includes('E-learning'))h+='<div class="how gl"><span class="cb dk">'+ic('monitor')+'</span><div><b>Online, quando vuoi</b><p>Iscriviti e inizia subito dall\'area riservata.</p></div><a class="dpill red" href="'+(c.demo?(c.dyn?'#corso-'+c.id:'#corso'):'#elearning')+'">'+(c.demo?(c.dyn?'Iscriviti':'Inizia'):'Iscriviti')+'<span class="cb">'+ic('ar')+'</span></a></div>';
