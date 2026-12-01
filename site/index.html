@@ -682,6 +682,13 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .csb p{margin:0 0 8px}.csb p:last-child{margin-bottom:0}
 .cbul{margin:4px 0 8px;padding-left:20px}.cbul li{margin:3px 0}
 .fgrid textarea[data-ed]::placeholder{color:light-dark(#9a9a9e,#77777b)}
+
+.pvwrap{place-items:stretch center;padding:3vh 3vw}
+.pvw{width:min(1320px,100%);max-height:94vh;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:var(--st);box-shadow:0 30px 80px rgba(0,0,0,.25);border:1px solid var(--gb)}
+.pvbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 12px 22px;border-bottom:1px solid var(--ln);background:light-dark(rgba(255,255,255,.85),rgba(30,30,32,.85))}
+.pvbar>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pvbar .iedx{position:static}
+.pvbody{overflow:auto;padding:14px 0 30px}
+.pvbody a,.pvbody button{pointer-events:none}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -1561,7 +1568,7 @@ function vAdminEdit(id){
  '<div class="panel gl"><div class="shead"><h2>Test finale</h2><button class="btn ghost" data-act="tAdd" style="min-height:42px">+ Domanda</button></div>'+(()=>{const n=(c.test||[]).filter(q=>q.d&&q.o&&q.o.filter(Boolean).length>1).length;return '<p class="note" style="margin:8px 0 0'+(n<TQN?';color:var(--acc)':'')+'">A ogni tentativo vengono estratte a caso '+TQN+' domande con le risposte mescolate; superato con '+tNeed(TQN)+' corrette su '+TQN+', massimo '+TMAX+' tentativi. '+(n<TQN?'Ora ce ne sono '+n+': inseriscine almeno '+TQN+' (se sono meno, il test le usa tutte con soglia al 70%).':'Domande inserite: '+n+'.')+'</p>'})()+'<div style="display:grid;gap:14px;margin-top:12px">'+(c.test||[]).map((q,qi)=>'<div class="subbox"><div class="subhead"><span class="snum">D'+(qi+1)+'</span><span style="flex:1"></span><button class="cb sm del" data-act="tDel" data-q="'+qi+'" aria-label="Elimina domanda">'+ic('cross').replace('M12 8v8M8 12h8','M8 8l8 8M16 8l-8 8')+'</button></div>'+qEd('test.'+qi,q)+'</div>').join('')+'</div></div>':'<div class="panel gl"><h2>Contenuti e-learning</h2><p class="note" style="margin:6px 0 0">Spunta la modalità E-learning nelle informazioni per caricare moduli, sottomoduli con video e test finale.</p></div>')+
  (DC[c.id]?enrPanel(c.id):'')+'<div class="panel gl danger"><h3>Elimina il corso</h3><p class="note" style="margin:6px 0 12px">Rimuove il corso e i suoi video. Chi è già iscritto conserva il proprio registro.</p>'+(c._del?'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="delYes">Sì, elimina definitivamente</button><button class="btn ghost" data-act="delNo">Annulla</button></div>':'<button class="btn ghost" data-act="delAsk">Elimina corso</button>')+'</div></div>'+
  '<aside class="side adside"><span class="tag '+(c.stato==='pubblicato'?'g':'')+'">'+(c.stato==='pubblicato'?'Pubblicato':'Bozza')+'</span><h3 style="margin:0">'+esc(c.t||'Corso senza titolo')+'</h3><div class="rail2"><div><span>Moduli</span><b>'+(c.moduli||[]).length+'</b></div><div><span>Sottomoduli</span><b>'+S.length+'</b></div><div><span>Video caricati</span><b>'+S.filter(x=>x.v).length+'/'+S.length+'</b></div><div><span>Durata video</span><b>'+fmtDur(totDur(c))+'</b></div><div><span>Domande test</span><b>'+(c.test||[]).length+'</b></div><div><span>Iscritti</span><b>'+people().filter(x=>x.v&&x.v.corsi&&x.v.corsi[c.id]).length+'</b></div></div>'+
- '<p class="note" id="edState" style="margin:0">'+(edDirty?'Modifiche non salvate':'Tutto salvato')+'</p><button class="btn" data-act="save">Salva</button><button class="btn ghost" data-act="pub">'+(c.stato==='pubblicato'?'Riporta in bozza':'Pubblica il corso')+'</button><a class="lpill" href="#corso-'+esc(c.id)+'">Anteprima da studente '+ic('ar')+'</a><button class="lnk" data-goenr="1" style="text-align:left">Vai agli iscritti del corso ↓</button></aside></div></section>';
+ '<p class="note" id="edState" style="margin:0">'+(edDirty?'Modifiche non salvate':'Tutto salvato')+'</p><button class="btn" data-act="save">Salva</button><button class="btn ghost" data-act="pub">'+(c.stato==='pubblicato'?'Riporta in bozza':'Pubblica il corso')+'</button><button type="button" class="lpill" data-prev="'+esc(c.id)+'" style="background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0;text-align:left">Anteprima da studente '+ic('ar')+'</button><button class="lnk" data-goenr="1" style="text-align:left">Vai agli iscritti del corso ↓</button></aside></div></section>';
 }
 function edSet(path,val){const ks=path.split('.');let o=ed;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val;edDirty=true;const s=$('#edState');if(s)s.textContent='Modifiche non salvate'}
 function rerenderEd(){const y=scrollY;$('#app').innerHTML=vAdminEdit(ed.id);accInit();scrollTo(0,y)}
@@ -2202,6 +2209,17 @@ initApp().catch(()=>{}).finally(()=>{READY=true;route()});
   if(e.clientY<70){mouse=true;hd.classList.add('show')}else if(mouse&&e.clientY>b+30){mouse=false;if(scrollY>th+160)hd.classList.remove('show')}},{passive:true});
  addEventListener('hashchange',()=>{last=scrollY});
 })();
+
+
+/* Anteprima della pagina del corso sopra la gestione: chiudendo si torna dove si stava lavorando */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-prev]');if(!b||!admin)return;e.preventDefault();const id=b.dataset.prev;
+ if(ed&&ed.id===id&&edDirty){busy(true);try{await saveCourse(ed);edDirty=false}catch(x){}busy(false)}
+ const po=P.find(x=>x.id===id)||(AC[id]&&AC[id].pc);if(!po)return;const add=!P.includes(po);if(add)P.push(po);
+ const sc=st.corsi;st.corsi={};let html='';try{html=vScheda(id)}finally{st.corsi=sc;if(add)P.splice(P.indexOf(po),1)}
+ const w=document.createElement('div');w.className='iedpop pvwrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Anteprima del corso');
+ w.innerHTML='<div class="pvw"><div class="pvbar"><span>'+ic('monitor')+'<b>Anteprima da studente</b><span class="note">come vede la pagina chi visita il sito'+(po&&DC[id]&&DC[id].stato!=='pubblicato'?' · corso in bozza, non ancora visibile':'')+'</span></span><button class="iedx" type="button" data-pvx aria-label="Chiudi l\'anteprima">'+ic('x')+'</button></div><div class="pvbody">'+html+'</div></div>';
+ const close=()=>{w.remove();document.removeEventListener('keydown',esc1)},esc1=ev=>{if(ev.key==='Escape')close()};
+ w.addEventListener('click',ev=>{if(ev.target===w||ev.target.closest('[data-pvx]'))close()});document.addEventListener('keydown',esc1);document.body.appendChild(w);w.querySelector('[data-pvx]').focus()});
 
 }
 
