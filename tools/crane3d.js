@@ -262,7 +262,7 @@ function start(el, opt = {}) {
   // Posiziona la gru in un punto preciso dello schermo (frazioni della larghezza/altezza)
   const ray = new Raycaster(), pl = new Plane(new Vector3(0, 1, 0), 0), tmp = new Vector3();
   function place() {
-    const r = el.getBoundingClientRect(), w = Math.max(1, r.width), hh = Math.max(1, r.height);
+    const r = el.getBoundingClientRect(); if (!el.isConnected || r.width < 10 || r.height < 10) return; const w = r.width, hh = r.height;
     renderer.setSize(w, hh, false); cam.aspect = w / hh; cam.updateProjectionMatrix();
     const fx = opt.x ?? .86, fy = opt.y ?? .84;
     ray.setFromCamera(new Vector2(fx * 2 - 1, -(fy * 2 - 1)), cam);
@@ -275,7 +275,7 @@ function start(el, opt = {}) {
   let mx = .5, my = .45, slew = .6, slewV = 0, tr = 14, trV = 0, Lc = 9, LcV = 0;
   const P = new Vector3(), Pp = new Vector3(), A = new Vector3(), q = new Quaternion(), up = new Vector3(0, 1, 0);
   let inited = false, active = true, last = 0, idle = 0, raf = 0;
-  const onMove = e => { if (e.pointerType && e.pointerType !== 'mouse') return; const r = el.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height; idle = 0; wake(); };
+  const onMove = e => { if (e.pointerType && e.pointerType !== 'mouse') return; const r = el.getBoundingClientRect(); if (!el.isConnected || r.width < 10 || r.height < 10) return; mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height; idle = 0; wake(); };
   window.addEventListener('pointermove', onMove, { passive: true });
   const ro = new ResizeObserver(() => { place(); wake(); }); ro.observe(el);
   const io = new IntersectionObserver(es => { active = es[0].isIntersecting; if (active) wake(); }); io.observe(el);
@@ -283,6 +283,7 @@ function start(el, opt = {}) {
   function anchor(out) { C.trolley.getWorldPosition(out); out.y -= .55 * root.scale.x; return out; }
   function frame(t) {
     raf = 0; if (!active || !el.isConnected) return;
+    if (![slew, slewV, tr, trV, Lc, LcV, sgA, sgV, sgB, sgBV, P.x].every(Number.isFinite)) { slew = .6; slewV = tr = trV = LcV = sgA = sgV = sgB = sgBV = 0; tr = 14; Lc = 9; inited = false; }
     const dt = Math.min(.04, last ? (t - last) / 1000 : .016); last = t; idle += dt;
     const auto = idle > 6 ? Math.sin(t / 4000) * .25 : 0;
     const mxx = idle > 6 ? .5 + auto : mx;
