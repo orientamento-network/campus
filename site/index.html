@@ -1329,7 +1329,9 @@ function iscrOk(id,ed,nx,avv){const c=pc(id)||DC[id]||{},w=document.createElemen
   (nx?bigChip(traGg(ed.inizio),'disponibile dal '+dLong(ed.inizio)+'<br>da completare entro il '+dLong(ed.fine),2)+'<p class="note" style="margin:12px 0 0">'+(avv?'Ti mandiamo un\'email il giorno in cui il corso diventa disponibile.':'Il corso comparirà tra i tuoi corsi e si sbloccherà da solo il '+dLong(ed.inizio)+'.')+'</p>':bigChip('Hai '+ggTxt(g)+' per completarlo','entro il '+dLong(ed.fine),g>20?2:g<=7))+
   '<div class="pact" style="margin-top:18px">'+(nx?'<button class="btn" type="button" data-okp="#corsi">Vai ai miei corsi</button>':'<button class="btn" type="button" data-okp="'+(AC[id]?next(id):'#corso-'+id)+'">Vai al corso</button><button class="lnk" type="button" data-okp="">Più tardi</button>')+'</div></div>';
  w.addEventListener('click',e=>{const b=e.target.closest('[data-okp]');if(!b&&e.target!==w)return;w.remove();if(b&&b.dataset.okp)location.hash=b.dataset.okp.slice(1)});document.body.appendChild(w);const f=w.querySelector('.btn');if(f)f.focus()}
-const edBlocked=id=>{const k=st.corsi[id];if(!k||!k.ed)return '';const e=EDZ[k.ed];const oggi=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});return e&&oggi<e.inizio?e.inizio:''};
+/* Iscrizione a un corso dell'Accordo senza edizione nota (es. appena creata): la deduce con la stessa regola del server */
+const edInfer=id=>{const k=st.corsi[id];if(!k||k.ed||k.es||!isAsrEl(id)||(k.quiz&&k.quiz.ok)||(k.mod&&k.mod!=='E-learning'))return;const o=oggiIt(),q0=o.slice(0,4)+'-'+String(Math.floor((+o.slice(5,7)-1)/3)*3+1).padStart(2,'0')+'-01';if(k.iscr&&k.iscr<Date.parse(q0+'T00:00:00'))return;const E=edScelta(id),e=E.cur||E.next;k.ed=e.id;if(!EDZ[e.id])EDZ[e.id]={id:e.id,course_id:id,inizio:e.inizio,fine:e.fine}};
+const edBlocked=id=>{edInfer(id);const k=st.corsi[id];if(!k||!k.ed)return '';const e=EDZ[k.ed];const oggi=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});return e&&oggi<e.inizio?e.inizio:''};
 function pecVars(p){const S=pS(),c=DC[p.course_id]||{},r=qRange(p.periodo),e=p.edizione_id&&EDZ[p.edizione_id];
  return {corso:c.t||'',ore:c.h||'',codice:(e&&e.codice)||p.periodo||'',periodo:r?('T'+r.q+' '+r.a):p.periodo||'',inizio:itD(e?e.inizio:r&&r.i),fine:itD(e?e.fine:r&&r.f),data:itD(p.periodo&&/^\d{4}-\d\d-\d\d$/.test(p.periodo)?p.periodo:new Date().toISOString().slice(0,10)),
   soggetto:S.den,codice_ente:S.codice,asp:S.asp,decreto:S.decN+' del '+S.decDel,responsabile:S.resp,credenziali:S.credenziali||'(credenziali da indicare nelle Impostazioni)',url:S.url,legale:S.lrNome+' '+S.lrCognome}}
@@ -1551,7 +1553,7 @@ async function doUpload(k,file){
 }
 
 const scadGg=id=>{const d=DC[id];const n=parseInt(d&&d.scad,10);return n>0?n:90};
-const termine=(id,k)=>{if(!k||!k.iscr||k.es||(k.quiz&&k.quiz.ok))return null;const E=k.ed&&EDZ[k.ed],t=E?finEd(E):k.iscr+scadGg(id)*864e5;return {t,g:Math.ceil((t-Date.now())/864e5)}};
+const termine=(id,k)=>{if(!k||!k.iscr||k.es||(k.quiz&&k.quiz.ok))return null;edInfer(id);const E=k.ed&&EDZ[k.ed],t=E?finEd(E):k.iscr+scadGg(id)*864e5;return {t,g:Math.ceil((t-Date.now())/864e5)}};
 const ggTxt=g=>g===1?'1 giorno':g+' giorni';
 const scadLine=(id,k)=>{if(!k||!k.iscr||k.es||(k.quiz&&k.quiz.ok))return '';const E=k.ed&&EDZ[k.ed],t=E?finEd(E):k.iscr+scadGg(id)*864e5,g=Math.ceil((t-Date.now())/864e5);return '<p class="note" style="margin:10px 0 0'+(g<=7?';color:var(--acc)':'')+'">'+(g<0?'Termine per completare il corso superato il ':'Da completare entro il ')+'<b>'+new Date(t).toLocaleDateString('it-IT')+'</b>'+(g>=0?' ('+(g===1?'1 giorno':g+' giorni')+')':'')+'</p>'};
 const ASR_CAT=['Lavoratori','Preposti','Dirigenti','Datori di lavoro','Attrezzature e cantiere'];
@@ -1942,7 +1944,7 @@ function lastStep(x){let best=null;
  return best}
 async function pWrite(p,v,msg,k){v=JSON.parse(JSON.stringify(v));v.ev=[{t:msg,ts:Date.now(),c:k||''},...(v.ev||[])].slice(0,200);v.admAt=Date.now();
  const y=scrollY;if(p.uid==='local'){st=v;pConf=null;route();scrollTo(0,y);return}
- try{await db.doc('registro/'+p.uid).set(v);p.v=v;pConf=null;route();scrollTo(0,y)}catch(e){banner('Operazione non riuscita: '+(e&&e.code==='invalid_argument'?'serve il ruolo di amministratore.':'riprova tra poco.'))}}
+ try{await db.doc('registro/'+p.uid).set(v);p.v=v;if(uid&&p.uid===uid){st.corsi=JSON.parse(JSON.stringify(v.corsi||{}));Object.keys(DRAW).forEach(k=>delete DRAW[k])}pConf=null;route();scrollTo(0,y)}catch(e){banner('Operazione non riuscita: '+(e&&e.code==='invalid_argument'?'serve il ruolo di amministratore.':'riprova tra poco.'))}}
 function peopleAct(a,t){let u=t.dataset.u||pSel;if(a==='cenroll'){const sl=$('#cenr');u=sl&&sl.value;if(!u)return}const p=people().find(x=>x.uid===u);if(!p)return;const k=t.dataset.k,v=JSON.parse(JSON.stringify(p.v||{}));v.corsi=v.corsi||{};
  if(a==='no'){pConf=null;const y=scrollY;route();scrollTo(0,y);return}
  if(a==='del'||a==='reset'||a==='treset'){pConf={a,k,u};const y=scrollY;route();scrollTo(0,y);return}
