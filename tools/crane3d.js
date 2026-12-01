@@ -206,28 +206,7 @@ function buildYard() {
   const wall = new MeshStandardMaterial({ color: 0xeeeeea, roughness: .7 }), blue = new MeshStandardMaterial({ color: 0x2e5a8a, roughness: .6 });
   const winM = new MeshStandardMaterial({ color: 0xbcd6e2, emissive: 0xffd08a, emissiveIntensity: 0, roughness: .2 }); NIGHT.win.push(winM); winM.userData.day = 0;
   const box = (w, h, d, m, x, y, z, par = g) => { const b = new Mesh(new BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; par.add(b); return b; };
-  // Due container ufficio sovrapposti
-  for (let k = 0; k < 3; k++) {
-    const y = k * 2.7;
-    box(6.2, 2.6, 2.5, wall, 0, y + 1.3, 0);
-    box(6.2, .18, 2.55, blue, 0, y + 2.55, 0); box(6.2, .18, 2.55, blue, 0, y + .09, 0);
-    [-1.8, .4].forEach(xx => box(1.3, .9, .06, winM, xx, y + 1.5, 1.27));
-    box(.9, 2, .06, new MeshStandardMaterial({ color: 0x9a9da2, metalness: .4, roughness: .5 }), 2.2, y + 1.15, 1.27);
-  }
-  // Scala esterna e ballatoio
   const st = new MeshStandardMaterial({ color: 0x55575c, metalness: .6, roughness: .45 });
-  box(6.2, .1, 1, st, 0, 2.7, 1.8); for (let i = 0; i < 9; i++) box(.9, .08, .35, st, 3.6, .2 + i * .3, 1.8 - i * .0);
-  // Bancali di mattoni e blocchi
-  const brk = new MeshStandardMaterial({ color: 0xb75a3f, roughness: .9 }), pal = new MeshStandardMaterial({ color: 0x8b6a43, roughness: .9 }), blk = new MeshStandardMaterial({ color: 0xa7a49e, roughness: .95 });
-  [[-1.5, 4.2, brk], [1, 4.4, blk], [3.3, 4.1, brk]].forEach(([xx, zz, m]) => { box(1.8, .2, 1.3, pal, xx, .1, zz); box(1.7, 1.1, 1.2, m, xx, .75, zz); });
-  // Bagno chimico
-  box(1.2, 2.3, 1.2, new MeshStandardMaterial({ color: 0x2b78c4, roughness: .6 }), 5.2, 1.15, 2.6);
-  // Coni
-  const cone = new MeshStandardMaterial({ color: 0xf05a1a, roughness: .6 });
-  [[-3.6, 6], [-1, 6.4], [1.6, 6.6]].forEach(([xx, zz]) => { const c = new Mesh(new CylinderGeometry(.04, .3, .75, 14), cone); c.position.set(xx, .38, zz); c.castShadow = true; g.add(c); });
-  // Lampione da cantiere
-  const pole = box(.12, 7, .12, st, -4, 3.5, 2.5); const head = box(.9, .3, .5, new MeshStandardMaterial({ color: 0x333336 }), -4, 7, 2.8);
-  const lamp = new Mesh(new BoxGeometry(.8, .08, .4), new MeshBasicMaterial({ color: 0x555555 })); lamp.position.set(-4, 6.83, 2.85); g.add(lamp); NIGHT.lamps.push(lamp);
   // Torre faro
   const tw = new Group(); tw.position.set(6.6, 0, -.5); g.add(tw);
   box(1.6, .6, 1.6, new MeshStandardMaterial({ color: 0xe8b322, roughness: .6 }), 0, .3, 0, tw);
@@ -263,7 +242,6 @@ function start(el, opt = {}) {
   const SG = hangingSign(); SG.pivot.position.set(-7.5, C.by - .1, 0); SG.pivot.scale.setScalar(1.45); C.slew.add(SG.pivot); let sgA = 0, sgV = 0, sgB = 0, sgBV = 0, prevSlewV = 0; scene.add(root); scene.add(C.hook); scene.add(C.cable);
   // Luci notturne: fari sul braccio e lampione del cantiere
   [-.35, -.7].forEach(f => { const sp = new SpotLight(0xffd59a, 0, 60, .55, .6, 1.2); sp.position.set(C.L * f, C.H + C.by - .2, 0); const t = new Object3D(); t.position.set(C.L * f, 0, 0); C.slew.add(sp); C.slew.add(t); sp.position.y = C.by - .2; t.position.y = -C.H; sp.target = t; spots.push(sp); });
-  const lampL = new PointLight(0xffc27a, 0, 22, 1.4); lampL.position.set(9 - 6 * Math.cos(.35), 10, -30 + 4.5); root.add(lampL); spots.push(lampL);
   const towL = new SpotLight(0xfff0d0, 0, 70, .7, .5, 1.1); towL.position.set(9 + 6.6 * 1.5 * Math.cos(.35), 14.4, -30 + 6.6 * 1.5 * Math.sin(.35) + 1); const towT = new Object3D(); towT.position.set(-6, 0, -6); root.add(towL); root.add(towT); towL.target = towT; spots.push(towL);
   const signL = new PointLight(0xffffff, 0, 8, 1.6); signL.position.set(-7.5, C.by - 4.5, 3.5); C.slew.add(signL); spots.push(signL);
   let night = false;
