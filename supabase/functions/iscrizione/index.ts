@@ -111,7 +111,8 @@ Deno.serve(async (req) => {
     // Nuova iscrizione dopo il corso non superato: riparte da zero (nuova edizione, nuove email e comunicazioni)
     if (rinnovo) {
       const ora = new Date().toISOString();
-      await sb.from("enrollments").update({ edizione_id: null, notificata_at: null, completato_notificato_at: null, pec_iscritti_id: null, avviso_inizio: false, avviso_inizio_at: null, enrolled_at: ora }).eq("user_id", user_id).eq("course_id", course_id);
+      await sb.from("enrollments").update({ edizione_id: null, notificata_at: null, completato_notificato_at: null, pec_iscritti_id: null, enrolled_at: ora }).eq("user_id", user_id).eq("course_id", course_id);
+      await sb.from("enrollments").update({ avviso_inizio: false, avviso_inizio_at: null }).eq("user_id", user_id).eq("course_id", course_id);
       Object.assign(en, { edizione_id: null, notificata_at: null, completato_notificato_at: null, enrolled_at: ora });
     }
     // Corsi e-learning dell'Accordo: assegna l'edizione trimestrale (quella in corso se già comunicata all'ASP, altrimenti la successiva)
@@ -133,7 +134,8 @@ Deno.serve(async (req) => {
         // Edizione in corso solo se già comunicata all'ASP e se la persona non ha scelto la prossima
         const inCorso = !!cur?.avvio_inviata_at && !prossima;
         const ed = inCorso ? `${course_id}-${a}-T${q}` : `${course_id}-${n.a}-T${n.q}`;
-        await sb.from("enrollments").update({ edizione_id: ed, ...(avvisa && !inCorso ? { avviso_inizio: true } : {}) }).eq("user_id", user_id).eq("course_id", course_id);
+        await sb.from("enrollments").update({ edizione_id: ed }).eq("user_id", user_id).eq("course_id", course_id);
+        if (avvisa && !inCorso) await sb.from("enrollments").update({ avviso_inizio: true }).eq("user_id", user_id).eq("course_id", course_id);
         if (!inCorso) disponibile = riga(n.a, n.q).inizio;
         fineEd = inCorso ? riga(a, q).fine : riga(n.a, n.q).fine;
         edCod = inCorso ? riga(a, q).codice : riga(n.a, n.q).codice;
