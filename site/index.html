@@ -764,6 +764,38 @@ body.biz #hdLogin,body.biz .ghead>.bizb{box-shadow:0 0 0 1px rgba(255,255,255,.1
 @media(max-width:600px){.bizgrid,.bizsteps{grid-template-columns:minmax(0,1fr)}.bizhero{border-radius:28px}.bizhero .bizlogo img{height:42px}}
 
 .bizlogo.sm{margin:0;gap:7px;min-width:0}.bizlogo.sm img{height:24px}.bizlogo.sm span{font-size:9px;padding:4px 0 4px 7px;letter-spacing:.2em}
+
+/* Demo area aziende */
+.bdemo{position:relative;color-scheme:light;--ink:#1b1b1d;--mut:#6a6a70;--ln:rgba(27,27,29,.1);color:#1b1b1d;background:#f6f4f0;border-radius:24px;box-shadow:0 40px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06);overflow:visible;transform:perspective(1400px) rotateY(-6deg) rotateX(2deg);transform-origin:left center;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.bdemo:hover{transform:none}
+.bdbar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--ln);background:#efece6;border-radius:24px 24px 0 0}
+.bddots{display:flex;gap:6px}.bddots i{width:10px;height:10px;border-radius:50%;background:#d6d2ca}.bddots i:first-child{background:#e46a5e}.bddots i:nth-child(2){background:#e7b84f}.bddots i:nth-child(3){background:#6dbb5d}
+.bdurl{flex:1;font-size:12px;color:var(--mut);background:#fff;border-radius:20px;padding:5px 12px}
+.bdtag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#a57f37;border:1px solid rgba(165,127,55,.4);border-radius:20px;padding:3px 9px}
+.bdbody{padding:18px 18px 58px;display:grid;gap:14px}
+.bdhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.bdhead>div{display:grid;gap:2px}.bdhead b{font-weight:500;font-size:17px}
+.bdbtn{display:inline-flex;align-items:center;gap:8px;background:#1b1b1d;color:#fff;border-radius:30px;padding:8px 14px;font-size:13px}.bdbtn .ic{width:16px;height:16px}
+.bdtop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:#fff;border-radius:18px;padding:14px}
+.bdring{position:relative;width:92px;height:92px}.bdring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.bdring circle{fill:none;stroke-width:8}.bdring .bg{stroke:#ece8e1}.bdring .fg{stroke:#5f8a4e;stroke-linecap:round;stroke-dashoffset:var(--off);animation:bdring 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bdring{from{stroke-dashoffset:213.6}}
+.bdring>span{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.bdring b{font-size:22px;font-weight:500;line-height:1}.bdring small{font-size:10.5px;color:var(--mut)}
+.bdkpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.bdkpi>div{display:grid}.bdkpi b{font-size:22px;font-weight:400;line-height:1.1}.bdkpi span{font-size:12px;color:var(--mut)}.bdkpi .w b{color:#c42424}
+.bdlist{display:grid;gap:8px}
+.bdrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px}
+.bdrow .cb{width:36px;height:36px}
+.bdn{display:grid;min-width:0}.bdn b{font-weight:500;font-size:14px}.bdn span{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bds{display:grid;gap:5px;justify-items:start}.bds small{font-size:11.5px;color:var(--mut)}
+.bdchip{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent);border-radius:20px;padding:2px 8px}
+.bdbarw{width:100%;height:5px;border-radius:5px;background:#ece8e1;overflow:hidden}.bdbarw i{display:block;height:100%;width:var(--w);background:var(--c);border-radius:5px;animation:bdbar 1.2s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bdbar{from{width:0}}
+.bdtoast{position:absolute;left:-28px;bottom:-26px;display:flex;gap:10px;align-items:center;background:#1b1b1d;color:#fff;border-radius:18px;padding:12px 16px 12px 12px;box-shadow:0 18px 40px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.1);animation:bdtoast .6s 1s cubic-bezier(.2,.8,.2,1) both;max-width:300px}
+.bdtoast .cb{background:#c9a25a;color:#1b1b1d;border:0;width:34px;height:34px;flex:none}.bdtoast div{display:grid}.bdtoast b{font-size:13.5px;font-weight:500}.bdtoast span{font-size:12px;color:#c9c8cc}
+@keyframes bdtoast{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:1000px){.bdemo{transform:none}.bdtoast{left:12px}}
+@media(max-width:600px){.bdbody{padding-bottom:18px}.bdrow{grid-template-columns:auto minmax(0,1fr)}.bds{grid-column:1/-1}.bdtoast{position:relative;left:0;bottom:0;margin:12px}.bdbtn{padding:7px 10px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.bdemo,.bdring .fg,.bdbarw i,.bdtoast{animation:none;transition:none}}
+.bizhero{padding-bottom:clamp(44px,6vw,80px)}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -947,10 +979,20 @@ function vScheda(id){
  '<div class="eyb" style="margin-top:4px">Come seguirlo</div>'+howTo(c)+'</aside></div>'+
  (rel.length?'<div class="gsec"><div class="eyb">Potrebbe interessarti</div><h2>Corsi correlati</h2><div class="cg">'+rel.map(ccard).join('')+'</div></div>':'')+'</section>';
 }
+/* Anteprima dimostrativa dell'area aziende */
+const bizDemo=()=>{const P2=[['S. Urso','Preposti · aggiornamento','sc','Scade tra 20 gg',100,'vest'],['G. Francesca','Formazione generale lavoratori','run','In corso · 5/7 lezioni',71,'helmet'],['V. Castellano','Dirigenti','ok','In regola fino al 2029',100,'brief'],['G. Munafò','Specifica rischio alto','new','Iscritto · dal 1 gennaio',0,'helmet']];
+ const st={sc:['In scadenza','#c42424'],run:['In corso','#c9a25a'],ok:['In regola','#5f8a4e'],new:['Da iniziare','#8a8a90']};
+ const pct=79,R=34,C=2*Math.PI*R;
+ return '<div class="bdemo" aria-label="Anteprima dimostrativa dell\'area aziende"><div class="bdbar"><span class="bddots"><i></i><i></i><i></i></span><span class="bdurl">campus · area aziende</span><span class="bdtag">Demo</span></div>'+
+ '<div class="bdbody"><div class="bdhead"><div><span class="note">Azienda</span><b>Edil Sud s.r.l.</b></div><span class="bdbtn">'+ic('users')+'Iscrivi dipendenti</span></div>'+
+ '<div class="bdtop"><div class="bdring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="'+R+'" class="bg"/><circle cx="40" cy="40" r="'+R+'" class="fg" style="stroke-dasharray:'+C.toFixed(1)+';--off:'+(C*(1-pct/100)).toFixed(1)+'"/></svg><span><b>'+pct+'%</b><small>in regola</small></span></div>'+
+ '<div class="bdkpi">'+[['24','dipendenti'],['19','in regola'],['3','in corso'],['2','in scadenza']].map((k,i)=>'<div'+(i===3?' class="w"':'')+'><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('')+'</div></div>'+
+ '<div class="bdlist">'+P2.map(x=>'<div class="bdrow"><span class="cb sm">'+ic(x[5])+'</span><div class="bdn"><b>'+x[0]+'</b><span>'+x[1]+'</span></div><div class="bds"><span class="bdchip" style="--c:'+st[x[2]][1]+'">'+st[x[2]][0]+'</span><span class="bdbarw"><i style="--w:'+x[4]+'%;--c:'+st[x[2]][1]+'"></i></span><small>'+x[3]+'</small></div></div>').join('')+'</div></div>'+
+ '<div class="bdtoast"><span class="cb sm">'+ic('alert')+'</span><div><b>Promemoria inviato</b><span>Aggiornamento preposti di S. Urso tra 20 giorni</span></div></div></div>'};
 function vAziende(){
  const feat=[['users','Iscrizioni multiple','Iscrivi tutti i dipendenti in una volta sola, ai corsi giusti per mansione e livello di rischio.'],['chart','Avanzamento in tempo reale','Vedi chi ha iniziato, chi ha finito e chi è indietro, con tempi di fruizione e tentativi del test.'],['award','Attestati e registri','Attestati, registri e tracciamenti sempre scaricabili, pronti per un controllo.'],['cal','Scadenzario','Ti avvisiamo prima di ogni aggiornamento, così nessuno resta scoperto.']];
  const steps=[['Analisi del fabbisogno','Partiamo da mansioni, livello di rischio e attestati già posseduti, per non far ripetere corsi inutili.'],['Piano formativo','Corsi e modalità: e-learning dove ammesso, aula in sede per il resto.'],['Erogazione','Iscriviamo i dipendenti e seguiamo frequenza e verifiche finali.'],['Attestati e scadenze','Attestati nell\'area riservata e avviso prima di ogni aggiornamento.']];
- return '<section class="gw"><div class="bizhero"><div class="bizglow" aria-hidden="true"></div><div class="bizl">'+bizLogo(1)+'<div class="eyb">Formazione per le aziende</div><h1>Tutta la squadra,<br><em>sempre in regola</em></h1><p>Dall\'analisi del fabbisogno all\'attestato: organizziamo la formazione del personale e ti lasciamo un quadro aggiornato di chi è in regola e di cosa scade.</p><div class="bizcta"><a class="dpill red" href="#sedi">Richiedi una consulenza<span class="cb">'+ic('ar')+'</span></a><a class="lpill bizghost" href="#catalogo">Vedi i corsi '+ic('ar')+'</a></div><div class="bizsoon">'+ic('build')+'<span>Area aziende con accesso dedicato <b>in arrivo</b></span></div></div><div class="bizr">'+sch()+'</div></div></section>'+
+ return '<section class="gw"><div class="bizhero"><div class="bizglow" aria-hidden="true"></div><div class="bizl">'+bizLogo(1)+'<div class="eyb">Formazione per le aziende</div><h1>Tutta la squadra,<br><em>sempre in regola</em></h1><p>Dall\'analisi del fabbisogno all\'attestato: organizziamo la formazione del personale e ti lasciamo un quadro aggiornato di chi è in regola e di cosa scade.</p><div class="bizcta"><a class="dpill red" href="#sedi">Richiedi una consulenza<span class="cb">'+ic('ar')+'</span></a><a class="lpill bizghost" href="#catalogo">Vedi i corsi '+ic('ar')+'</a></div><div class="bizsoon">'+ic('build')+'<span>Area aziende con accesso dedicato <b>in arrivo</b></span></div></div><div class="bizr">'+bizDemo()+'</div></div></section>'+
  '<section class="gw gsec"><div class="bizsh"><div class="eyb">Cosa ottieni</div><h2>Un unico pannello per la formazione dei tuoi dipendenti</h2></div><div class="bizgrid">'+feat.map((f,i)=>'<div class="bizf"><span class="bizn">0'+(i+1)+'</span><span class="cb">'+ic(f[0])+'</span><h3>'+f[1]+'</h3><p>'+f[2]+'</p></div>').join('')+'</div></section>'+
  '<section class="gw gsec" style="padding-top:0"><div class="bizsh"><div class="eyb">Il metodo</div><h2>Come lavoriamo</h2></div><ol class="bizsteps">'+steps.map((x,i)=>'<li><span class="bizsn">'+(i+1)+'</span><b>'+x[0]+'</b><p>'+x[1]+'</p></li>').join('')+'</ol></section>'+
  '<section class="gw gsec" style="padding-top:0"><div class="bizsh"><div class="eyb">I più richiesti</div><h2>Corsi per le aziende</h2></div><div class="cg">'+['lav-gen','lav-alto','preposti','datore'].map(i=>P.find(p=>p.id===i)).filter(Boolean).map(ccard).join('')+'</div></section>'+
