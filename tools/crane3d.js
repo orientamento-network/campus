@@ -3,7 +3,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, BoxGeometry, CylinderGeometry,
   MeshStandardMaterial, MeshBasicMaterial, ShadowMaterial, PlaneGeometry, HemisphereLight, DirectionalLight, AmbientLight,
   Object3D, Vector3, Vector2, Quaternion, Matrix4, Raycaster, Plane, BufferGeometry, Float32BufferAttribute, Line, LineSegments, LineBasicMaterial,
-  PCFSoftShadowMap, SRGBColorSpace, Color, SpotLight, PointLight, CanvasTexture, DoubleSide,
+  PCFSoftShadowMap, SRGBColorSpace, Color, SpotLight, PointLight, CanvasTexture, DoubleSide, TorusGeometry,
 } from 'three';
 
 const RED = 0xc42424, DARK = 0x2f2f33, YEL = 0xf4b000, STEEL = 0x8d8f93, CONC = 0xb9b6b0;
@@ -167,29 +167,37 @@ function buildSite() {
   return g;
 }
 
-// Cartellone con il logo Campus (texture disegnata su canvas)
-function billboard() {
+// Cartello appeso al braccio con due catene: oscilla quando la gru ruota
+function hangingSign() {
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 420; const x = cv.getContext('2d');
+  const tex = new CanvasTexture(cv); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 4;
   const draw = img => {
-    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1024, 420);
-    x.fillStyle = '#c42424'; x.fillRect(0, 0, 1024, 18); x.fillRect(0, 402, 1024, 18);
-    if (img) { const h = 190, w = img.width / img.height * h || 520; x.drawImage(img, (1024 - w) / 2, 52, w, h); }
-    x.fillStyle = '#2b2b2e'; x.font = '500 46px Jost, Helvetica, Arial, sans-serif'; x.textAlign = 'center';
-    x.fillText('Formazione sicurezza sul lavoro', 512, 312);
-    x.fillStyle = '#8a8a90'; x.font = '400 34px Jost, Helvetica, Arial, sans-serif'; x.fillText('Orientamento Group · corsi online e in aula', 512, 364);
+    const gr = x.createLinearGradient(0, 0, 0, 420); gr.addColorStop(0, '#fbfaf7'); gr.addColorStop(1, '#ecebe6'); x.fillStyle = gr; x.fillRect(0, 0, 1024, 420);
+    x.strokeStyle = '#c42424'; x.lineWidth = 22; x.strokeRect(24, 24, 976, 372);
+    x.fillStyle = 'rgba(0,0,0,.05)'; for (let i = 0; i < 26; i++) { x.fillRect(Math.random() * 1024, Math.random() * 420, 2 + Math.random() * 40, 1); }
+    if (img) { const h = 170, w = img.width / img.height * h || 470; x.drawImage(img, (1024 - w) / 2, 70, w, h); }
+    x.fillStyle = '#2b2b2e'; x.font = '600 50px Jost, Helvetica, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('FORMAZIONE SICUREZZA', 512, 316);
+    x.fillStyle = '#7d7d82'; x.font = '400 32px Jost, Helvetica, Arial, sans-serif'; x.fillText('corsi online e in aula', 512, 360);
+    [[60, 60], [964, 60], [60, 360], [964, 360]].forEach(([a, b]) => { x.fillStyle = '#9a9a9e'; x.beginPath(); x.arc(a, b, 11, 0, 7); x.fill(); x.fillStyle = '#d8d8da'; x.beginPath(); x.arc(a - 3, b - 3, 4, 0, 7); x.fill(); });
     tex.needsUpdate = true;
   };
-  const tex = new CanvasTexture(cv); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 4;
-  draw(null);
-  const im = new Image(); im.onload = () => draw(im); im.src = 'logo-campus.svg';
-  const mat = new MeshStandardMaterial({ map: tex, roughness: .6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .08 });
-  NIGHT.sign = mat;
-  const g = new Group();
-  const p = new Mesh(new BoxGeometry(7.2, 2.95, .12), [new MeshStandardMaterial({ color: 0xdedede }), new MeshStandardMaterial({ color: 0xdedede }), new MeshStandardMaterial({ color: 0xdedede }), new MeshStandardMaterial({ color: 0xdedede }), mat, new MeshStandardMaterial({ color: 0xcfcfcf })]);
-  p.castShadow = true; g.add(p);
-  const fr = new MeshStandardMaterial({ color: 0x3a3a3c, metalness: .5, roughness: .5 });
-  [[-2.2], [2.2]].forEach(([xx]) => { const b = new Mesh(new BoxGeometry(.12, .12, 1.1), fr); b.position.set(xx, 0, -.6); g.add(b); });
-  return g;
+  draw(null); const im = new Image(); im.onload = () => draw(im); im.src = 'logo-campus.svg';
+  const face = new MeshStandardMaterial({ map: tex, roughness: .55, metalness: .1, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .04 });
+  NIGHT.sign = face;
+  const edge = new MeshStandardMaterial({ color: 0xbdbdc0, metalness: .6, roughness: .4 });
+  const back = new MeshStandardMaterial({ color: 0x9fa0a4, metalness: .55, roughness: .5 });
+  const W = 4.6, Hh = 1.9, CH = 2.4;
+  const pivot = new Group();           // punto di aggancio sotto il braccio
+  const swing = new Group(); pivot.add(swing);
+  const plate = new Mesh(new BoxGeometry(W, Hh, .07), [edge, edge, edge, edge, face, back]); plate.position.y = -CH - Hh / 2; plate.castShadow = true; swing.add(plate);
+  const rail = new Mesh(new CylinderGeometry(.05, .05, W + .2, 10), edge); rail.rotation.z = Math.PI / 2; rail.position.y = -CH + .02; swing.add(rail);
+  const link = new TorusGeometry(.085, .022, 6, 12), chainM = new MeshStandardMaterial({ color: 0x55575c, metalness: .85, roughness: .35 });
+  for (const sx of [-W / 2 + .45, W / 2 - .45]) {
+    const n = Math.round(CH / .15);
+    for (let k = 0; k < n; k++) { const l = new Mesh(link, chainM); l.scale.set(1, 1.35, 1); l.position.set(sx, -.06 - k * .15, 0); l.rotation.y = k % 2 ? Math.PI / 2 : 0; l.castShadow = true; swing.add(l); }
+    const hook = new Mesh(new BoxGeometry(.16, .12, .3), chainM); hook.position.set(sx, 0, 0); pivot.add(hook);
+  }
+  return { pivot, swing };
 }
 
 // A destra della gru: baraccamenti di cantiere, materiali, recinzione
@@ -252,12 +260,12 @@ function start(el, opt = {}) {
 
   const C = buildCrane();
   const root = new Group(); root.add(C.crane); root.add(buildSite()); root.add(buildYard());
-  const bb = billboard(); bb.position.set(0, 21, 1.5); bb.scale.setScalar(1.45); root.add(bb); scene.add(root); scene.add(C.hook); scene.add(C.cable);
+  const SG = hangingSign(); SG.pivot.position.set(-7.5, C.by - .1, 0); SG.pivot.scale.setScalar(1.45); C.slew.add(SG.pivot); let sgA = 0, sgV = 0, sgB = 0, sgBV = 0, prevSlewV = 0; scene.add(root); scene.add(C.hook); scene.add(C.cable);
   // Luci notturne: fari sul braccio e lampione del cantiere
   [-.35, -.7].forEach(f => { const sp = new SpotLight(0xffd59a, 0, 60, .55, .6, 1.2); sp.position.set(C.L * f, C.H + C.by - .2, 0); const t = new Object3D(); t.position.set(C.L * f, 0, 0); C.slew.add(sp); C.slew.add(t); sp.position.y = C.by - .2; t.position.y = -C.H; sp.target = t; spots.push(sp); });
   const lampL = new PointLight(0xffc27a, 0, 22, 1.4); lampL.position.set(9 - 6 * Math.cos(.35), 10, -30 + 4.5); root.add(lampL); spots.push(lampL);
   const towL = new SpotLight(0xfff0d0, 0, 70, .7, .5, 1.1); towL.position.set(9 + 6.6 * 1.5 * Math.cos(.35), 14.4, -30 + 6.6 * 1.5 * Math.sin(.35) + 1); const towT = new Object3D(); towT.position.set(-6, 0, -6); root.add(towL); root.add(towT); towL.target = towT; spots.push(towL);
-  const signL = new PointLight(0xffffff, 0, 8, 1.6); signL.position.set(0, 24.5, 5); root.add(signL); spots.push(signL);
+  const signL = new PointLight(0xffffff, 0, 8, 1.6); signL.position.set(-7.5, C.by - 4.5, 3.5); C.slew.add(signL); spots.push(signL);
   let night = false;
   function setNight(n) {
     night = !!n;
@@ -303,6 +311,10 @@ function start(el, opt = {}) {
     const a2 = (tTr - tr) * 9 - trV * 6; trV += a2 * dt; tr += trV * dt;
     const a3 = (tL - Lc) * 8 - LcV * 6; LcV += a3 * dt; Lc += LcV * dt;
     C.slew.rotation.y = slew; C.trolley.position.x = -tr;
+    { const acc = (slewV - prevSlewV) / Math.max(dt, .001); prevSlewV = slewV; const r = 7.5;
+      const aA = -9.8 / 3.3 * Math.sin(sgA) - 1.2 * sgV + acc * r / 3.3 * .9; sgV += aA * dt; sgA += sgV * dt;
+      const aB = -9.8 / 3.3 * Math.sin(sgB) - 1.6 * sgBV - slewV * slewV * r / 3.3 * .4; sgBV += aB * dt; sgB += sgBV * dt;
+      sgA = Math.max(-.6, Math.min(.6, sgA)); SG.swing.rotation.x = sgA; SG.swing.rotation.z = sgB; }
     root.updateMatrixWorld(true);
     anchor(A);
     const Ls = Lc * root.scale.x;
@@ -320,7 +332,7 @@ function start(el, opt = {}) {
     pos.needsUpdate = true;
     NIGHT.beacon.color.set(night && (t % 1600) < 700 ? 0xff2a2a : 0x551010);
     renderer.render(scene, cam);
-    const moving = Math.abs(slewV) > .002 || Math.abs(trV) > .01 || Math.abs(LcV) > .01 || vel.length() > .0005 * root.scale.x || idle > 6 || night;
+    const moving = Math.abs(sgV) > .002 || Math.abs(slewV) > .002 || Math.abs(trV) > .01 || Math.abs(LcV) > .01 || vel.length() > .0005 * root.scale.x || idle > 6 || night;
     if (moving || !opt.lazy) raf = requestAnimationFrame(frame); else last = 0;
   }
   function wake() { if (!raf) raf = requestAnimationFrame(frame); }
