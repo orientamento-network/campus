@@ -1,6 +1,6 @@
 # Campus
 
-Piattaforma di formazione su salute e sicurezza sul lavoro di **Orientamento Network s.r.l.**
+Piattaforma di formazione su salute e sicurezza sul lavoro di **Orientamento Group s.r.l.**
 
 ## Contenuto dell'archivio
 

@@ -32,7 +32,7 @@ function layout(titolo: string, corpo: string) {
 <tr><td style="background:#ffffff;border:1px solid #e7e1d6;border-radius:22px;padding:34px 32px">
 <div style="width:44px;height:4px;background:#c42424;border-radius:4px;margin-bottom:22px"></div>
 <h1 style="margin:0 0 14px;${F};font-size:22px;line-height:1.3;color:#1b1b1b">${titolo}</h1>${corpo}</td></tr>
-<tr><td style="padding:22px 8px 0;${F};font-size:12px;line-height:1.7;color:#8a8a8a"><strong style="color:#5a5a5a">Orientamento Network s.r.l.</strong> · Piazza XXV Aprile 7, 98057 Milazzo (ME) · Tel. 090 9392041<br>Formazione accreditata con Orientamento Group s.r.l. · <a href="${SITO}" style="color:#c42424">${SITO.replace("https://", "")}</a></td></tr>
+<tr><td style="padding:22px 8px 0;${F};font-size:12px;line-height:1.7;color:#8a8a8a"><strong style="color:#5a5a5a">Orientamento Group s.r.l.</strong> · Piazza XXV Aprile 7, 98057 Milazzo (ME) · Tel. 090 9392041<br>Organismo di formazione accreditato · CIR BHO087 · <a href="${SITO}" style="color:#c42424">${SITO.replace("https://", "")}</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 const btn = (url: string, txt: string) =>
