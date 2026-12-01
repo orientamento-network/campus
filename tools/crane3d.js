@@ -312,12 +312,12 @@ function start(el, opt = {}) {
     pos.setXYZ(0, A.x - off, A.y, A.z); pos.setXYZ(1, hp.x - off, hp.y, hp.z); pos.setXYZ(2, A.x + off, A.y, A.z); pos.setXYZ(3, hp.x + off, hp.y, hp.z);
     pos.needsUpdate = true;
     NIGHT.beacon.color.set(night && (t % 1600) < 700 ? 0xff2a2a : 0x551010);
-    renderer.render(scene, cam);
+    renderer.render(scene, cam); if (!cv.classList.contains('on')) requestAnimationFrame(() => cv.classList.add('on'));
     const moving = Math.abs(sgV) > .002 || Math.abs(slewV) > .002 || Math.abs(trV) > .01 || Math.abs(LcV) > .01 || vel.length() > .0005 * root.scale.x || idle > 6 || night;
     if (moving || !opt.lazy) raf = requestAnimationFrame(frame); else last = 0;
   }
   function wake() { if (!raf) raf = requestAnimationFrame(frame); }
   place(); wake();
-  return { setNight, destroy() { window.removeEventListener('pointermove', onMove); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); renderer.dispose(); cv.remove(); } };
+  return { setNight, attach(n) { if (n === el) return; el = n; el.appendChild(cv); ro.disconnect(); ro.observe(el); io.disconnect(); io.observe(el); place(); wake(); }, destroy() { window.removeEventListener('pointermove', onMove); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); renderer.dispose(); cv.remove(); } };
 }
 window.Crane3D = { start };

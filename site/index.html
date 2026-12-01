@@ -803,6 +803,8 @@ body.biz #hdLogin,body.biz .ghead>.bizb{box-shadow:0 0 0 1px rgba(255,255,255,.1
 .frame.home .scene{position:absolute}
 canvas.crane3d{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .frame.home.c3d .scene .crane,.frame.home.c3d .scene .bld{display:none}
+
+canvas.crane3d{opacity:0;transition:opacity .6s ease}canvas.crane3d.on{opacity:1}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -2001,7 +2003,7 @@ function route(){
  const sm=h.match(/^scheda-(.+)$/);
  if(PUB[h]||sm||!isApp()){
   const k=PUB[h]?(h==='contatti'?'sedi':h):sm?'catalogo':'home';
-  trackSession('');document.body.className='pub'+(h==='aziende'?' biz':'');$('#bgs').hidden=false;if(!$('#bgs').innerHTML)$('#bgs').innerHTML=scene('b');setHead('pub',k);$('#app').className='';setApp(sm?vScheda(sm[1]):(PUB[h]||vHome)());if(k==='home')setTimeout(crane3d,30);$('#ft').innerHTML=pubFootF();$('#banner').hidden=true;
+  trackSession('');document.body.className='pub'+(h==='aziende'?' biz':'');$('#bgs').hidden=false;if(!$('#bgs').innerHTML)$('#bgs').innerHTML=scene('b');setHead('pub',k);$('#app').className='';setApp(sm?vScheda(sm[1]):(PUB[h]||vHome)());if(k==='home')crane3d();$('#ft').innerHTML=pubFootF();$('#banner').hidden=true;
   syncAll();if(k==='catalogo'&&!sm){grid();if(wantFocus){wantFocus=0;$('#cq').focus()}}
   document.title=(sm?(P.find(p=>p.id===sm[1])||{t:'Catalogo'}).t:{home:'Campus',catalogo:'Catalogo corsi',elearning:'Corsi e-learning',calendario:'Calendario videoconferenze',sedi:'Sedi e contatti',aziende:'Per le aziende',accedi:'Accedi',registrati:'Registrati'}[k]);
   return;
@@ -2388,16 +2390,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-prev
 
 
 /* Gru in 3D nella home (three.js, caricato solo quando serve). Se il 3D non è disponibile resta la gru disegnata */
-let C3D=null,c3dLoad=null;
+var C3D,c3dLoad;
 const isNight=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(C3D)C3D.setNight(isNight())});
 new MutationObserver(()=>{if(C3D)C3D.setNight(isNight())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 function crane3d(){const fr=document.querySelector('.frame.home'),sc=fr&&fr.querySelector('.scene');if(!sc||sc.querySelector('canvas.crane3d'))return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||innerWidth<700)return;
+ if(C3D){fr.classList.add('c3d');C3D.attach(sc);return}
  try{const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl')))return}catch(e){return}
- if(C3D){try{C3D.destroy()}catch(e){}C3D=null}
+ fr.classList.add('c3d');
  c3dLoad=c3dLoad||new Promise((r,j)=>{const x=document.createElement('script');x.src='lib/crane3d.js';x.onload=r;x.onerror=j;document.head.appendChild(x)});
- c3dLoad.then(()=>{if(!sc.isConnected||!window.Crane3D)return;C3D=window.Crane3D.start(sc,{x:.86,y:.84});if(C3D){fr.classList.add('c3d');C3D.setNight(isNight())}}).catch(()=>{})}
+ c3dLoad.then(()=>{const f2=document.querySelector('.frame.home'),s2=f2&&f2.querySelector('.scene');if(!s2||!window.Crane3D){if(f2)f2.classList.remove('c3d');return}
+  if(C3D){C3D.attach(s2);return}C3D=window.Crane3D.start(s2,{x:.86,y:.84});if(C3D)C3D.setNight(isNight());else f2.classList.remove('c3d')}).catch(()=>{const f2=document.querySelector('.frame.home');if(f2)f2.classList.remove('c3d')})}
 
 }
 
