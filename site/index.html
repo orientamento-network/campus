@@ -618,7 +618,7 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 .schip b{font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .schip small{font-size:12.5px;color:light-dark(#7a2a2a,#e8b4b4)}
 .schip.u{background:var(--acc);border-color:var(--acc);color:#fff}.schip.u small{color:rgba(255,255,255,.88)}
-.schip.x{background:light-dark(#1d1d1f,#f2f2f2);border-color:transparent;color:light-dark(#fff,#1d1d1f)}
+.schip.x{background:light-dark(#1d1d1f,#f2f2f2);border-color:transparent;color:light-dark(#fff,#1d1d1f)}.schip.x small{color:light-dark(rgba(255,255,255,.75),rgba(0,0,0,.65))}
 .schip.n{background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07));border-color:var(--ln);color:var(--ink)}
 .hero .schip{margin-top:12px}
 
@@ -666,6 +666,13 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 /* Home: niente barra delle scorciatoie a sinistra */
 .hgrid .rail{display:none!important}
 .hgrid{grid-template-columns:minmax(0,1fr)!important}
+
+.tinfo{display:flex;gap:12px;align-items:flex-start;margin:14px 0 22px;padding:14px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06));border:1px solid var(--ln)}
+.tinfo>.ic{color:var(--mut);margin-top:1px}
+.tinfo div{display:grid;gap:2px}.tinfo span{color:var(--mut);font-size:14px}
+.tinfo.last{background:var(--acc);border-color:var(--acc);color:#fff}.tinfo.last span,.tinfo.last>.ic{color:rgba(255,255,255,.9)}
+.tscore{margin:4px 0 0;font-size:15px;color:var(--mut)}.tscore b{font-size:34px;font-weight:500;color:var(--ink)}
+.okic.tko{background:var(--acc);color:#fff}.okic.twarn{background:#f4b000;color:#1b1b1d}.okic.tok{background:#2e7d32;color:#fff}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -835,6 +842,7 @@ function vAziende(){
 }
 Object.assign(IC,{
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ alert:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/>',
  flame:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/>',
  scaf:'<path d="M5 3v18M19 3v18M5 8h14M5 14h14M5 20h14M5 14l14-6"/>',
  fork:'<path d="M3 17V9h6l3 5v3M3 17h9M16 4v13h5"/><circle cx="6" cy="18.5" r="1.5"/><circle cx="11" cy="18.5" r="1.5"/>',
@@ -869,6 +877,7 @@ const sessLabel=x=>x.c.t+', dal '+x.d.toLocaleDateString('it-IT',{day:'numeric',
 const sessRow=x=>'<div class="srow gl"><div class="sdate"><b>'+x.d.getDate()+'</b><span>'+x.d.toLocaleDateString('it-IT',{month:'short'})+'</span></div><div><a href="#scheda-'+x.c.id+'" style="text-decoration:none"><b style="font-weight:500;font-size:18px">'+x.c.t+'</b></a><div class="cmeta" style="padding-top:4px;margin-top:0"><span>'+ic('cal')+dd(x.d)+'</span><span>'+ic('clock')+x.o+'</span><span>'+ic('video')+x.n+(x.n===1?' incontro':' incontri')+' · '+fmtH(x.c.h)+'</span></div></div><span class="seats'+(x.p<=6?' low':'')+'">'+x.p+' posti</span><button class="dpill" data-sess="'+S.indexOf(x)+'">Prenota<span class="cb">'+ic('ar')+'</span></button></div>';
 const iscrBox=c=>{const k=LOGGED&&st&&st.corsi&&st.corsi[c.id];if(!k||k.es)return '';const b=(ic0,t,p,href,l,dk)=>'<div class="how gl"><span class="cb'+(dk?' dk':'')+'">'+ic(ic0)+'</span><div><b>'+t+'</b><p>'+p+'</p></div><a class="dpill red" href="'+href+'">'+l+'<span class="cb">'+ic('ar')+'</span></a></div>';
  if(k.quiz&&k.quiz.ok)return b('award','Corso completato','Concluso il '+fmtG(k.quiz.at)+'. L\'attestato è nella tua area riservata.','#attestato-'+c.id,'Attestato',1);
+if(tFail(k))return '<div class="how gl"><span class="cb">'+ic('x')+'</span><div><b>Corso non superato</b><p>Hai esaurito i '+TMAX+' tentativi del test finale. Puoi iscriverti di nuovo.</p></div><button class="dpill red" type="button" data-rein="'+c.id+'">Iscriviti di nuovo<span class="cb">'+ic('ar')+'</span></button></div>';
  const sc=edScaduto(c.id);if(sc)return b('cal','Il corso è scaduto','L\'edizione si è chiusa il '+itD(sc)+'. Contattaci per iscriverti a una nuova edizione.','#sedi','Contattaci');
  const bl=edBlocked(c.id);if(bl)return b('cal','Sei già iscritto','Il corso sarà disponibile dal '+itD(bl)+'.','#corsi','I miei corsi',1);
  const T=termine(c.id,k);return b('monitor','Sei già iscritto',(T&&T.g>=0?(T.g===0?'Oggi è l\'ultimo giorno':'Hai ancora '+ggTxt(T.g))+' per completarlo, entro il '+new Date(T.t).toLocaleDateString('it-IT')+'.':'Riprendi da dove eri rimasto.'),AC[c.id]?next(c.id):'#corsi',AC[c.id]?(nDone(c.id)?'Continua il corso':'Inizia il corso'):'I miei corsi',1)};
@@ -1009,7 +1018,7 @@ function next(id){if(cs(id).es)return '#attestato-'+id;if(!AC[id])return '#corso
 function nextLabel(id){const n=next(id);if(n.startsWith('#corso'))return 'Vedi il programma';return n.startsWith('#attestato')?'Vedi l\'attestato':n.startsWith('#test')?'Vai al test finale':nDone(id)?'Riprendi la lezione '+n.split('-').pop():'Inizia il corso'}
 const mine=()=>Object.keys(st.corsi).filter(id=>pc(id));
 const lastAct=id=>{const e=st.ev.find(x=>x.c===id);return e?e.ts:cs(id).iscr||0};
-const scadChip=(id,k,s)=>{if(s==='ok'||!k||k.es)return '';const d=t=>new Date(t).toLocaleDateString('it-IT');const b=edBlocked(id);
+const scadChip=(id,k,s)=>{if(s==='ok'||!k||k.es)return '';if(tFail(k))return '<div class="schip x">'+ic('x')+'<span><b>Corso non superato</b></span></div>';const d=t=>new Date(t).toLocaleDateString('it-IT');const b=edBlocked(id);
  if(b)return '<div class="schip n">'+ic('cal')+'<span><b>Disponibile dal '+itD(b)+'</b></span></div>';
  const T=termine(id,k);if(!T)return '';
  if(T.g<0)return '<div class="schip x">'+ic('cal')+'<span><b>Scaduto il '+d(T.t)+'</b></span></div>';
@@ -1017,7 +1026,7 @@ const scadChip=(id,k,s)=>{if(s==='ok'||!k||k.es)return '';const d=t=>new Date(t)
 function ccardA(id){const c=pc(id),s=status(id),k=cs(id);
  return '<div class="acard gl" data-s="'+s+'"'+(fSt&&fSt!==s?' hidden':'')+'>'+thumb(c)+'<div class="bd"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag '+(s==='ok'?'g':s==='run'?'y':'')+'">'+SLAB[s]+'</span>'+expTag(id)+(k.es?'<span class="tag">esempio</span>':'')+'</div><h3>'+c.t+'</h3>'+seg(id)+
  '<div class="cmeta" style="margin-top:0;padding-top:0"><span>'+ic('list')+nDone(id)+'/'+nL(id)+' lezioni</span><span>'+ic('clock')+fmtT(secOf(k))+'</span><span>'+ic(MIC[k.mod||'E-learning'])+(k.mod||'E-learning')+'</span></div>'+
- scadChip(id,k,s)+'<div class="cfoot"><span class="note">'+(s==='ok'?'Concluso il '+fmtG(k.quiz.at):'Iscritto il '+fmtG(k.iscr))+'</span><a class="btn '+(s==='ok'?'ghost':'')+'" href="'+(s==='ok'?'#attestato-'+id:next(id))+'">'+(s==='ok'?'Attestato':nextLabel(id))+'</a></div></div></div>'}
+ scadChip(id,k,s)+'<div class="cfoot"><span class="note">'+(s==='ok'?'Concluso il '+fmtG(k.quiz.at):'Iscritto il '+fmtG(k.iscr))+'</span>'+(tFail(k)&&!k.es?'<button class="btn" type="button" data-rein="'+id+'">Iscriviti di nuovo</button>':'<a class="btn '+(s==='ok'?'ghost':'')+'" href="'+(s==='ok'?'#attestato-'+id:next(id))+'">'+(s==='ok'?'Attestato':nextLabel(id))+'</a>')+'</div></div></div>'}
 function vCorsi(){
  const ids=mine().sort((a,b)=>lastAct(b)-lastAct(a));
  const run=ids.find(id=>status(id)==='run')||ids.find(id=>status(id)==='new');
@@ -1025,7 +1034,7 @@ function vCorsi(){
  const ch=(v,l)=>'<button data-st="'+v+'" aria-pressed="'+(fSt===v)+'">'+l+' <span class="note">'+(v?ids.filter(id=>status(id)===v).length:ids.length)+'</span></button>';
  return '<section class="band"><h1>I miei corsi</h1>'+
  '<div class="kpis k4"><div class="kpi"><b>'+ids.length+'</b><span>corsi</span></div><div class="kpi"><b>'+ids.filter(id=>status(id)==='run').length+'</b><span>in corso</span></div><div class="kpi"><b>'+ids.filter(id=>status(id)==='ok').length+'</b><span>attestati</span></div><div class="kpi'+(soon?' warn':'')+'"><b>'+soon+'</b><span>aggiornamenti entro 6 mesi</span></div></div>'+
- (run?'<div class="hero" style="margin-top:20px">'+thumb(pc(run))+'<div><span class="tag y">Continua da qui</span><h2 style="margin-top:8px">'+pc(run).t+'</h2>'+seg(run)+'<div class="meta" style="margin-top:8px"><span>'+nDone(run)+' di '+nL(run)+' lezioni</span><span>Tempo registrato: '+fmtT(secOf(cs(run)))+'</span></div>'+scadChip(run,cs(run),status(run))+'<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="'+next(run)+'">'+nextLabel(run)+'</a><a class="btn ghost" href="#corso-'+run+'">Programma</a></div></div></div>':'')+
+ (run?'<div class="hero" style="margin-top:20px">'+thumb(pc(run))+'<div><span class="tag y">Continua da qui</span><h2 style="margin-top:8px">'+pc(run).t+'</h2>'+seg(run)+'<div class="meta" style="margin-top:8px"><span>'+nDone(run)+' di '+nL(run)+' lezioni</span><span>Tempo registrato: '+fmtT(secOf(cs(run)))+'</span></div>'+scadChip(run,cs(run),status(run))+'<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">'+(tFail(cs(run))?'<button class="btn" type="button" data-rein="'+run+'">Iscriviti di nuovo</button>':'<a class="btn" href="'+next(run)+'">'+nextLabel(run)+'</a>')+'<a class="btn ghost" href="#corso-'+run+'">Programma</a></div></div></div>':'')+
  '<div class="frow" style="margin-top:32px"><div class="seg2 gl" data-k="st"><span class="ind"></span>'+ch('','Tutti')+ch('run','In corso')+ch('new','Da iniziare')+ch('ok','Completati')+'</div></div>'+
  '<div class="agrid">'+ids.map(ccardA).join('')+'<p class="note" id="stEmpty" hidden>Nessun corso in questo stato.</p>'+
  '<a class="acard more" href="#elearning"><span class="cb dk">'+ic('monitor')+'</span><h3>Iscriviti a un altro corso</h3><p class="note" style="margin:0">'+ELC().length+' corsi disponibili online.</p><span class="lpill">Vai al catalogo online '+ic('ar')+'</span></a></div>'+
@@ -1307,7 +1316,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ie]');if(!
  if(a==='open'){if(!LOGGED){location.hash='corso-'+id;return}iedModal(id,'scelta');return}
  if(a==='ask'){iedModal(id,'avviso');return}
  const E=edScelta(id),nx=a!=='cur',ed=nx?E.next:E.cur;if(!ed)return;iedClose();
- st.corsi[id]={iscr:Date.now(),lez:{},quiz:null,tent:0,mod:'E-learning',ed:ed.id,pref:nx?'next':'cur',avvisa:a==='next1'};
+ const o=st.corsi[id];delete DRAW[id];
+ st.corsi[id]={iscr:Date.now(),lez:{},quiz:null,tent:0,mod:'E-learning',ed:ed.id,pref:nx?'next':'cur',avvisa:a==='next1',att:(o&&o.att)||[],rein:o?Date.now():0};
  if(!EDZ[ed.id])EDZ[ed.id]={id:ed.id,course_id:id,inizio:ed.inizio,fine:ed.fine};
  log('Iscrizione al corso (edizione dal '+itD(ed.inizio)+')',id);route();iscrOk(id,ed,nx,a==='next1')});
 function iscrOk(id,ed,nx,avv){const c=pc(id)||DC[id]||{},w=document.createElement('div');w.className='iedpop';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
@@ -1517,7 +1527,7 @@ function vAdminEdit(id){
  '<div style="display:grid;gap:10px">'+fld('Testo o appunti sotto il video',ta(p+'.testo',x.testo,'Facoltativo'))+
  (x.q?'<div><label>Domanda di verifica</label>'+qEd(p+'.q',x.q)+'<button class="lnk" data-act="qDel" data-m="'+mi+'" data-s="'+si+'">Togli la domanda</button></div>':'<button class="lnk" data-act="qAdd" data-m="'+mi+'" data-s="'+si+'">+ Domanda di verifica</button>')+'</div></div></div>'}).join('')+
  '<button class="lnk addsub" data-act="subAdd" data-m="'+mi+'">+ Sottomodulo</button></div>').join('')+'</div>'+
- '<div class="panel gl"><div class="shead"><h2>Test finale</h2><button class="btn ghost" data-act="tAdd" style="min-height:42px">+ Domanda</button></div><div style="display:grid;gap:14px;margin-top:12px">'+(c.test||[]).map((q,qi)=>'<div class="subbox"><div class="subhead"><span class="snum">D'+(qi+1)+'</span><span style="flex:1"></span><button class="cb sm del" data-act="tDel" data-q="'+qi+'" aria-label="Elimina domanda">'+ic('cross').replace('M12 8v8M8 12h8','M8 8l8 8M16 8l-8 8')+'</button></div>'+qEd('test.'+qi,q)+'</div>').join('')+'</div></div>':'<div class="panel gl"><h2>Contenuti e-learning</h2><p class="note" style="margin:6px 0 0">Spunta la modalità E-learning nelle informazioni per caricare moduli, sottomoduli con video e test finale.</p></div>')+
+ '<div class="panel gl"><div class="shead"><h2>Test finale</h2><button class="btn ghost" data-act="tAdd" style="min-height:42px">+ Domanda</button></div>'+(()=>{const n=(c.test||[]).filter(q=>q.d&&q.o&&q.o.filter(Boolean).length>1).length;return '<p class="note" style="margin:8px 0 0'+(n<TQN?';color:var(--acc)':'')+'">A ogni tentativo vengono estratte a caso '+TQN+' domande con le risposte mescolate; superato con '+tNeed(TQN)+' corrette su '+TQN+', massimo '+TMAX+' tentativi. '+(n<TQN?'Ora ce ne sono '+n+': inseriscine almeno '+TQN+' (se sono meno, il test le usa tutte con soglia al 70%).':'Domande inserite: '+n+'.')+'</p>'})()+'<div style="display:grid;gap:14px;margin-top:12px">'+(c.test||[]).map((q,qi)=>'<div class="subbox"><div class="subhead"><span class="snum">D'+(qi+1)+'</span><span style="flex:1"></span><button class="cb sm del" data-act="tDel" data-q="'+qi+'" aria-label="Elimina domanda">'+ic('cross').replace('M12 8v8M8 12h8','M8 8l8 8M16 8l-8 8')+'</button></div>'+qEd('test.'+qi,q)+'</div>').join('')+'</div></div>':'<div class="panel gl"><h2>Contenuti e-learning</h2><p class="note" style="margin:6px 0 0">Spunta la modalità E-learning nelle informazioni per caricare moduli, sottomoduli con video e test finale.</p></div>')+
  (DC[c.id]?enrPanel(c.id):'')+'<div class="panel gl danger"><h3>Elimina il corso</h3><p class="note" style="margin:6px 0 12px">Rimuove il corso e i suoi video. Chi è già iscritto conserva il proprio registro.</p>'+(c._del?'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="delYes">Sì, elimina definitivamente</button><button class="btn ghost" data-act="delNo">Annulla</button></div>':'<button class="btn ghost" data-act="delAsk">Elimina corso</button>')+'</div></div>'+
  '<aside class="side adside"><span class="tag '+(c.stato==='pubblicato'?'g':'')+'">'+(c.stato==='pubblicato'?'Pubblicato':'Bozza')+'</span><h3 style="margin:0">'+esc(c.t||'Corso senza titolo')+'</h3><div class="rail2"><div><span>Moduli</span><b>'+(c.moduli||[]).length+'</b></div><div><span>Sottomoduli</span><b>'+S.length+'</b></div><div><span>Video caricati</span><b>'+S.filter(x=>x.v).length+'/'+S.length+'</b></div><div><span>Durata video</span><b>'+fmtDur(totDur(c))+'</b></div><div><span>Domande test</span><b>'+(c.test||[]).length+'</b></div><div><span>Iscritti</span><b>'+people().filter(x=>x.v&&x.v.corsi&&x.v.corsi[c.id]).length+'</b></div></div>'+
  '<p class="note" id="edState" style="margin:0">'+(edDirty?'Modifiche non salvate':'Tutto salvato')+'</p><button class="btn" data-act="save">Salva</button><button class="btn ghost" data-act="pub">'+(c.stato==='pubblicato'?'Riporta in bozza':'Pubblica il corso')+'</button><a class="lpill" href="#corso-'+esc(c.id)+'">Anteprima da studente '+ic('ar')+'</a><button class="lnk" data-goenr="1" style="text-align:left">Vai agli iscritti del corso ↓</button></aside></div></section>';
@@ -1552,6 +1562,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='ed-ob'&&ed){if(!+t.value)ed.asr='';edDirty=true;rerenderEd()}else if(t.name==='ed-asr'&&ed){rerenderEd()}});
 function vCorso(id){
  const c=pc(id),k=cs(id),s=status(id),A=AC[id],blk=edBlocked(id),scd=edScaduto(id);
+ if(tFail(k)&&!k.es)return '<section class="band"><a href="#corsi" class="note">← I miei corsi</a><h1 style="margin-top:8px">'+c.t+'</h1><div class="panel gl okpop" style="margin-top:18px;max-width:620px"><span class="cb okic tko">'+ic('x')+'</span><h2 style="margin:12px 0 6px">Corso non superato</h2><p style="margin:0;color:var(--mut)">Non hai superato il test finale in nessuno dei '+TMAX+' tentativi a disposizione. Puoi iscriverti di nuovo e ripetere il corso dall\'inizio.</p><div class="pact" style="margin-top:18px"><button class="btn" type="button" data-rein="'+id+'">Iscriviti di nuovo</button></div></div></section>';
  if(scd)return '<section class="band"><a href="#corsi" class="note">← I miei corsi</a><h1 style="margin-top:8px">'+c.t+'</h1><div class="panel gl" style="margin-top:18px"><span class="cb dk">'+ic('cal')+'</span><h2 style="margin-top:12px">Il corso è scaduto il '+itD(scd)+'</h2><p style="color:var(--mut)">L\'edizione a cui eri iscritto si è chiusa prima che completassi il corso. Contattaci per iscriverti a una nuova edizione.</p><a class="btn" href="#sedi">Contattaci</a></div></section>';
  if(blk)return '<section class="band"><a href="#corsi" class="note">← I miei corsi</a><h1 style="margin-top:8px">'+c.t+'</h1><div class="panel gl" style="margin-top:18px"><span class="cb dk">'+ic('cal')+'</span><h2 style="margin-top:12px">Il corso sarà disponibile dal '+itD(blk)+'</h2><p style="color:var(--mut)">Sei iscritto all\'edizione che inizia il '+itD(blk)+'. Da quel giorno potrai seguire le lezioni'+(k.ed&&EDZ[k.ed]&&EDZ[k.ed].fine?', da completare entro il '+itD(EDZ[k.ed].fine):'')+'.</p></div></section>';
  const row=(t,m,i)=>'<li><span class="dot '+(done(id,i)?'ok':'')+'">'+(done(id,i)?'✓':i+1)+'</span><div><b>'+t+'</b><div class="note">'+(m||'')+(k.lez&&k.lez[i]&&k.lez[i].sec?' · registrati '+fmtT(k.lez[i].sec):'')+'</div></div>'+(A&&!k.es?'<a class="btn ghost" href="#lezione-'+id+'-'+(i+1)+'">'+(done(id,i)?'Rivedi':'Apri')+'</a>':'<span></span>')+'</li>';
@@ -1604,15 +1615,42 @@ function bindVideo(id,i){const vid=$('#vid');if(!vid)return;const s=cs(id).lez[i
  vid.addEventListener('error',()=>{const p=vid.parentNode;if(p)p.innerHTML='<div class="slide"><h2>Video non disponibile</h2><p style="position:relative;color:#cfcfd2;margin:0">Il file non si carica in questa vista.</p></div>'});
 }
 
+/* Test finale: stessa procedura per tutti i corsi. 30 domande estratte a caso (o tutte se sono meno),
+   risposte mescolate, superato con 21 su 30 (70%), massimo 3 tentativi; al terzo non superato il corso non è superato. */
+const TQN=30,TMAX=3,DRAW={};
+const tNeed=n=>Math.ceil(n*.7);
+const tFail=k=>!!k&&!(k.quiz&&k.quiz.ok)&&(k.tent||0)>=TMAX;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function tDraw(id){if(!DRAW[id]){const QQ=AC[id].Q,qs=shuf(QQ.map((_,i)=>i)).slice(0,Math.min(TQN,QQ.length));DRAW[id]={qs,ord:qs.map(qi=>shuf(QQ[qi].o.map((_,k)=>k)))};Object.keys(ans).filter(x=>x.startsWith(id+':q')).forEach(x=>delete ans[x])}return DRAW[id]}
 function vTest(id){
- const A=AC[id];if(!A||cs(id).es)return vCorso(id);
+ const A=AC[id],k=cs(id);if(!A||k.es)return vCorso(id);
+ if(tFail(k))return vCorso(id);
  if(nDone(id)<nL(id))return '<section class="band"><h1>Test finale</h1><p>Il test si sblocca dopo aver completato tutte le lezioni.</p><a class="btn" href="'+next(id)+'">'+nextLabel(id)+'</a></section>';
- const q=cs(id).quiz,QQ=A.Q;
- return '<section class="band" style="max-width:820px"><a href="#corso-'+id+'" class="note">← '+pc(id).t+'</a><h1 style="margin-top:8px">Test finale</h1><p>'+QQ.length+' domande a risposta multipla. Soglia di superamento: '+Math.round((A.pass||PASS)*100)+'%.'+(q?' Tentativi effettuati: '+q.n+'.':'')+'</p>'+
- (q?'<div class="res '+(q.ok?'ok':'ko')+'"><span class="big">'+Math.round(q.score*100)+'%</span><div><b>'+(q.ok?'Test superato':'Test non superato')+'</b><div class="note">'+fmtD(q.at)+'</div></div><div style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap">'+(q.ok?'<a class="btn" href="#attestato-'+id+'">Vedi l\'attestato</a>':'')+'<button class="btn ghost" id="retry">Ripeti il test</button></div></div>':
- QQ.map((x,i)=>'<div class="q"><b>'+(i+1)+'. '+x.d+'</b><div class="opts">'+x.o.map((o,k)=>'<button class="opt '+(ans[id+':q'+i]===k?'sel':'')+'" data-q="'+i+'" data-k="'+k+'">'+o+'</button>').join('')+'</div></div>').join('')+
- '<div style="margin-top:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" id="send" '+(QQ.every((_,i)=>ans[id+':q'+i]!=null)?'':'disabled')+'>Consegna il test</button><span class="note">'+QQ.filter((_,i)=>ans[id+':q'+i]!=null).length+' di '+QQ.length+' risposte</span></div>')+'</section>';
+ const q=k.quiz,QQ=A.Q,used=k.tent||0;
+ const head='<section class="band" style="max-width:820px"><a href="#corso-'+id+'" class="note">← '+pc(id).t+'</a><h1 style="margin-top:8px">Test finale</h1>';
+ if(q&&q.ok)return head+'<div class="res ok"><span class="big">'+(q.corr!=null?q.corr+'/'+q.tot:Math.round(q.score*100)+'%')+'</span><div><b>Test superato</b><div class="note">'+fmtD(q.at)+'</div></div><div style="margin-left:auto"><a class="btn" href="#attestato-'+id+'">Vedi l\'attestato</a></div></div></section>';
+ if(!QQ.length)return head+'<p>Il test di questo corso non è ancora disponibile.</p></section>';
+ const D=tDraw(id),n=D.qs.length,need=tNeed(n),left=TMAX-used,dati=D.qs.filter((_,i)=>ans[id+':q'+i]!=null).length;
+ return head+'<p>'+n+' domande a risposta multipla estratte a caso. Per superarlo servono almeno <b>'+need+' risposte corrette su '+n+'</b>.</p>'+
+ '<div class="tinfo'+(left===1?' last':'')+'">'+ic(left===1?'alert':'list')+'<div><b>'+(left===1?'Attenzione: questo è l\'ultimo tentativo':'Tentativo '+(used+1)+' di '+TMAX)+'</b><span>'+(left===1?'Se non superi il test il corso non sarà superato e dovrai iscriverti di nuovo.':'Hai '+TMAX+' tentativi in tutto. Ogni volta le domande cambiano.')+'</span></div></div>'+
+ D.qs.map((qi,i)=>{const x=QQ[qi];return '<div class="q"><b>'+(i+1)+'. '+x.d+'</b><div class="opts">'+D.ord[i].map(o=>'<button class="opt '+(ans[id+':q'+i]===o?'sel':'')+'" data-q="'+i+'" data-k="'+o+'">'+x.o[o]+'</button>').join('')+'</div></div>'}).join('')+
+ '<div style="margin-top:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" id="send" '+(dati===n?'':'disabled')+'>Consegna il test</button><span class="note">'+dati+' di '+n+' risposte</span></div></section>';
 }
+/* Finestra con l'esito del test */
+function tEsito(id,q){const k=cs(id),c=pc(id)||{},left=TMAX-(k.tent||0),w=document.createElement('div');w.className='iedpop';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+ const pt='<p class="tscore"><b>'+q.corr+'</b>/'+q.tot+' <span>risposte corrette · ne servivano '+tNeed(q.tot)+'</span></p>';
+ let h;
+ if(q.ok)h='<span class="cb okic tok">'+ic('award')+'</span><h3 style="margin:14px 0 6px">Congratulazioni, test superato!</h3><p style="margin:0 0 10px;color:var(--mut)">'+esc(c.t||'')+'</p>'+pt+'<p style="margin:6px 0 0">Hai completato il corso: il tuo attestato è pronto da scaricare e stampare.</p><div class="pact" style="margin-top:18px"><button class="btn" type="button" data-tp="#attestato-'+id+'">Vai all\'attestato</button><button class="lnk" type="button" data-tp="">Più tardi</button></div>';
+ else if(left>0)h='<span class="cb okic '+(left===1?'twarn':'tko')+'">'+ic(left===1?'alert':'x')+'</span><h3 style="margin:14px 0 6px">Test non superato</h3>'+pt+
+  (left===1?'<div class="schip big u" style="margin:8px auto 0">'+ic('alert')+'<span><b>Attenzione: ti resta un solo tentativo</b><small>se non superi il prossimo, il corso non sarà superato</small></span></div>':'<p style="margin:6px 0 0">Riprova: hai ancora <b>'+left+' tentativi</b>. Le domande saranno diverse.</p>')+
+  '<div class="pact" style="margin-top:18px"><button class="btn" type="button" data-tp="#test-'+id+'">Riprova il test</button><button class="btn ghost" type="button" data-tp="#corso-'+id+'">Ripassa le lezioni</button></div>';
+ else h='<span class="cb okic tko">'+ic('x')+'</span><h3 style="margin:14px 0 6px">Test non superato</h3>'+pt+'<div class="schip big x" style="margin:8px auto 0">'+ic('alert')+'<span><b>Corso non superato</b><small>hai usato tutti e '+TMAX+' i tentativi</small></span></div><p style="margin:12px 0 0">Puoi iscriverti di nuovo e ripetere il corso dall\'inizio.</p><div class="pact" style="margin-top:18px"><button class="btn" type="button" data-tp="#corsi">Torna ai miei corsi</button></div>';
+ w.innerHTML='<div class="panel gl okpop">'+h+'</div>';
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!b&&(e.target!==w||left<=0&&!q.ok))return;w.remove();if(b&&b.dataset.tp)location.hash=b.dataset.tp.slice(1)});document.body.appendChild(w);const f=w.querySelector('.btn');if(f)f.focus()}
+/* Nuova iscrizione dopo il corso non superato */
+function reIscr(id){if(isAsrEl(id)){iedModal(id,'scelta');return}const o=st.corsi[id]||{};delete DRAW[id];
+ st.corsi[id]={iscr:Date.now(),lez:{},quiz:null,tent:0,mod:o.mod||'E-learning',att:o.att||[],rein:Date.now()};log('Nuova iscrizione al corso',id);location.hash='corso-'+id;route()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rein]');if(!b)return;e.preventDefault();if(!LOGGED){location.hash='accedi';return}reIscr(b.dataset.rein)});
 function vAttestato(id){
  const k=cs(id),c=pc(id);
  if(!(k.quiz&&k.quiz.ok))return '<section class="band"><h1>Attestato</h1><p>L\'attestato è disponibile dopo aver superato la verifica finale.</p><a class="btn" href="'+next(id)+'">'+nextLabel(id)+'</a></section>';
@@ -1794,7 +1832,7 @@ function route(){
  const ml=h.match(/^lezione-(.+)-(\d+)$/),mo=h.match(/^(corso|test|attestato)-(.+)$/);
  const ie=(ml&&ml[1])||(mo&&mo[1]!=='attestato'&&mo[2]);
  if(ie&&!st.corsi[ie]&&AC[ie]&&AC[ie].dyn&&isAsrEl(ie)){html=vIscrEd(ie);v='corsi'}
- else if(ml&&has(ml[1])&&(edBlocked(ml[1])||edScaduto(ml[1]))){html=vCorso(ml[1]);v='corsi'}
+ else if(ml&&has(ml[1])&&(edBlocked(ml[1])||edScaduto(ml[1])||tFail(st.corsi[ml[1]]))){html=vCorso(ml[1]);v='corsi'}
  else if(mo&&mo[1]==='test'&&has(mo[2])&&(edBlocked(mo[2])||edScaduto(mo[2]))){html=vCorso(mo[2]);v='corsi'}
  else if(ml&&has(ml[1])){const id=ml[1],i=+ml[2]-1,k=cs(id);html=vLezione(id,i);v='corsi';if(AC[id]&&AC[id].L[i]&&!k.es){k.lez=k.lez||{};if(!k.lez[i])k.lez[i]={sec:0};startTimer(id,i);pv=[id,i];if(!k.lez[i].op){k.lez[i].op=1;log('Aperta lezione '+(i+1)+': '+AC[id].L[i].t,id)}}}
  else if(mo&&has(mo[2])){html={corso:vCorso,test:vTest,attestato:vAttestato}[mo[1]](mo[2]);v=mo[1]==='attestato'?'percorso':'corsi'}
@@ -1980,8 +2018,12 @@ document.addEventListener('click',e=>{
  if(t.dataset.lq!=null&&cu.i!=null){const i=cu.i;ans[id+':l'+i]=+t.dataset.lq;log('Verifica lezione '+(i+1)+': '+(+t.dataset.lq===AC[id].L[i].q.c?'corretta':'errata'),id);const v=$('#vid'),tm=v?v.currentTime:0,pl=v&&!v.paused;route();const v2=$('#vid');if(v2&&tm){v2.addEventListener('loadedmetadata',()=>{v2.currentTime=tm;if(pl)v2.play().catch(()=>{})},{once:true})}return}
  if(t.id==='fin'&&cu.i!=null){const i=cu.i,s=cs(id).lez[i];s.ok=1;s.at=Date.now();log('Completata lezione '+(i+1)+' ('+fmtT(s.sec)+')',id);route();return}
  if(t.dataset.q!=null&&id){ans[id+':q'+t.dataset.q]=+t.dataset.k;const y=scrollY;route();scrollTo(0,y);return}
- if(t.id==='send'&&id){const QQ=AC[id].Q,k=cs(id),ok=QQ.filter((x,i)=>ans[id+':q'+i]===x.c).length,sc=ok/QQ.length;k.tent=(k.tent||0)+1;k.quiz={score:sc,ok:sc>=(AC[id].pass||PASS)?1:0,at:Date.now(),n:k.tent};k.att=(k.att||[]).concat({at:k.quiz.at,score:sc,ok:k.quiz.ok,ans:QQ.map((_,i)=>ans[id+':q'+i]??null)});log('Test finale '+(k.quiz.ok?'superato':'non superato')+' ('+Math.round(sc*100)+'%)',id);route();scrollTo(0,0);return}
- if(t.id==='retry'&&id){const k=cs(id);k.tent=k.quiz.n;k.quiz=null;Object.keys(ans).filter(x=>x.startsWith(id+':q')).forEach(x=>delete ans[x]);route();return}
+ if(t.id==='send'&&id){const QQ=AC[id].Q,k=cs(id),D=DRAW[id];if(!D)return;const n=D.qs.length,corr=D.qs.filter((qi,i)=>ans[id+':q'+i]===QQ[qi].c).length,sc=corr/n,ok=corr>=tNeed(n)?1:0;
+  k.tent=(k.tent||0)+1;k.quiz={score:sc,ok,at:Date.now(),n:k.tent,corr,tot:n};k.att=(k.att||[]).concat({at:k.quiz.at,score:sc,ok,corr,tot:n,qs:D.qs,ans:D.qs.map((_,i)=>ans[id+':q'+i]??null)});
+  delete DRAW[id];log('Test finale, tentativo '+k.tent+' di '+TMAX+': '+(ok?'superato':'non superato')+' ('+corr+'/'+n+')'+(!ok&&k.tent>=TMAX?' – corso non superato':''),id);
+  if(!ok&&k.tent<TMAX)k.quiz=null;
+  location.hash=k.tent>=TMAX&&!ok?'corsi':'corso-'+id;tEsito(id,{corr,tot:n,ok});return}
+ 
  if(t.dataset.r!=null){sel=+t.dataset.r;route()}
 });
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.up&&e.target.files&&e.target.files[0]){doUpload(e.target.dataset.up,e.target.files[0]);return}if(e.target.id==='flog'){fLog=e.target.value;route()}if(e.target.id==='ftut'){fTut=e.target.value;sel=null;route()}});
@@ -1992,7 +2034,7 @@ document.addEventListener('submit',e=>{if(['lf','rf','pf','npf'].includes(e.targ
 let navT=null,lastH=location.hash.slice(1);const TABG=[['admin','utenti'],['accedi','registrati']];window.addEventListener('hashchange',()=>{const ap=$('#app'),ft=$('#ft'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,nh=location.hash.slice(1),same=TABG.some(g=>g.includes(lastH)&&g.includes(nh));lastH=nh;
  if(same){clearTimeout(navT);ap.classList.remove('pout','pin');ft.classList.remove('pout');route();return}
  // Passaggio tra sito e area riservata: dissolvenza unica di pagina e barra in alto
- if(!rm&&document.startViewTransition&&isApp()!==document.body.classList.contains('app')){clearTimeout(navT);ap.classList.remove('pout','pin');ft.classList.remove('pout');document.startViewTransition(()=>{route();scrollTo(0,0)});return}
+ if(!rm&&document.startViewTransition&&isApp()!==document.body.classList.contains('app')){clearTimeout(navT);ap.classList.remove('pout','pin');ft.classList.remove('pout');const vt=document.startViewTransition(()=>{route();scrollTo(0,0)});[vt.ready,vt.finished,vt.updateCallbackDone].forEach(x=>x&&x.catch(()=>{}));return}
  if(rm||!document.body.classList.contains('pub')){route();scrollTo(0,0);return}
  clearTimeout(navT);ap.classList.remove('pin');ap.classList.add('pout');ft.classList.add('pout');
  navT=setTimeout(()=>{route();scrollTo(0,0);ap.classList.remove('pout');ft.classList.remove('pout');void ap.offsetWidth;ap.classList.add('pin');setTimeout(()=>ap.classList.remove('pin'),600)},190)});
@@ -2020,8 +2062,8 @@ async function writeReg(u,doc){
  if(doc.prof&&u===me){const ch={};pf.forEach(k=>{if((doc.prof[k]||'')!==((old.prof||{})[k]||''))ch[col(k)]=doc.prof[k]||null});if(Object.keys(ch).length){const r=await sb.from('profiles').update(ch).eq('id',u);if(r.error)errs.push(r.error)}}
  const cor=doc.corsi||{};
  for(const [k,x] of Object.entries(cor)){if(!x||x.es)continue;const row={user_id:u,course_id:k,modalita:x.mod||'E-learning',progress:{lez:x.lez||{},tent:x.tent||0},quiz:x.quiz||null,attempts:x.att||[]};
-  const o=(old.corsi||{})[k];if(o&&JSON.stringify({m:o.mod,l:o.lez,t:o.tent,q:o.quiz,a:o.att})===JSON.stringify({m:x.mod,l:x.lez||{},t:x.tent||0,q:x.quiz||null,a:x.att||[]}))continue;
-  if(!o)row.enrolled_by=me;const r=await sb.from('enrollments').upsert(row,{onConflict:'user_id,course_id'});if(r.error)errs.push(r.error);else{if(!o)sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k,prossima:x.pref==='next',avvisa:!!x.avvisa}}).catch(()=>{});if(x.quiz&&x.quiz.ok&&!(o&&o.quiz&&o.quiz.ok))setTimeout(()=>sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k,tipo:'completato'}}).catch(()=>{}),o?0:4000)}}
+  const o=(old.corsi||{})[k];if(o&&JSON.stringify({m:o.mod,l:o.lez,t:o.tent,q:o.quiz,a:o.att,r:o.rein})===JSON.stringify({m:x.mod,l:x.lez||{},t:x.tent||0,q:x.quiz||null,a:x.att||[],r:x.rein}))continue;
+  if(!o)row.enrolled_by=me;const r=await sb.from('enrollments').upsert(row,{onConflict:'user_id,course_id'});if(r.error)errs.push(r.error);else{if(!o||(x.rein&&x.rein!==o.rein))sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k,prossima:x.pref==='next',avvisa:!!x.avvisa,rinnovo:!!o}}).catch(()=>{});const la=(x.att||[])[(x.att||[]).length-1];if(o&&la&&!la.ok&&(x.att||[]).length>(o.att||[]).length)sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k,tipo:'tentativo'}}).catch(()=>{});if(x.quiz&&x.quiz.ok&&!(o&&o.quiz&&o.quiz.ok))setTimeout(()=>sb.functions.invoke('iscrizione',{body:{user_id:u,course_id:k,tipo:'completato'}}).catch(()=>{}),o?0:4000)}}
  for(const k of Object.keys(old.corsi||{}))if(!cor[k]){const r=await sb.from('enrollments').delete().eq('user_id',u).eq('course_id',k);if(r.error)errs.push(r.error)}
  const nev=(doc.ev||[]).filter(e=>!e._id&&!e._sending).reverse();
  if(nev.length){nev.forEach(e=>e._sending=1);const r=await sb.from('events').insert(nev.map(e=>({user_id:u,course_id:e.c||null,tipo:tipoOf(e.t),testo:String(e.t).slice(0,500),actor:me}))).select('id');

@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   try {
-    const { user_id, course_id, tipo, prossima, avvisa } = await req.json();
+    const { user_id, course_id, tipo, prossima, avvisa, rinnovo } = await req.json();
     if (typeof user_id !== "string" || typeof course_id !== "string") return json({ error: "dati" }, 400);
     let key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     if (!key) { try { key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default ?? ""; } catch (_) { /* */ } }
@@ -59,8 +59,61 @@ Deno.serve(async (req) => {
       if (me?.role !== "admin") return json({ error: "permesso" }, 403);
     }
 
-    const { data: en } = await sb.from("enrollments").select("enrolled_at, enrolled_by, modalita, notificata_at, completato_notificato_at, quiz, progress, edizione_id").eq("user_id", user_id).eq("course_id", course_id).maybeSingle();
+    const { data: en } = await sb.from("enrollments").select("enrolled_at, enrolled_by, modalita, notificata_at, completato_notificato_at, quiz, progress, edizione_id, attempts").eq("user_id", user_id).eq("course_id", course_id).maybeSingle();
     if (!en) return json({ error: "iscrizione non trovata" }, 404);
+
+    // Esito di un tentativo del test finale non superato (3 tentativi in tutto)
+    if (tipo === "tentativo") {
+      const att = (Array.isArray(en.attempts) ? en.attempts : []) as { ok?: unknown; corr?: number; tot?: number; at?: number }[];
+      const ul = att[att.length - 1];
+      if (!ul || ul.ok) return json({ ok: true, gia: true });
+      const usati = Number((en.progress as { tent?: number })?.tent || 0), rimasti = Math.max(0, 3 - usati);
+      const { data: pr } = await sb.from("profiles").select("nome, cognome, email, azienda").eq("id", user_id).maybeSingle();
+      const { data: co } = await sb.from("courses").select("titolo, data").eq("id", course_id).maybeSingle();
+      const user = Deno.env.get("GMAIL_USER"), pass = Deno.env.get("GMAIL_APP_PASSWORD");
+      if (!pr?.email || !co || !user || !pass) return json({ error: "dati mancanti" }, 500);
+      const titolo = (co.titolo || (co.data as Record<string, unknown>)?.t || "Corso") as string;
+      const punti = ul.tot ? `${ul.corr}/${ul.tot} risposte corrette (ne servivano ${Math.ceil(ul.tot * 0.7)})` : "";
+      const tx = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass: pass.replace(/\s/g, "") } });
+      const from = `"Campus · Orientamento" <${user}>`, Pp = (t: string) => `<p style="margin:12px 0 0;${F};font-size:15px;line-height:1.6;color:#3a3a3a">${t}</p>`;
+      if (rimasti > 0) {
+        await tx.sendMail({
+          from, to: pr.email, replyTo: SEGRETERIA,
+          subject: `Test non superato: ${rimasti === 1 ? "ti resta 1 tentativo" : `ti restano ${rimasti} tentativi`} · ${titolo}`,
+          html: layout(`Ciao ${esc(pr.nome || "")}, il test non è andato`,
+            `<p style="margin:0;${F};font-size:18px;line-height:1.4;color:#1b1b1b"><b>${esc(titolo)}</b></p>` +
+            Pp(`Tentativo ${usati} di 3: ${esc(punti)}.`) +
+            (rimasti === 1
+              ? `<p style="margin:16px 0 0;padding:12px 16px;border-radius:12px;background:#c42424;${F};font-size:15px;line-height:1.5;color:#ffffff"><b>Attenzione: ti resta un solo tentativo.</b> Se non superi il prossimo test il corso non sarà superato e dovrai iscriverti di nuovo.</p>`
+              : Pp(`Hai ancora <b>${rimasti} tentativi</b>. Le domande cambiano a ogni tentativo: ti consigliamo di ripassare le lezioni prima di riprovare.`)) +
+            btn(`${SITO}/#test-${encodeURIComponent(course_id)}`, "Riprova il test")),
+        });
+      } else {
+        const nome = [pr.nome, pr.cognome].filter(Boolean).join(" ");
+        await tx.sendMail({
+          from, to: pr.email, replyTo: SEGRETERIA,
+          subject: `Corso non superato · ${titolo}`,
+          html: layout(`Ciao ${esc(pr.nome || "")}, il corso non è stato superato`,
+            `<p style="margin:0;${F};font-size:18px;line-height:1.4;color:#1b1b1b"><b>${esc(titolo)}</b></p>` +
+            Pp(`Anche il terzo tentativo del test finale non è stato superato (${esc(punti)}), quindi il corso risulta non superato.`) +
+            Pp("Puoi iscriverti di nuovo e ripetere il corso dall'inizio dalla tua area riservata. Per qualsiasi dubbio rispondi a questa email o chiamaci al 090 9392041.") +
+            btn(`${SITO}/#corsi`, "Vai ai miei corsi")),
+        });
+        await tx.sendMail({
+          from, to: SEGRETERIA, replyTo: pr.email,
+          subject: `Corso non superato: ${nome} · ${titolo}`,
+          html: layout("Corso non superato (3 tentativi)", Pp(`${esc(nome)} (${esc(pr.email)}${pr.azienda ? ", " + esc(pr.azienda) : ""}) non ha superato il test finale di <b>${esc(titolo)}</b> nei 3 tentativi. Ultimo esito: ${esc(punti)}.`) + btn(`${SITO}/#utenti`, "Apri gli iscritti in Campus")),
+        });
+      }
+      return json({ ok: true });
+    }
+
+    // Nuova iscrizione dopo il corso non superato: riparte da zero (nuova edizione, nuove email e comunicazioni)
+    if (rinnovo) {
+      const ora = new Date().toISOString();
+      await sb.from("enrollments").update({ edizione_id: null, notificata_at: null, completato_notificato_at: null, pec_iscritti_id: null, avviso_inizio: false, avviso_inizio_at: null, enrolled_at: ora }).eq("user_id", user_id).eq("course_id", course_id);
+      Object.assign(en, { edizione_id: null, notificata_at: null, completato_notificato_at: null, enrolled_at: ora });
+    }
     // Corsi e-learning dell'Accordo: assegna l'edizione trimestrale (quella in corso se già comunicata all'ASP, altrimenti la successiva)
     let disponibile = "", fineEd = "";
     if (en.edizione_id) {
