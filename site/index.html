@@ -710,6 +710,7 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 /* Pulsante Campus Business accanto alla ricerca */
 .ghead>.bizb{margin-left:0;font-size:14px;gap:8px;padding:4px 4px 4px 16px;min-height:44px}
 .ghead>.bizb .cb{width:36px;height:36px}
+.ghead>.bizb[aria-current]{box-shadow:0 0 0 2px var(--acc)}
 .ghead>.bizb[aria-current] .cb{color:var(--acc)}
 @media(max-width:1100px){.ghead>.bizb{font-size:0;gap:0;padding:4px}}
 @media(min-width:861px) and (max-width:990px){.hpub .ghead .pill{order:3;width:100%}}
@@ -1060,7 +1061,7 @@ function ovAll(){document.querySelectorAll('.pill,.seg2').forEach(c=>{if(!c._ov)
 
 function setHead(mode,v){const hd=$('#hd');
  if(hd.dataset.m!==mode){hd.dataset.m=mode;hd.className=mode==='pub'?'hpub':'';hd.innerHTML=mode==='pub'?'<div class="gw">'+ghead(v)+'</div>':appHead(v);delete IND.nav}
- else hd.querySelectorAll('.pill a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ else hd.querySelectorAll('.pill a,.bizb').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  const hl=$('#hdLogin');if(hl){const inn=!!(LOGGED&&st.prof);hl.firstChild.textContent=inn?'Area riservata':'Accedi';hl.setAttribute('href',inn?'#corsi':'#accedi');hl.classList.toggle('in',inn);hl.setAttribute('aria-label',inn?'Area riservata':'Accedi')}
  const g=hd.querySelector('.ghead');if(mode==='pub'&&g)document.documentElement.style.setProperty('--hh',g.offsetHeight+'px')}
 addEventListener('resize',()=>{const g=document.querySelector('#hd.hpub .ghead');if(g)document.documentElement.style.setProperty('--hh',g.offsetHeight+'px');syncAll()});
