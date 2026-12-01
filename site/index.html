@@ -719,7 +719,8 @@ html{-webkit-tap-highlight-color:transparent}a,button,label,select,summary{-webk
 
 /* Home: riquadri in basso tutti della stessa altezza; numeri su due colonne */
 .hbot{align-items:stretch}
-@media(min-width:601px){.hbot .feat{height:auto;min-height:212px}}
+@media(min-width:1081px){.hbot .feat{height:212px}.hbot .dcard{overflow:hidden;gap:6px;padding:18px 20px}.hbot .dcard .cb{width:40px;height:40px}.hbot .dcard h3{font-size:clamp(17px,1.5vw,21px);margin:0}.hbot .dcard p{margin:0;font-size:13.5px}}
+@media(min-width:601px) and (max-width:1080px){.hbot .feat{height:212px}}
 .hbot .stats{grid-template-columns:repeat(2,minmax(0,1fr));align-content:center}
 .hbot .dcard{align-content:space-between}
 </style>
