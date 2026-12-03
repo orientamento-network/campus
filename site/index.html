@@ -901,7 +901,117 @@ const IC={
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'
 };
 const ic=(k,c)=>'<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
+/* Scena "semi-reale" per le testate delle pagine interne */
+const scene2=(id,par)=>{
+ const g=n=>id+'z'+n,u=n=>'url(#'+g(n)+')';let o='';
+ const GY=444; // linea di terra
+ // ---- defs
+ let d='<linearGradient id="'+g('sky')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e2ea"/><stop offset=".32" stop-color="#e9ebec"/><stop offset=".47" stop-color="#f4e8dc"/><stop offset=".52" stop-color="#f3dcc6"/><stop offset="1" stop-color="#e8d2bf"/></linearGradient>'+
+ '<radialGradient id="'+g('sun')+'" cx=".72" cy=".47" r=".38"><stop offset="0" stop-color="#fff4dc" stop-opacity=".95"/><stop offset=".4" stop-color="#ffe9c8" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9c8" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="'+g('gr')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bdb3a6"/><stop offset=".25" stop-color="#a89d90"/><stop offset="1" stop-color="#6f675e"/></linearGradient>'+
+ '<linearGradient id="'+g('slab')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e0d9"/><stop offset=".6" stop-color="#cdc8bf"/><stop offset="1" stop-color="#8d877e"/></linearGradient>'+
+ '<linearGradient id="'+g('col')+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9b3a9"/><stop offset=".45" stop-color="#dcd7cf"/><stop offset="1" stop-color="#c7c1b7"/></linearGradient>'+
+ '<linearGradient id="'+g('in')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c4844"/><stop offset="1" stop-color="#7a736b"/></linearGradient>'+
+ '<linearGradient id="'+g('gl')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb4c2"/><stop offset=".45" stop-color="#5c7282"/><stop offset=".5" stop-color="#cfdce4"/><stop offset=".56" stop-color="#5c7282"/><stop offset="1" stop-color="#3e505d"/></linearGradient>'+
+ '<pattern id="'+g('brk')+'" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="16" height="8" fill="#b4644a"/><rect x=".5" y=".5" width="7" height="3" fill="#bf7055"/><rect x="8.5" y=".5" width="7" height="3" fill="#a95a41"/><rect x="-3.5" y="4.5" width="7" height="3" fill="#a85940"/><rect x="4.5" y="4.5" width="7" height="3" fill="#c0735a"/><rect x="12.5" y="4.5" width="7" height="3" fill="#b3624a"/><path d="M0 4H16M0 0H16" stroke="#d9cbbd" stroke-width=".7"/></pattern>'+
+ '<linearGradient id="'+g('net')+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f6a45" stop-opacity=".55"/><stop offset="1" stop-color="#3e7e55" stop-opacity=".38"/></linearGradient>'+
+ '<pattern id="'+g('mesh')+'" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0L4 4M4 0L0 4" stroke="#1f4a30" stroke-width=".4" opacity=".6"/></pattern>'+
+ '<linearGradient id="'+g('cw')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3cfc8"/><stop offset="1" stop-color="#9e9890"/></linearGradient>'+
+ '<linearGradient id="'+g('cab')+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f0efe9"/><stop offset="1" stop-color="#c9c6bd"/></linearGradient>'+
+ '<linearGradient id="'+g('haze')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e6d8" stop-opacity="0"/><stop offset="1" stop-color="#f4e6d8" stop-opacity=".85"/></linearGradient>'+
+ '<filter id="'+g('bl')+'" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>'+
+ '<filter id="'+g('bl2')+'"><feGaussianBlur stdDeviation="2.2"/></filter>'+
+ '<filter id="'+g('sh')+'" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>'+
+ '<filter id="'+g('gn')+'" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .09"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/></filter>'+
+ '<filter id="'+g('tx')+'"><feTurbulence type="fractalNoise" baseFrequency=".035 .5" numOctaves="3" seed="9"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .22  0 0 0 0 .19  0 0 0 .5 -.05"/><feComposite in2="SourceGraphic" operator="in"/></filter>';
+ // ---- cielo, nuvole, colline
+ o+='<rect width="1600" height="900" fill="'+u('sky')+'"/><rect width="1600" height="900" fill="'+u('sun')+'"/>';
+ o+='<g filter="'+u('bl')+'" fill="#fff" opacity=".75"><ellipse cx="1180" cy="120" rx="170" ry="26"/><ellipse cx="1290" cy="104" rx="110" ry="22"/><ellipse cx="900" cy="190" rx="200" ry="20" opacity=".7"/><ellipse cx="1520" cy="210" rx="140" ry="18" opacity=".8"/><ellipse cx="520" cy="150" rx="220" ry="24" opacity=".6"/></g>';
+ o+='<path d="M0 392C120 370 230 352 360 360S560 330 700 342 900 318 1010 334 1180 360 1300 350 1480 336 1600 352V460H0Z" fill="#c9c6c4" opacity=".55" filter="'+u('bl2')+'"/>';
+ o+='<path d="M0 410C160 392 300 384 430 396S690 376 820 388 1060 398 1180 392 1450 382 1600 396V460H0Z" fill="#b9b6b2" opacity=".6"/>';
+ // skyline lontano
+ let sk='';[[620,36,40],[664,22,58],[690,30,30],[760,26,46],[792,40,64],[840,20,36],[870,34,52],[960,24,40],[990,44,30],[1550,30,44],[1500,26,30]].forEach(([x,w,h])=>sk+='<rect x="'+x+'" y="'+(GY-h-10)+'" width="'+w+'" height="'+(h+10)+'"/>');
+ o+='<g fill="#a9a8a8" opacity=".45">'+sk+'</g><rect y="330" width="1600" height="120" fill="'+u('haze')+'"/>';
+ // terreno
+ o+='<rect y="'+GY+'" width="1600" height="'+(900-GY)+'" fill="'+u('gr')+'"/><rect y="'+GY+'" width="1600" height="'+(900-GY)+'" fill="#000" filter="'+u('tx')+'" opacity=".55"/>';
+ o+='<path d="M0 '+(GY+1)+'H1600" stroke="#d7cdbf" stroke-width="2" opacity=".7"/>';
+ // piazzale: tracce di ruote, ghiaia, sabbia, pozzanghera
+ o+='<g fill="none" stroke="#7d7166" stroke-width="7" opacity=".28" stroke-linecap="round"><path d="M560 900C700 700 880 560 1060 470"/><path d="M640 900C780 710 950 575 1110 472"/><path d="M1600 600C1400 560 1240 520 1150 470"/></g>';
+ o+='<ellipse cx="760" cy="640" rx="120" ry="16" fill="#cfd6db" opacity=".45"/><ellipse cx="760" cy="638" rx="90" ry="9" fill="#eef2f4" opacity=".35"/>';
+ o+='<rect x="0" y="'+(GY+160)+'" width="1600" height="'+(900-GY-160)+'" fill="#3f3934" opacity=".12" filter="'+u('sh')+'"/>';
+ // ---- edificio in costruzione
+ o+='<g transform="translate(1600 '+GY+') scale(1.08) translate(-1600 -'+GY+')">';
+ const BX=1000,BW=290,FH=31,NF=5,top=GY-NF*FH;
+ o+='<ellipse cx="'+(BX+BW/2+30)+'" cy="'+(GY+6)+'" rx="'+(BW*.62)+'" ry="10" fill="#3d3731" opacity=".35" filter="'+u('sh')+'"/>';
+ // lato in ombra (profondità)
+ o+='<path d="M'+(BX+BW)+' '+GY+'V'+top+'L'+(BX+BW+26)+' '+(top-10)+'V'+(GY-6)+'Z" fill="#9b958c"/>';
+ for(let f=0;f<NF;f++){const y=GY-(f+1)*FH,full=f<2;
+  // interno
+  o+='<rect x="'+BX+'" y="'+y+'" width="'+BW+'" height="'+FH+'" fill="'+u('in')+'"/>';
+  if(full){o+='<rect x="'+BX+'" y="'+(y+6)+'" width="'+BW+'" height="'+(FH-6)+'" fill="'+u('brk')+'"/>';
+   for(let w=0;w<5;w++){const wx=BX+18+w*58;o+='<rect x="'+wx+'" y="'+(y+10)+'" width="30" height="16" fill="#e7e2da"/><rect x="'+(wx+2)+'" y="'+(y+12)+'" width="26" height="12" fill="'+u('gl')+'"/><path d="M'+(wx+15)+' '+(y+12)+'v12" stroke="#e7e2da" stroke-width="1.4"/><rect x="'+(wx-1)+'" y="'+(y+26)+'" width="32" height="2.5" fill="#f2efe9"/>'}
+  }else if(f===2){o+='<rect x="'+BX+'" y="'+(y+6)+'" width="'+(BW*.55)+'" height="'+(FH-6)+'" fill="'+u('brk')+'"/>';for(let w=0;w<3;w++){const wx=BX+18+w*58;o+='<rect x="'+wx+'" y="'+(y+11)+'" width="30" height="18" fill="#56504a"/>'}}
+  // pilastri
+  for(let c=0;c<=5;c++){const cx=BX+c*(BW-10)/5;o+='<rect x="'+cx+'" y="'+y+'" width="10" height="'+FH+'" fill="'+u('col')+'"/>'}
+  // solaio
+  o+='<rect x="'+(BX-6)+'" y="'+(y-1)+'" width="'+(BW+12)+'" height="7" fill="'+u('slab')+'"/>';
+ }
+ o+='<rect x="'+BX+'" y="'+top+'" width="'+BW+'" height="'+(NF*FH)+'" fill="#000" filter="'+u('tx')+'" opacity=".35"/>';
+ // ferri di ripresa in cima
+ let rb='';for(let c=0;c<=5;c++){const cx=BX+5+c*(BW-10)/5;rb+='<path d="M'+(cx-3)+' '+(top-1)+'v-16M'+cx+' '+(top-1)+'v-19M'+(cx+3)+' '+(top-1)+'v-15"/>'}
+ o+='<g stroke="#5b4334" stroke-width="1.1">'+rb+'</g>';
+ // parapetto provvisorio ultimo solaio
+ o+='<path d="M'+(BX-6)+' '+(top-12)+'H'+(BX+BW+6)+'M'+(BX-6)+' '+(top-5)+'H'+(BX+BW+6)+'" stroke="#e1c02a" stroke-width="1.6"/>';
+ for(let x=BX-4;x<=BX+BW+6;x+=30)o+='<path d="M'+x+' '+(top-1)+'v-13" stroke="#7a756d" stroke-width="1.4"/>';
+ // ---- ponteggio sulla facciata sinistra/parte destra
+ const SX=BX+150,SW=176,SY=top-20;
+ let sc='';for(let x=SX;x<=SX+SW;x+=44)sc+='<path d="M'+x+' '+GY+'V'+SY+'"/>';
+ let pl='';for(let y=GY-FH;y>=SY;y-=FH){pl+='<rect x="'+(SX-2)+'" y="'+(y-2)+'" width="'+(SW+4)+'" height="4" fill="#b88a55"/><rect x="'+(SX-2)+'" y="'+(y+2)+'" width="'+(SW+4)+'" height="1.5" fill="#7d5c37"/>';sc+='<path d="M'+SX+' '+(y-13)+'H'+(SX+SW)+'"/>'}
+ for(let x=SX;x<SX+SW;x+=88)for(let y=GY;y>SY+FH;y-=FH*2)sc+='<path d="M'+x+' '+y+'L'+(x+44)+' '+(y-FH*2)+'"/>';
+ o+=pl+'<g stroke="#80868c" stroke-width="2.2" fill="none">'+sc+'</g><g stroke="#c4c9ce" stroke-width=".7" fill="none" transform="translate(-.6 0)">'+sc+'</g>';
+ o+='<rect x="'+(SX+88)+'" y="'+SY+'" width="'+(SW-88)+'" height="'+(GY-SY-FH)+'" fill="'+u('net')+'"/><rect x="'+(SX+88)+'" y="'+SY+'" width="'+(SW-88)+'" height="'+(GY-SY-FH)+'" fill="'+u('mesh')+'"/>';
+ // ---- recinzione di cantiere
+ let fe='';for(let x=880;x<1600;x+=44)fe+='<rect x="'+x+'" y="'+(GY-20)+'" width="42" height="20" fill="#eeebe5" stroke="#a9a49b" stroke-width=".8"/><path d="M'+(x+1)+' '+(GY-20)+'l42 20M'+(x+43)+' '+(GY-20)+'l-42 20" stroke="#cfcac2" stroke-width=".5"/>';
+ o+='<g opacity=".9">'+fe+'</g><rect x="896" y="'+(GY-17)+'" width="150" height="13" rx="1" fill="#c42424"/><text x="971" y="'+(GY-7.6)+'" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-size="8.5" letter-spacing="1.6" fill="#fff">LAVORI IN CORSO</text>';
+ // ---- gru a torre
+ const MX=1398,MW=18,MT=222,JY=MT+4;const red='#c8322b',dk='#8f211c',lt='#e4645b';
+ let m='';for(let y=GY;y>MT+10;y-=20)m+='<path d="M'+MX+' '+y+'L'+(MX+MW)+' '+(y-20)+'M'+MX+' '+(y-20)+'H'+(MX+MW)+'"/>';
+ o+='<ellipse cx="'+(MX+10)+'" cy="'+(GY+3)+'" rx="40" ry="5" fill="#2e2a26" opacity=".35" filter="'+u('sh')+'"/>';
+ o+='<rect x="'+(MX-12)+'" y="'+(GY-8)+'" width="'+(MW+24)+'" height="10" fill="#8e8a83"/><rect x="'+(MX-12)+'" y="'+(GY-8)+'" width="'+(MW+24)+'" height="2.5" fill="#b9b4ac"/>';
+ o+='<g stroke="'+dk+'" stroke-width="1.6" fill="none">'+m+'</g><path d="M'+MX+' '+GY+'V'+MT+'" stroke="'+red+'" stroke-width="3"/><path d="M'+(MX+MW)+' '+GY+'V'+MT+'" stroke="'+dk+'" stroke-width="3"/><path d="M'+(MX+.8)+' '+GY+'V'+MT+'" stroke="'+lt+'" stroke-width=".8"/>';
+ // ralla + cabina
+ o+='<rect x="'+(MX-6)+'" y="'+(MT-2)+'" width="'+(MW+12)+'" height="10" fill="#4a4744"/><rect x="'+(MX-6)+'" y="'+(MT-2)+'" width="'+(MW+12)+'" height="2" fill="#77736e"/>';
+ o+='<path d="M'+(MX-26)+' '+(JY+8)+'h24v30h-20q-4 0-4-4Z" fill="'+u('cab')+'"/><path d="M'+(MX-23)+' '+(JY+12)+'h18v13h-18Z" fill="'+u('gl')+'"/><path d="M'+(MX-26)+' '+(JY+38)+'h24" stroke="#8d8a83" stroke-width="1.2"/>';
+ // braccio (jib) verso sinistra
+ const JL=MX-560,JH=18;let jb='';for(let x=MX-4;x>JL+10;x-=22)jb+='<path d="M'+x+' '+(JY+JH)+'L'+(x-11)+' '+JY+'L'+(x-22)+' '+(JY+JH)+'"/>';
+ o+='<g stroke="'+dk+'" stroke-width="1.4" fill="none">'+jb+'</g><path d="M'+JL+' '+(JY+JH)+'H'+(MX+MW)+'" stroke="'+red+'" stroke-width="3"/><path d="M'+(JL+11)+' '+JY+'H'+MX+'" stroke="'+red+'" stroke-width="2.4"/><path d="M'+JL+' '+(JY+JH-1)+'H'+MX+'" stroke="'+lt+'" stroke-width=".7"/>';
+ o+='<path d="M'+JL+' '+(JY+JH)+'L'+(JL+11)+' '+JY+'" stroke="'+red+'" stroke-width="2"/>';
+ // controbraccio + zavorre
+ const CL=MX+MW+128;let cj='';for(let x=MX+MW;x<=CL-25;x+=25)cj+='<path d="M'+x+' '+(JY+JH)+'L'+(x+12.5)+' '+(JY+6)+'L'+(x+25)+' '+(JY+JH)+'"/>';
+ o+='<g stroke="'+dk+'" stroke-width="1.3" fill="none">'+cj+'</g><path d="M'+(MX+MW)+' '+(JY+JH)+'H'+CL+'M'+(MX+MW)+' '+(JY+6)+'H'+(CL-4)+'" stroke="'+red+'" stroke-width="2.4"/>';
+ for(let i=0;i<4;i++)o+='<rect x="'+(CL-58+i*14)+'" y="'+(JY+JH)+'" width="13" height="28" fill="'+u('cw')+'"/><rect x="'+(CL-58+i*14)+'" y="'+(JY+JH)+'" width="13" height="3" fill="#e7e3dc"/>';
+ o+='<rect x="'+(MX+MW+18)+'" y="'+(JY+JH-12)+'" width="34" height="12" rx="1.5" fill="#3d3b39"/><circle cx="'+(MX+MW+35)+'" cy="'+(JY+JH-6)+'" r="4.5" fill="#6d6a66"/>';
+ // cuspide e tiranti
+ const AX=MX+MW/2,AY=MT-48;
+ o+='<path d="M'+MX+' '+(JY)+'L'+AX+' '+AY+'L'+(MX+MW)+' '+JY+'" stroke="'+red+'" stroke-width="2.6" fill="none"/><path d="M'+(MX+3)+' '+(JY-14)+'H'+(MX+MW-3)+'M'+(MX+6)+' '+(JY-30)+'H'+(MX+MW-6)+'" stroke="'+dk+'" stroke-width="1.4"/>';
+ o+='<path d="M'+AX+' '+AY+'L'+(JL+150)+' '+JY+'M'+AX+' '+AY+'L'+(MX-300)+' '+JY+'M'+AX+' '+AY+'L'+(CL-6)+' '+(JY+6)+'" stroke="#55504b" stroke-width="1.1"/>';
+ o+='<circle cx="'+AX+'" cy="'+(AY-3)+'" r="2.6" fill="#e2453c"/>';
+ // carrello, fune, gancio e carico
+ const TX=MX-470,LY=340;
+ o+='<rect x="'+(TX-14)+'" y="'+(JY+JH)+'" width="28" height="8" rx="1.5" fill="#3d3b39"/><circle cx="'+(TX-8)+'" cy="'+(JY+JH+1)+'" r="2.4" fill="#8c8882"/><circle cx="'+(TX+8)+'" cy="'+(JY+JH+1)+'" r="2.4" fill="#8c8882"/>';
+ o+='<path d="M'+(TX-3)+' '+(JY+JH+8)+'V'+(LY-26)+'M'+(TX+3)+' '+(JY+JH+8)+'V'+(LY-26)+'" stroke="#3a3836" stroke-width=".9"/>';
+ o+='<rect x="'+(TX-9)+'" y="'+(LY-27)+'" width="18" height="13" rx="2" fill="#e8b20e"/><rect x="'+(TX-9)+'" y="'+(LY-27)+'" width="18" height="3" fill="#f6d56a"/><path d="M'+TX+' '+(LY-14)+'v5a4 4 0 1 0 4 4" stroke="#33312f" stroke-width="2.2" fill="none"/>';
+ o+='<path d="M'+(TX-1)+' '+(LY-5)+'L'+(TX-34)+' '+(LY+12)+'M'+(TX+1)+' '+(LY-5)+'L'+(TX+34)+' '+(LY+12)+'" stroke="#45413d" stroke-width=".9"/>';
+ // carico: fascio di travi in acciaio
+ o+='<g><rect x="'+(TX-46)+'" y="'+(LY+12)+'" width="92" height="7" fill="#7b7f84"/><rect x="'+(TX-46)+'" y="'+(LY+12)+'" width="92" height="2" fill="#b3b7bb"/><rect x="'+(TX-46)+'" y="'+(LY+20)+'" width="92" height="7" fill="#6c7075"/><rect x="'+(TX-46)+'" y="'+(LY+20)+'" width="92" height="2" fill="#a4a8ad"/><rect x="'+(TX-34)+'" y="'+(LY+11)+'" width="4" height="17" fill="#d23a2e"/><rect x="'+(TX+30)+'" y="'+(LY+11)+'" width="4" height="17" fill="#d23a2e"/></g>';
+ // materiali a terra
+ o+='<g><rect x="1325" y="'+(GY-14)+'" width="40" height="14" fill="#a95a41"/><rect x="1365" y="'+(GY-14)+'" width="40" height="14" fill="'+u('brk')+'"/><rect x="1322" y="'+(GY-2)+'" width="46" height="3" fill="#8a6a45"/></g>';
+ o+='</g>';
+ // grana leggera su tutto
+ o+='<rect width="1600" height="900" fill="#fff" filter="'+u('gn')+'"/>';
+ return '<svg viewBox="0 0 1600 900" preserveAspectRatio="'+(par||'xMaxYMin slice')+'" aria-hidden="true"><defs>'+d+'</defs>'+o+'</svg>'};
 const scene=(id,par)=>{
+ if(id!=='h')return scene2(id,par);
  const g=(n)=>id+n;
  const tr=(x,y,s,c)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><rect x="-4" y="-10" width="8" height="70" fill="#4a4640"/><circle cx="-30" cy="-20" r="42" fill="'+c+'"/><circle cx="26" cy="-34" r="46" fill="'+c+'"/><circle cx="0" cy="-70" r="44" fill="'+c+'"/><circle cx="10" cy="-62" r="26" fill="#fff" opacity=".07"/></g>';
  let scaf='';for(let x=1290;x<=1500;x+=42)scaf+='<path d="M'+x+' 300V600" />';for(let y=320;y<=600;y+=56)scaf+='<path d="M1280 '+y+'H1510" />';for(let x=1290;x<1500;x+=84)scaf+='<path d="M'+x+' 432L'+(x+42)+' 376M'+x+' 544L'+(x+42)+' 488"/>';
