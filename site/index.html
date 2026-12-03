@@ -2419,6 +2419,8 @@ setInterval(()=>{const now=Date.now();if(PR.show){presTick(now);return}
  if(PR.last)PR.el+=(now-PR.last)/1000;PR.last=now;st.corsi[id].prs={el:Math.round(PR.el),acc:PR.acc};
  if(PR.el>=AC[id].pres*60)showPres(id)},250);
 function showPres(id){PR.show=true;PR.t0=Date.now();PR.nb=0;const v=$('#vid');PR.wasPlaying=!!(v&&!v.paused);if(v)v.pause();
+ /* a schermo intero il riquadro non si vedrebbe: si esce dallo schermo intero prima di mostrarlo */
+ try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();if(v&&v.webkitDisplayingFullscreen&&v.webkitExitFullscreen)v.webkitExitFullscreen()}catch(e){}
  const d=document.createElement('div');d.className='pres-ov';d.id='presOv';d.innerHTML='<div class="pres-box" role="alertdialog" aria-modal="true" aria-labelledby="presT" aria-describedby="presD"><div class="pres-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rb"/><circle cx="60" cy="60" r="52" class="rf" id="presArc"/></svg><b id="presN">30</b></div><h2 id="presT">Sei ancora presente?</h2><p id="presD">Per la validità del corso confermiamo periodicamente la tua presenza. Se non confermi entro 30 secondi verrai disconnesso dal corso e il tempo dall\'ultima conferma non verrà conteggiato.</p><button class="btn" id="presOk">Sono presente</button></div>';
  document.body.appendChild(d);setTimeout(()=>{const b=$('#presOk');if(b)b.focus()},50);log('Controllo presenza richiesto',id)}
 function presTick(now){const t=(now-PR.t0)/1000,left=Math.max(0,30-t),n=$('#presN'),arc=$('#presArc'),box=document.querySelector('.pres-box');
