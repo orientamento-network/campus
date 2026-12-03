@@ -1,0 +1,39 @@
+# Tiene sveglio il progetto Supabase del piano gratuito.
+# Supabase mette in pausa i progetti gratuiti dopo 7 giorni senza attività:
+# ogni giorno questo controllo fa una piccola lettura (il catalogo corsi, già pubblico)
+# così il progetto risulta sempre in uso. Non modifica nulla.
+name: Supabase sveglia
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # ogni giorno verso le 7 (ora italiana)
+  workflow_dispatch: {}      # avvio a mano dalla scheda Actions di GitHub
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  sveglia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: site/index.html
+      - name: Lettura giornaliera da Supabase
+        run: |
+          URL=$(grep -oE "SB_URL *= *'[^']+'" site/index.html | head -1 | sed -E "s/.*'([^']+)'/\1/")
+          KEY=$(grep -oE "SB_KEY *= *'[^']+'" site/index.html | head -1 | sed -E "s/.*'([^']+)'/\1/")
+          test -n "$URL" && test -n "$KEY"
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/courses?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+            echo "Risposta di Supabase: $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 30
+          done
+          echo "Supabase non risponde: controlla che il progetto non sia in pausa." && exit 1
+      - name: Mantiene attivo questo controllo
+        # GitHub spegne i controlli programmati dopo 60 giorni senza modifiche all'archivio
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-sveglia.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,6 +1,8 @@
 [build]
   command = "npm run build"
   publish = "site"
+  # Pubblica solo se cambia il sito (le modifiche ai soli controlli GitHub non consumano crediti)
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- site/ package.json"
 
 [[headers]]
   for = "/*"
