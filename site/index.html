@@ -824,9 +824,9 @@ canvas.crane3d{opacity:0;transition:opacity .6s ease}canvas.crane3d.on{opacity:1
 .lsg .chev{width:18px;height:18px;margin-left:auto;flex:none;fill:none;stroke:var(--mut);stroke-width:2;transition:transform .2s}.lsg[open] .chev{transform:rotate(180deg)}.lsgb{padding:0 0 8px 10px}
 .lring.mod .rf{stroke:var(--grn)}.lshead{margin-bottom:0}.lslist>.lsr{margin-top:8px;border-top:1px solid var(--line);border-radius:0 0 14px 14px;padding-top:14px}
 .resume{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,10,12,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:3;padding:16px}.rbox{background:light-dark(#fff,#1e1e20);color:var(--ink);border-radius:22px;padding:22px 24px;max-width:420px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}.rbox b{font-size:20px}.rbox p{margin:6px 0 16px;color:var(--mut)}.ract{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.lside{overflow:hidden}.lshead{flex:none}.lslist{flex:1 1 auto;min-height:0;overflow-y:auto;margin-right:-8px;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--mut) transparent}
+.lside{overflow:hidden}.lshead{flex:none}.lslist{flex:1 1 auto;min-height:0;overflow-y:auto;margin-right:-8px;padding-right:8px;}
 .lslist::-webkit-scrollbar,.crsb>.mods::-webkit-scrollbar{width:8px}.lslist::-webkit-scrollbar-thumb,.crsb>.mods::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 55%,transparent);border-radius:8px}.lslist::-webkit-scrollbar-track,.crsb>.mods::-webkit-scrollbar-track{background:transparent}
-.crsh{max-width:900px}.crsb{margin-top:18px;grid-template-columns:minmax(0,1fr) minmax(0,400px)!important}.crsb>.mods{margin:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--mut) transparent}
+.crsh{max-width:900px}.crsb{margin-top:18px;grid-template-columns:minmax(0,1fr) minmax(0,400px)!important}.crsb>.mods{margin:0;overflow-y:auto;}
 .crsb>aside .rail2 div{font-size:17px}.crsb>aside .rail2{gap:10px}.crsb>aside .btn{font-size:17px}
 @media (max-width:1000px){.crsb{grid-template-columns:minmax(0,1fr)!important}.lside{height:auto!important}}
 #hd>.gw{transition:opacity .9s ease}#hd.idle>.gw{opacity:0;pointer-events:none}
@@ -851,6 +851,9 @@ body .mods .dot.ok{background:var(--grn);border:1px solid var(--grn);color:#fff;
 .erow>span:nth-child(2),.erow>span:nth-child(3),.erow>.n{justify-self:center!important;text-align:center!important}@media (max-width:700px){.erow>span:nth-child(2),.erow>span:nth-child(3),.erow>.n{justify-self:start!important;text-align:left!important}}
 .panel:has(.ppl:not([hidden])),.pdet:has(.ppl:not([hidden])),aside:has(.ppl:not([hidden])){position:relative;z-index:40}
 .crsb>.mods::-webkit-scrollbar-track{margin:30px 0}.lslist::-webkit-scrollbar-track{margin:6px 0}.crsb>.mods::-webkit-scrollbar{width:10px}.crsb>.mods::-webkit-scrollbar-thumb{border:3px solid transparent;background-clip:padding-box}
+/* Chrome ignora gli stili della barra se è impostato scrollbar-width: lo usiamo solo dove non esistono quelli WebKit (Firefox) */
+@supports not selector(::-webkit-scrollbar){.lslist,.crsb>.mods{scrollbar-width:thin;scrollbar-color:var(--mut) transparent}}
+.crsb>.mods::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--mut) 55%,transparent)}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
