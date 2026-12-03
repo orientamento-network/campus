@@ -1880,13 +1880,13 @@ let READY=false,LOGGED=false,authErr='';
 
 const setLogged=v=>{LOGGED=v;try{v?localStorage.setItem('campus_in','1'):(localStorage.removeItem('campus_in'),localStorage.removeItem('campus_seen'))}catch(e){}};
 /* Uscita automatica dopo 24 ore senza usare il sito */
-const IDLE_MAX=864e5,IDLE_MSG='Per sicurezza ti abbiamo disconnesso: non usavi Campus da più di 24 ore. Accedi di nuovo per continuare.';
+const IDLE_MAX=864e5;
 const lastSeen=()=>{try{return +localStorage.getItem('campus_seen')||0}catch(e){return 0}};
 const idleOut=()=>{const t=lastSeen();return !!t&&Date.now()-t>IDLE_MAX};
 function markSeen(){try{localStorage.setItem('campus_seen',String(Date.now()))}catch(e){}}
 (function(){let lastW=0,busyOut=false;
  async function tick(){if(typeof sb==='undefined'||!sb||!LOGGED||busyOut)return;
-  if(idleOut()){busyOut=true;try{await sb.auth.signOut()}catch(e){}setLogged(false);try{sessionStorage.setItem('campus_idle','1')}catch(e){}location.hash='accedi';location.reload();return}
+  if(idleOut()){busyOut=true;try{await sb.auth.signOut()}catch(e){}setLogged(false);location.hash='home';location.reload();return}
   const n=Date.now();if(n-lastW>6e4){lastW=n;markSeen()}}
  ['pointerdown','keydown','scroll','touchstart'].forEach(e=>addEventListener(e,tick,{passive:true,capture:true}));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
@@ -2288,8 +2288,8 @@ async function initApp(){
  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;setTimeout(()=>{location.hash='nuova-password'},0)}});
  if(location.search.includes('v='))history.replaceState(null,'',location.pathname+location.hash);
- const fromLink=/access_token|type=/.test(location.hash);try{if(sessionStorage.getItem('campus_idle')){sessionStorage.removeItem('campus_idle');authErr=IDLE_MSG}}catch(e){}let {data:{session}}=await sb.auth.getSession();
- if(session&&!fromLink&&idleOut()){try{await sb.auth.signOut()}catch(e){}session=null;authErr=IDLE_MSG;setLogged(false);if(isApp())history.replaceState(null,'',location.pathname+'#accedi')}
+ const fromLink=/access_token|type=/.test(location.hash);let {data:{session}}=await sb.auth.getSession();
+ if(session&&!fromLink&&idleOut()){try{await sb.auth.signOut()}catch(e){}session=null;setLogged(false);if(isApp())history.replaceState(null,'',location.pathname+'#home')}
  if(session)markSeen();SESSION=session;await loadCats();db=DBA;usr=USRA;downloads=null;
  const onCourses=snap=>{DC={};let meta=false;snap.docs.forEach(d=>{if(!d.exists)return;if(d.id==='_meta'){meta=true;return}DC[d.id]={...d.data(),id:d.id}});SEEDED=meta;applyDC();if(READY&&!/^#(admin-|lezione-|test-)/.test(location.hash))route()};
  loadEdz().then(()=>{if(/^#scheda-/.test(location.hash))route()});
