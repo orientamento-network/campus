@@ -1010,6 +1010,125 @@ const scene2=(id,par)=>{
  // grana leggera su tutto
  o+='<rect width="1600" height="900" fill="#fff" filter="'+u('gn')+'"/>';
  return '<svg viewBox="0 0 1600 900" preserveAspectRatio="'+(par||'xMaxYMin slice')+'" aria-hidden="true"><defs>'+d+'</defs>'+o+'</svg>'};
+/* Illustrazioni semi-realistiche diverse per pagina (catalogo, elearning, calendario, sedi, accedi) */
+const scene3=(k,par)=>{
+ const id='s3'+k,g=n=>id+n,u=n=>'url(#'+g(n)+')';let d='',o='';
+ const shelf=k==='catalogo'||k==='corso',DY=shelf?322:408; // piano della scrivania (mensola per il catalogo)
+ d+='<filter id="'+g('sh')+'" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>'+
+ '<filter id="'+g('sh2')+'" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.5"/></filter>'+
+ '<filter id="'+g('bl')+'" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>'+
+ '<filter id="'+g('gn')+'" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .08"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/></filter>'+
+ '<filter id="'+g('wd')+'"><feTurbulence type="fractalNoise" baseFrequency=".004 .25" numOctaves="3" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .55 -.12"/><feComposite in2="SourceGraphic" operator="in"/></filter>'+
+ '<linearGradient id="'+g('wall')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ece9e4"/><stop offset=".6" stop-color="#e4dfd7"/><stop offset="1" stop-color="#d6cfc4"/></linearGradient>'+
+ '<radialGradient id="'+g('win')+'" cx=".8" cy=".12" r=".6"><stop offset="0" stop-color="#fffaf0" stop-opacity=".95"/><stop offset="1" stop-color="#fffaf0" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="'+g('desk')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcc5a4"/><stop offset="1" stop-color="#c7a97f"/></linearGradient>'+
+ '<linearGradient id="'+g('edge')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a98a63"/><stop offset="1" stop-color="#7f6547"/></linearGradient>'+
+ '<linearGradient id="'+g('alu')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eaec"/><stop offset=".5" stop-color="#c9cbcf"/><stop offset="1" stop-color="#9ea1a6"/></linearGradient>'+
+ '<linearGradient id="'+g('alu2')+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8bbc0"/><stop offset=".5" stop-color="#e6e7e9"/><stop offset="1" stop-color="#b3b6bb"/></linearGradient>'+
+ '<linearGradient id="'+g('glare')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
+ '<linearGradient id="'+g('vid')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb3c4"/><stop offset=".6" stop-color="#e8d6c1"/><stop offset=".62" stop-color="#8f8679"/><stop offset="1" stop-color="#6c645a"/></linearGradient>'+
+ '<radialGradient id="'+g('hw')+'" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eceae6"/><stop offset="1" stop-color="#b9b5ae"/></radialGradient>'+
+ '<radialGradient id="'+g('hr')+'" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ef6a5f"/><stop offset=".55" stop-color="#c8322b"/><stop offset="1" stop-color="#7e1b17"/></radialGradient>'+
+ '<linearGradient id="'+g('vest')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2e43a"/><stop offset="1" stop-color="#c9bb12"/></linearGradient>'+
+ '<linearGradient id="'+g('refl')+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9bcbf"/><stop offset=".5" stop-color="#f3f4f5"/><stop offset="1" stop-color="#aeb1b5"/></linearGradient>'+
+ '<linearGradient id="'+g('pap')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfcfa"/><stop offset="1" stop-color="#ebe7e0"/></linearGradient>'+
+ '<linearGradient id="'+g('leaf')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9160"/><stop offset="1" stop-color="#3f5c36"/></linearGradient>';
+ const shadow=(cx,y,rx,op)=>'<ellipse cx="'+cx+'" cy="'+y+'" rx="'+rx+'" ry="'+(rx*.09+3)+'" fill="#3b2f22" opacity="'+(op||.4)+'" filter="'+u('sh')+'"/>';
+ // ---------- oggetti
+ const laptop=(cx,w,scr)=>{const h=w*.6,x=cx-w/2,y=DY-6-h;return shadow(cx,DY+2,w*.55,.45)+
+  '<path d="M'+(x-18)+' '+(DY-6)+'H'+(x+w+18)+'L'+(x+w+12)+' '+(DY+2)+'H'+(x-12)+'Z" fill="'+u('alu')+'"/><path d="M'+(cx-26)+' '+(DY-6)+'h52v2.5q0 1.5-1.5 1.5h-49q-1.5 0-1.5-1.5Z" fill="#9a9da2"/>'+
+  '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="9" fill="#232326"/><rect x="'+(x+1.5)+'" y="'+(y+1.5)+'" width="'+(w-3)+'" height="'+(h-3)+'" rx="8" fill="none" stroke="#56565a" stroke-width="1"/>'+
+  '<svg x="'+(x+10)+'" y="'+(y+10)+'" width="'+(w-20)+'" height="'+(h-24)+'" viewBox="0 0 400 228" preserveAspectRatio="none">'+scr+'</svg>'+
+  '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="9" fill="'+u('glare')+'"/><circle cx="'+cx+'" cy="'+(y+5)+'" r="1.6" fill="#3d3d40"/>'};
+ const phone=(x,yb,w,scr,ang)=>{const h=w*2.05,y=yb-h;return '<g transform="rotate('+(ang||0)+' '+(x+w/2)+' '+yb+')">'+shadow(x+w/2,yb+1,w*.7,.35)+
+  '<rect x="'+(x-2)+'" y="'+(y-2)+'" width="'+(w+4)+'" height="'+(h+4)+'" rx="'+(w*.16)+'" fill="#8d9096"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(w*.15)+'" fill="#1d1d1f"/>'+
+  '<svg x="'+(x+3)+'" y="'+(y+3)+'" width="'+(w-6)+'" height="'+(h-6)+'" viewBox="0 0 100 210" preserveAspectRatio="none">'+scr+'</svg><rect x="'+(x+w/2-7)+'" y="'+(y+6)+'" width="14" height="4" rx="2" fill="#0b0b0c"/>'+
+  '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(w*.15)+'" fill="'+u('glare')+'"/></g>'};
+ const helmet=(cx,yb,s,col)=>{const f=col==='r'?u('hr'):u('hw'),rim=col==='r'?'#8f211c':'#b8b3aa';return shadow(cx,yb+2,62*s,.4)+
+  '<g transform="translate('+cx+' '+yb+') scale('+s+')"><path d="M-74 -6Q-70 2 -50 4H58Q78 3 84 -4L80 -10Q60 -6 0 -6T-70 -12Z" fill="'+rim+'"/><path d="M-58 -10C-58 -64 -28 -88 6 -88S62 -62 62 -10Z" fill="'+f+'"/>'+
+  '<path d="M-6 -87C-16 -62 -16 -36 -12 -10M18 -87C26 -62 26 -36 22 -10" stroke="'+(col==='r'?'#9e2620':'#cfcac2')+'" stroke-width="5" fill="none" opacity=".8"/><path d="M-62 -12Q0 -2 66 -12" stroke="'+rim+'" stroke-width="5" fill="none"/>'+
+  '<ellipse cx="-24" cy="-62" rx="16" ry="9" fill="#fff" opacity=".55" transform="rotate(-30 -24 -62)"/></g>'};
+ const vest=(x,yb,w)=>{const h=w*.34;return shadow(x+w/2,yb+1,w*.55,.35)+'<g><rect x="'+x+'" y="'+(yb-h)+'" width="'+w+'" height="'+h+'" rx="6" fill="'+u('vest')+'"/><rect x="'+x+'" y="'+(yb-h*.62)+'" width="'+w+'" height="'+(h*.16)+'" fill="'+u('refl')+'"/><rect x="'+x+'" y="'+(yb-h*.3)+'" width="'+w+'" height="'+(h*.16)+'" fill="'+u('refl')+'"/><path d="M'+(x+w*.5)+' '+(yb-h)+'v'+h+'" stroke="#b5a812" stroke-width="1.5"/><rect x="'+(x+3)+'" y="'+(yb-h-7)+'" width="'+(w-6)+'" height="9" rx="4" fill="#e4d62c"/></g>'};
+ const muffs=(cx,yb,s)=>shadow(cx,yb+1,40*s,.35)+'<g transform="translate('+cx+' '+yb+') scale('+s+')"><path d="M-34 -30C-34 -78 34 -78 34 -30" stroke="#2d2d30" stroke-width="7" fill="none"/><path d="M-34 -30C-34 -74 34 -74 34 -30" stroke="#5a5a5f" stroke-width="2" fill="none"/>'+
+  '<rect x="-50" y="-40" width="26" height="40" rx="11" fill="'+u('hr')+'"/><rect x="24" y="-40" width="26" height="40" rx="11" fill="'+u('hr')+'"/><rect x="-28" y="-36" width="6" height="32" rx="3" fill="#2d2d30"/><rect x="22" y="-36" width="6" height="32" rx="3" fill="#2d2d30"/></g>';
+ const binders=(x,yb,list)=>{let s='',cx=x;list.forEach(([c,t,w,h])=>{s+='<g><rect x="'+cx+'" y="'+(yb-h)+'" width="'+w+'" height="'+h+'" rx="2.5" fill="'+c+'"/><rect x="'+cx+'" y="'+(yb-h)+'" width="'+(w*.22)+'" height="'+h+'" rx="2" fill="#fff" opacity=".12"/><rect x="'+(cx+w*.18)+'" y="'+(yb-h+16)+'" width="'+(w*.64)+'" height="44" rx="2" fill="#f6f3ee"/><text x="'+(cx+w/2)+'" y="'+(yb-h+38)+'" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-size="7.5" fill="#333" transform="rotate(-90 '+(cx+w/2)+' '+(yb-h+38)+')">'+t+'</text><circle cx="'+(cx+w/2)+'" cy="'+(yb-22)+'" r="5" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2"/></g>';cx+=w+2});return shadow(x+(cx-x)/2,yb+2,(cx-x)*.6,.35)+s};
+ const mug=(cx,yb)=>shadow(cx,yb+1,26,.35)+'<g><path d="M'+(cx+16)+' '+(yb-36)+'q16 0 16 13t-16 12" stroke="#d9d6d0" stroke-width="5" fill="none"/><path d="M'+(cx-20)+' '+(yb-48)+'h40v42q0 6-6 6h-28q-6 0-6-6Z" fill="'+u('pap')+'"/><ellipse cx="'+cx+'" cy="'+(yb-48)+'" rx="20" ry="4" fill="#5a3b24"/><path d="M'+(cx-20)+' '+(yb-30)+'h40v8h-40Z" fill="#c8322b"/></g>';
+ const plant=(cx,yb,s)=>{let L='';[[-40,-150,-8],[-10,-175,0],[25,-160,6],[45,-120,10],[-55,-110,-12],[5,-140,3],[-25,-130,-5]].forEach(([dx,dy,r])=>L+='<path d="M0 -40Q'+(dx*.4)+' '+(dy*.5)+' '+dx+' '+dy+'Q'+(dx*.8+r)+' '+(dy*.55)+' 4 -40Z" fill="'+u('leaf')+'"/>');
+  return shadow(cx,yb+1,40*s,.35)+'<g transform="translate('+cx+' '+yb+') scale('+s+')">'+L+'<path d="M-32 -46h64l-8 46h-48Z" fill="#d7d2ca"/><path d="M-32 -46h64v6h-64Z" fill="#ece8e2"/><path d="M-30 -40h10l-6 40h-2Z" fill="#fff" opacity=".25"/></g>'};
+ // ---------- schermi
+ const scrLesson='<rect width="400" height="228" fill="#f5f3f0"/><rect width="400" height="20" fill="#fff"/><circle cx="12" cy="10" r="4" fill="#c8322b"/><rect x="22" y="7" width="60" height="6" rx="3" fill="#ccc"/>'+
+  '<rect x="8" y="28" width="270" height="152" rx="4" fill="url(#'+g('vid')+')"/><path d="M8 140L60 122 120 132 180 112 278 128V180H8Z" fill="#7b7266" opacity=".8"/><path d="M160 60V150M166 60V150M140 64H250" stroke="#c8322b" stroke-width="3"/><rect x="190" y="102" width="40" height="48" fill="#cfc6b9"/>'+
+  '<circle cx="143" cy="104" r="20" fill="#fff" opacity=".92"/><path d="M137 94L153 104 137 114Z" fill="#c8322b"/><rect x="8" y="186" width="270" height="4" rx="2" fill="#ddd"/><rect x="8" y="186" width="170" height="4" rx="2" fill="#c8322b"/>'+
+  '<rect x="8" y="198" width="150" height="8" rx="3" fill="#333"/><rect x="8" y="212" width="100" height="6" rx="3" fill="#bbb"/>'+
+  [0,1,2,3,4].map(i=>'<rect x="288" y="'+(28+i*30)+'" width="104" height="24" rx="4" fill="'+(i===2?'#fbe9e7':'#fff')+'"/><circle cx="300" cy="'+(40+i*30)+'" r="5" fill="'+(i<2?'#3f9a5b':i===2?'#c8322b':'#ddd')+'"/><rect x="312" y="'+(36+i*30)+'" width="'+(60-i*4)+'" height="5" rx="2.5" fill="#999"/><rect x="312" y="'+(44+i*30)+'" width="40" height="3.5" rx="1.75" fill="#ccc"/>').join('');
+ const scrPhoneLesson='<rect width="100" height="210" fill="#f5f3f0"/><rect y="22" width="100" height="58" fill="url(#'+g('vid')+')"/><circle cx="50" cy="51" r="11" fill="#fff" opacity=".9"/><path d="M46 45L56 51 46 57Z" fill="#c8322b"/><rect x="6" y="86" width="88" height="3" rx="1.5" fill="#ddd"/><rect x="6" y="86" width="55" height="3" rx="1.5" fill="#c8322b"/>'+
+  [0,1,2,3].map(i=>'<rect x="6" y="'+(96+i*26)+'" width="88" height="20" rx="4" fill="#fff"/><circle cx="16" cy="'+(106+i*26)+'" r="4" fill="'+(i<2?'#3f9a5b':'#ddd')+'"/><rect x="25" y="'+(103+i*26)+'" width="50" height="5" rx="2.5" fill="#aaa"/>').join('');
+ const face=(x,y,w,h,c1,c2,sk)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+c1+'"/><circle cx="'+(x+w/2)+'" cy="'+(y+h*.42)+'" r="'+(h*.17)+'" fill="'+sk+'"/><path d="M'+(x+w/2-h*.32)+' '+(y+h)+'q0-'+(h*.36)+' '+(h*.32)+'-'+(h*.36)+'t'+(h*.32)+' '+(h*.36)+'Z" fill="'+c2+'"/>';
+ const scrCall='<rect width="400" height="228" fill="#1f2022"/>'+face(8,8,188,100,'#5b6470','#2f3a4a','#e2b893')+face(204,8,188,100,'#6d6559','#8b2b25','#c99470')+face(8,116,188,100,'#55605a','#d8d2c6','#f0c9a5')+face(204,116,188,100,'#4f5662','#30343a','#b07d5a')+
+  '<rect x="214" y="18" width="80" height="14" rx="7" fill="#c8322b"/><circle cx="226" cy="25" r="3" fill="#fff"/><text x="258" y="28" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-size="8" letter-spacing=".8" fill="#fff">IN DIRETTA</text>';
+ const scrLogin='<rect width="400" height="228" fill="#efedea"/><rect x="0" y="0" width="400" height="228" fill="url(#'+g('vid')+')" opacity=".35"/><rect x="120" y="22" width="160" height="186" rx="10" fill="#fff"/>'+
+  '<image href="logo-campus.svg" x="160" y="34" width="80" height="28"/><rect x="138" y="80" width="124" height="20" rx="10" fill="#f1efec" stroke="#ddd"/><rect x="138" y="108" width="124" height="20" rx="10" fill="#f1efec" stroke="#ddd"/><circle cx="150" cy="118" r="2.6" fill="#777"/><circle cx="159" cy="118" r="2.6" fill="#777"/><circle cx="168" cy="118" r="2.6" fill="#777"/><circle cx="177" cy="118" r="2.6" fill="#777"/><circle cx="186" cy="118" r="2.6" fill="#777"/><circle cx="195" cy="118" r="2.6" fill="#777"/><circle cx="204" cy="118" r="2.6" fill="#777"/>'+
+  '<rect x="138" y="140" width="80" height="22" rx="11" fill="#1d1d1f"/><rect x="150" y="149" width="40" height="4" rx="2" fill="#fff"/><circle cx="208" cy="151" r="7" fill="#fff"/><path d="M146 87h40" stroke="#aaa" stroke-width="4" stroke-linecap="round"/>'+
+  '<path d="M262 170h-14v-8a7 7 0 0 1 14 0" stroke="#3f9a5b" stroke-width="0" fill="none"/>';
+ // ---------- ambienti
+ const room=()=>shelf?'<rect width="1600" height="900" fill="'+u('wall')+'"/><rect width="1600" height="900" fill="'+u('win')+'"/><rect x="860" y="'+DY+'" width="760" height="12" fill="'+u('desk')+'"/><rect x="860" y="'+DY+'" width="760" height="12" fill="#000" filter="'+u('wd')+'"/><rect x="860" y="'+(DY+12)+'" width="760" height="5" fill="'+u('edge')+'"/><rect x="860" y="'+(DY+17)+'" width="760" height="26" fill="#5a4a3a" opacity=".22" filter="'+u('sh')+'"/>':'<rect width="1600" height="900" fill="'+u('wall')+'"/><rect width="1600" height="900" fill="'+u('win')+'"/>'+
+  '<g opacity=".5" filter="'+u('bl')+'"><path d="M1180 0h120l-260 '+DY+'h-120Z" fill="#fff"/><path d="M1360 0h90l-260 '+DY+'h-90Z" fill="#fff"/></g>'+
+  '<rect y="'+DY+'" width="1600" height="30" fill="'+u('desk')+'"/><rect y="'+DY+'" width="1600" height="30" fill="#000" filter="'+u('wd')+'"/><rect y="'+(DY+30)+'" width="1600" height="12" fill="'+u('edge')+'"/><rect y="'+(DY+42)+'" width="1600" height="'+(900-DY-42)+'" fill="'+(shelf?'#ddd6cc':'#b9ab9a')+'"/><rect y="'+(DY+42)+'" width="1600" height="40" fill="#3a2f25" opacity=".35" filter="'+u('sh')+'"/>'+
+  '<path d="M0 '+DY+'H1600" stroke="#efe2cc" stroke-width="1.5" opacity=".7"/>';
+ if(k==='sedi'){
+  // esterno: la sede con aula visibile dalle vetrate
+  const GY=440;
+  d+='<linearGradient id="'+g('sky')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4dfe8"/><stop offset=".5" stop-color="#ebeae7"/><stop offset="1" stop-color="#f1dfcb"/></linearGradient>'+
+   '<linearGradient id="'+g('pl')+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ece6dc"/><stop offset="1" stop-color="#d9d1c4"/></linearGradient>'+
+   '<linearGradient id="'+g('gls')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9bccb"/><stop offset=".5" stop-color="#6d8293"/><stop offset=".52" stop-color="#c3d1db"/><stop offset=".58" stop-color="#6d8293"/><stop offset="1" stop-color="#4a5c6b"/></linearGradient>'+
+   '<linearGradient id="'+g('gnd')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bdb6ac"/><stop offset="1" stop-color="#8a837a"/></linearGradient>';
+  o+='<rect width="1600" height="900" fill="'+u('sky')+'"/><g filter="'+u('bl')+'" fill="#fff" opacity=".7"><ellipse cx="1250" cy="150" rx="180" ry="24"/><ellipse cx="960" cy="210" rx="160" ry="18"/></g>';
+  o+='<path d="M0 400C200 380 420 390 640 376S1000 392 1200 380 1500 386 1600 380V460H0Z" fill="#c4c4c2" opacity=".6"/>';
+  o+='<rect y="'+GY+'" width="1600" height="'+(900-GY)+'" fill="'+u('gnd')+'"/><rect y="'+GY+'" width="1600" height="14" fill="#d8d3cb"/><rect y="'+(GY+14)+'" width="1600" height="3" fill="#a9a39a"/>';
+  // edificio
+  const X=990,W=520,T=230;
+  o+='<ellipse cx="'+(X+W/2)+'" cy="'+(GY+4)+'" rx="'+(W*.56)+'" ry="9" fill="#3a332c" opacity=".35" filter="'+u('sh')+'"/>';
+  o+='<rect x="'+X+'" y="'+T+'" width="'+W+'" height="'+(GY-T)+'" fill="'+u('pl')+'"/><rect x="'+(X-8)+'" y="'+(T-10)+'" width="'+(W+16)+'" height="12" fill="#cfc8bd"/><rect x="'+(X-8)+'" y="'+(T-10)+'" width="'+(W+16)+'" height="3" fill="#efebe5"/>';
+  for(let i=0;i<5;i++){const wx=X+24+i*100;o+='<rect x="'+wx+'" y="'+(T+22)+'" width="72" height="62" fill="#efeae2"/><rect x="'+(wx+4)+'" y="'+(T+26)+'" width="64" height="54" fill="'+u('gls')+'"/><path d="M'+(wx+36)+' '+(T+26)+'v54" stroke="#efeae2" stroke-width="2"/><rect x="'+(wx-2)+'" y="'+(T+84)+'" width="76" height="4" fill="#f6f3ee"/>'}
+  // insegna
+  o+='<rect x="'+(X+20)+'" y="'+(T+104)+'" width="'+(W-40)+'" height="34" rx="3" fill="#232326"/><image href="logo-campus.svg" x="'+(X+40)+'" y="'+(T+108)+'" width="90" height="26" style="filter:brightness(0) invert(1)"/><text x="'+(X+W-40)+'" y="'+(T+126)+'" text-anchor="end" font-family="Jost,Arial,sans-serif" font-size="11" letter-spacing="2.4" fill="#e9e6e1">FORMAZIONE SICUREZZA</text>';
+  // vetrina aula
+  const VY=T+150,VH=GY-VY;
+  o+='<rect x="'+(X+20)+'" y="'+VY+'" width="'+(W-40)+'" height="'+VH+'" fill="#3d4550"/>';
+  o+='<rect x="'+(X+60)+'" y="'+(VY+10)+'" width="120" height="44" fill="#eef0f1"/><rect x="'+(X+66)+'" y="'+(VY+16)+'" width="108" height="32" fill="#d4dce2"/><path d="M'+(X+80)+' '+(VY+38)+'l20-12 16 8 22-14 26 16" stroke="#c8322b" stroke-width="2" fill="none"/>';
+  for(let r=0;r<2;r++)for(let c=0;c<7;c++){const cx=X+44+c*62+(r?20:0),cy=VY+(r?40:24)+28;o+='<path d="M'+cx+' '+cy+'h26v4h-26Z" fill="#8c8478"/><rect x="'+(cx+2)+'" y="'+(cy-14)+'" width="6" height="14" fill="#2b2e33"/><circle cx="'+(cx+13)+'" cy="'+(cy-20)+'" r="5" fill="#'+['5b4636','2c2c2c','8a6b4a','3b2a20'][(r+c)%4]+'"/><path d="M'+(cx+6)+' '+(cy+1)+'q7-16 14 0Z" fill="#'+['5c6d80','c8322b','6a7a5a','d9d2c4','474c55'][(r*3+c)%5]+'"/>'}
+  o+='<rect x="'+(X+20)+'" y="'+VY+'" width="'+(W-40)+'" height="'+VH+'" fill="'+u('gls')+'" opacity=".42"/>';
+  for(let x=X+20;x<=X+W-20;x+=120)o+='<path d="M'+x+' '+VY+'V'+GY+'" stroke="#2c2d30" stroke-width="4"/>';
+  o+='<path d="M'+(X+20)+' '+VY+'H'+(X+W-20)+'" stroke="#2c2d30" stroke-width="4"/>';
+  o+=plant(X-30,GY+6,.75)+plant(X+W+34,GY+6,.8);
+  // spillo mappa
+  o+='<g transform="translate('+(X+W-70)+' 150)">'+'<ellipse cx="0" cy="96" rx="22" ry="5" fill="#3b2f22" opacity=".25" filter="'+u('sh2')+'"/><path d="M0 70C-6 52-30 34-30 10a30 30 0 0 1 60 0C30 34 6 52 0 70Z" fill="'+u('hr')+'"/><circle cx="0" cy="8" r="11" fill="#fff"/></g>';
+ }else{
+  o+=room();
+  if(k==='corso'){o+=binders(1380,DY,[['#c8322b','D.Lgs. 81/08',30,150],['#2d2d30','Rischi specifici',27,140],['#e7e3dc','Primo soccorso',28,146],['#c8322b','Antincendio',27,134],['#6b7076','Preposti',26,142]])+plant(1545,DY+2,.75)}
+  else if(k==='catalogo'){
+   o+=binders(1380,DY,[['#c8322b','D.Lgs. 81/08',30,150],['#2d2d30','Rischi specifici',27,140],['#e7e3dc','Primo soccorso',28,146],['#c8322b','Antincendio',27,134],['#6b7076','Preposti',26,142]]);
+   o+=plant(1545,DY+2,.75);
+   o+=vest(1060,DY,130)+helmet(1135,DY-44,.82,'w')+muffs(1295,DY,.9);
+  }else if(k==='elearning'){
+   o+=laptop(1210,330,scrLesson)+phone(1420,DY,60,scrPhoneLesson,-4)+mug(1530,DY)+helmet(1000,DY,.7,'w')+plant(910,DY+2,.75);
+  }else if(k==='calendario'){
+   // calendario da tavolo
+   let cal='';const cx=1480,cw=150,ch=150,cy=DY-ch;
+   cal+=shadow(cx,DY+1,cw*.6,.35)+'<path d="M'+(cx-cw/2-6)+' '+DY+'L'+(cx-cw/2+10)+' '+(cy+10)+'H'+(cx+cw/2-10)+'L'+(cx+cw/2+6)+' '+DY+'Z" fill="#2d2d30"/>';
+   cal+='<rect x="'+(cx-cw/2)+'" y="'+cy+'" width="'+cw+'" height="'+(ch-4)+'" rx="4" fill="'+u('pap')+'"/><rect x="'+(cx-cw/2)+'" y="'+cy+'" width="'+cw+'" height="30" rx="4" fill="#c8322b"/><text x="'+cx+'" y="'+(cy+20)+'" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-size="13" letter-spacing="3" fill="#fff">GENNAIO</text>';
+   for(let i=0;i<9;i++)cal+='<rect x="'+(cx-cw/2+12+i*15)+'" y="'+(cy-6)+'" width="4" height="12" rx="2" fill="#7a7a7e"/>';
+   for(let r=0;r<5;r++)for(let c=0;c<7;c++){const n=r*7+c-2;if(n<1||n>31)continue;const x=cx-cw/2+14+c*20.5,y=cy+50+r*19;cal+='<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-size="10" fill="'+(c===6?'#c8322b':'#444')+'">'+n+'</text>';if([12,13,26].includes(n))cal+='<circle cx="'+x+'" cy="'+(y-3.5)+'" r="8.5" fill="none" stroke="#c8322b" stroke-width="1.6"/>'}
+   o+=laptop(1250,300,scrCall)+cal+mug(1065,DY);
+  }else{ // accedi
+   o+=laptop(1250,330,scrLogin);
+   // badge con cordino
+   o+=shadow(1460,DY+1,40,.3)+'<g transform="rotate(-8 1460 '+DY+')"><path d="M1452 '+(DY-84)+'C1440 '+(DY-110)+' 1400 '+(DY-40)+' 1370 '+(DY-2)+'" stroke="#c8322b" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="1430" y="'+(DY-84)+'" width="60" height="80" rx="6" fill="'+u('pap')+'" stroke="#d8d3cb"/><rect x="1430" y="'+(DY-84)+'" width="60" height="14" rx="6" fill="#c8322b"/><rect x="1452" y="'+(DY-90)+'" width="16" height="10" rx="2" fill="#9a9da2"/><circle cx="1460" cy="'+(DY-48)+'" r="12" fill="#cfc8bd"/><path d="M1446 '+(DY-26)+'q14-18 28 0Z" fill="#cfc8bd"/><rect x="1442" y="'+(DY-20)+'" width="36" height="4" rx="2" fill="#999"/><rect x="1448" y="'+(DY-13)+'" width="24" height="3" rx="1.5" fill="#ccc"/></g>';
+   o+=mug(1040,DY)+plant(940,DY+2,.8);
+  }
+ }
+ o+='<rect width="1600" height="900" fill="#fff" filter="'+u('gn')+'"/>';
+ return '<svg viewBox="0 0 1600 900" preserveAspectRatio="'+(par||'xMaxYMin slice')+'" aria-hidden="true"><defs>'+d+'</defs>'+o+'</svg>'};
 const scene=(id,par)=>{
  if(id!=='h')return scene2(id,par);
  const g=(n)=>id+n;
@@ -1059,7 +1178,7 @@ function featHTML(){const F2=FEAT.filter(id=>P.find(p=>p.id===id));if(!F2.length
 const bizLogo=(dark)=>'<span class="bizlogo'+(dark?' dk':'')+'" role="img" aria-label="Campus Business"><img src="logo-campus.svg" alt="" width="124" height="44"><span>Business</span></span>';
 const dband=()=>'<div class="dband"><div>'+bizLogo(1)+'<div class="eyb" style="color:#b5ab9f">Per le aziende</div><h2>Gestisci la formazione di tutti i tuoi dipendenti</h2><ul>'+[['list','Fabbisogno formativo per mansione e livello di rischio'],['cal','Scadenzario con avviso prima di ogni aggiornamento'],['award','Registri e attestati scaricabili'],['pin','Corsi in aula nella tua sede']].map(x=>'<li><span class="cb">'+ic(x[0])+'</span>'+x[1]+'</li>').join('')+'</ul><a class="dpill" href="#aziende">Formazione per le aziende<span class="cb">'+ic('ar')+'</span></a></div>'+sch()+'</div>';
 const sch=()=>'<div class="sch gl"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-weight:500;font-size:18px">Scadenzario formazione</b><span class="cb sm">'+ic('cal')+'</span></div>'+[['S. Urso','Preposti agg.',88,'#c42424','tra 20 gg','vest'],['G. Francesca','Lavoratori agg.',58,'#c98a2e','tra 9 mesi','helmet'],['V. Castellano','Dirigenti',30,'#6e8a5a','tra 3 anni','brief'],['G. Munafò','Rischio alto',15,'#6e8a5a','tra 4 anni','helmet']].map(r=>'<div class="r"><span class="cb">'+ic(r[5])+'</span><span>'+r[0]+'<br><span class="note">'+r[1]+'</span></span><div class="tr"><i style="width:'+r[2]+'%;background:'+r[3]+'"></i></div><span class="note" style="white-space:nowrap">'+r[4]+'</span></div>').join('')+'<span class="note">Dati di esempio</span></div>';
-const pframe=(v,eyb,title,sub,right)=>'<section class="gw"><div class="frame page"><div class="scene">'+scene('p','xMaxYMin slice')+'</div><div class="hspace"></div><div class="ptitle"><div>'+(eyb?'<div class="eyb">'+eyb+'</div>':'')+'<h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(right||'')+'</div></div></section>';
+const pframe=(v,eyb,title,sub,right)=>'<section class="gw"><div class="frame page"><div class="scene">'+scene3(['catalogo','corso','elearning','calendario','sedi'].includes(v)?v:'accedi')+'</div><div class="hspace"></div><div class="ptitle"><div>'+(eyb?'<div class="eyb">'+eyb+'</div>':'')+'<h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(right||'')+'</div></div></section>';
 function vCatalogo(){
  const ch=(k,v,l)=>'<button data-f="'+k+'" data-v="'+v+'" aria-pressed="'+(F[k]===v)+'">'+l+'</button>';
  return pframe('catalogo','Corsi obbligatori e approfondimenti','Catalogo corsi','Corsi secondo l\'Accordo Stato-Regioni 2025 e percorsi in e-learning da seguire quando vuoi.','<label class="sbox gl" for="cq">'+ic('search')+'<input type="text" id="cq" value="'+esc(F.q)+'" placeholder="Cerca: preposti, rumore, aggiornamento"></label>')+
@@ -1101,7 +1220,7 @@ function vScheda(id){
  const rel=P.filter(p=>p!==c&&(p.cat===c.cat||p.s===c.s)).slice(0,3),T=schedaTesti(c);
  const sec=(n,t,h)=>'<div class="panel gl csec"><div class="csh"><span class="csn">'+String(n).padStart(2,'0')+'</span><h2>'+t+'</h2></div><div class="csb">'+h+'</div></div>';
  const parts=[['Presentazione',txtBlocks(T.pre)],['Destinatari',txtBlocks(T.dest)],['Programma','<ol class="steps">'+c.prog.map(p=>'<li><span>'+p+'</span></li>').join('')+'</ol>'+(c.x?'<p style="margin:14px 0 0;color:var(--acc)">'+c.x+'.</p>':'')],['Obiettivi',txtBlocks(T.obj)],['Metodologia didattica',txtBlocks(T.met)],['Valutazione del gradimento',txtBlocks(T.grad)],['Verifica di apprendimento',txtBlocks(T.ver)],['Attestati di frequenza',txtBlocks(T.atf)]];
- return pframe('catalogo',(+c.ob?(asrOf(c)?'Obbligatorio · Accordo Stato-Regioni 2025':'Formazione obbligatoria'):'Approfondimento'),c.t,c.d,(schedaFrom===id?'<span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a class="lpill gl" style="border-radius:40px;padding:6px 20px 6px 6px" href="#corsi"><span class="cb sm">'+ic('al')+'</span>I miei corsi</a><a class="lpill gl" style="border-radius:40px;padding:6px 20px 6px 6px" href="#catalogo"><span class="cb sm">'+ic('al')+'</span>Catalogo</a></span>':'<a class="lpill gl" style="border-radius:40px;padding:6px 20px 6px 6px" href="#catalogo"><span class="cb sm">'+ic('al')+'</span>Catalogo</a>'))+
+ return pframe('corso',(+c.ob?(asrOf(c)?'Obbligatorio · Accordo Stato-Regioni 2025':'Formazione obbligatoria'):'Approfondimento'),c.t,c.d,(schedaFrom===id?'<span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a class="lpill gl" style="border-radius:40px;padding:6px 20px 6px 6px" href="#corsi"><span class="cb sm">'+ic('al')+'</span>I miei corsi</a><a class="lpill gl" style="border-radius:40px;padding:6px 20px 6px 6px" href="#catalogo"><span class="cb sm">'+ic('al')+'</span>Catalogo</a></span>':'<a class="lpill gl" style="border-radius:40px;padding:6px 20px 6px 6px" href="#catalogo"><span class="cb sm">'+ic('al')+'</span>Catalogo</a>'))+
  '<section class="gw"><div class="sg"><div style="display:grid;gap:20px">'+edBox(c)+parts.map((x,i)=>sec(i+1,x[0],x[1])).join('')+'</div>'+
  '<aside class="gl">'+thumb(c)+'<dl class="fl">'+[['clock','Durata',hlab(c)],['users','Destinatari',c.cat],['list','Requisiti',c.req],['refresh','Aggiornamento',c.agg],[MIC[c.mod[0]],'Modalità',c.mod.join(', ')]].map(f=>'<div><span class="cb">'+ic(f[0])+'</span><span><dt>'+f[1]+'</dt><dd>'+f[2]+'</dd></span></div>').join('')+'</dl>'+
  '<div class="eyb" style="margin-top:4px">Come seguirlo</div>'+howTo(c)+'</aside></div>'+
