@@ -817,7 +817,7 @@ canvas.crane3d{opacity:0;transition:opacity .6s ease}canvas.crane3d.on{opacity:1
 .lsr{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:14px;color:inherit;text-decoration:none;transition:background .15s}a.lsr:hover{background:var(--line)}
 .lsr.cur{background:rgba(196,36,36,.09);box-shadow:inset 3px 0 0 #c42424}.lsr.lk{opacity:.5}
 .lst{display:grid;min-width:0}.lst b{font-size:14px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}.lst span{font-size:12.5px;color:var(--mut)}
-.lsi{flex:none;width:26px;height:26px;display:grid;place-items:center}.lsi svg{width:18px;height:18px}.lsi.ok{background:#1f8a4c;color:#fff;border-radius:50%}.lsi.ok svg{stroke:#fff}.lsi.ok svg{width:14px;height:14px}.lsi.lk{color:var(--mut)}
+.lsi{flex:none;width:26px;height:26px;display:grid;place-items:center}.lsi svg{width:18px;height:18px}.lsi.dn{background:#1f8a4c;color:#fff;border-radius:50%}.lsi.dn svg{stroke:#fff}.lsi.dn svg{width:14px;height:14px}.lsi.lk{color:var(--mut)}
 .lring{width:26px!important;height:26px!important;transform:rotate(-90deg)}.lring.big{width:44px!important;height:44px!important;flex:none}.lring circle{fill:none;stroke-width:4}.lring .rb{stroke:var(--line)}.lring .rf{stroke:#c42424;stroke-dasharray:94.25;stroke-linecap:round;transition:stroke-dashoffset .6s}.lring.big .rf{stroke:var(--grn,#1f8a4c)}
 @media (max-width:1000px){.lwrap{grid-template-columns:1fr}.lside{position:static;max-height:none}}
 .lsg{border-top:1px solid var(--line)}.lsg:first-of-type{border-top:0}.lsg>summary{list-style:none;display:flex;gap:10px;align-items:center;padding:12px 6px;cursor:pointer;border-radius:14px}.lsg>summary::-webkit-details-marker{display:none}.lsg>summary:hover{background:var(--line)}.lsg>summary .lst b{font-weight:600}
@@ -830,6 +830,7 @@ canvas.crane3d{opacity:0;transition:opacity .6s ease}canvas.crane3d.on{opacity:1
 .crsb>aside .rail2 div{font-size:17px}.crsb>aside .rail2{gap:10px}.crsb>aside .btn{font-size:17px}
 @media (max-width:1000px){.crsb{grid-template-columns:minmax(0,1fr)!important}.lside{height:auto!important}}
 #hd>.gw{transition:opacity .9s ease}#hd.idle>.gw{opacity:0;pointer-events:none}
+body .mods .dot.ok{background:var(--grn);border:1px solid var(--grn);color:#fff;border-radius:50%}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -2032,10 +2033,10 @@ function vLezione(id,i){
  const a=ans[id+':l'+i];const n=A.L.length,c=pc(id);
  const num=k=>A.dyn?(A.L[k].mi+1)+'.'+(A.L.slice(0,k+1).filter(x=>x.mi===A.L[k].mi).length):String(k+1);
  const item=k=>{const L=A.L[k],cur=k===i,ok=done(id,k),op=lOpen(id,k),f=lPct(id,k);
-  const ico=ok?'<span class="lsi ok">'+ic('check')+'</span>':!op?'<span class="lsi lk">'+ic('lock')+'</span>':'<span class="lsi">'+ring(f,'',cur?'lRing':'')+'</span>';
+  const ico=ok?'<span class="lsi dn">'+ic('check')+'</span>':!op?'<span class="lsi lk">'+ic('lock')+'</span>':'<span class="lsi">'+ring(f,'',cur?'lRing':'')+'</span>';
   const inner=ico+'<span class="lst"><b>'+num(k)+' '+L.t+'</b><span>'+(L.v?'Video · ':'')+L.min+'</span></span>';
-  return op&&!cur?'<a class="lsr'+(ok?' ok':'')+'" href="#lezione-'+id+'-'+(k+1)+'">'+inner+'</a>':'<div class="lsr'+(cur?' cur':'')+(ok?' ok':'')+(op?'':' lk')+'"'+(cur?' aria-current="step"':'')+'>'+inner+'</div>'};
- let list='';if(A.mods)A.mods.forEach((mt,mi)=>{const ks=A.L.map((L,k)=>L.mi===mi?k:-1).filter(k=>k>=0),dn=ks.filter(k=>done(id,k)).length;list+='<details class="lsg"'+(l.mi===mi?' open':'')+'><summary>'+(dn===ks.length&&ks.length?'<span class="lsi ok">'+ic('check')+'</span>':'<span class="lsi">'+ring(ks.length?dn/ks.length:0,'mod')+'</span>')+'<span class="lst"><b>'+mt+'</b><span>'+dn+' di '+ks.length+' completati</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="lsgb">'+ks.map(item).join('')+'</div></details>'});else A.L.forEach((_,k)=>list+=item(k));
+  return op&&!cur?'<a class="lsr'+(ok?' dn':'')+'" href="#lezione-'+id+'-'+(k+1)+'">'+inner+'</a>':'<div class="lsr'+(cur?' cur':'')+(ok?' dn':'')+(op?'':' lk')+'"'+(cur?' aria-current="step"':'')+'>'+inner+'</div>'};
+ let list='';if(A.mods)A.mods.forEach((mt,mi)=>{const ks=A.L.map((L,k)=>L.mi===mi?k:-1).filter(k=>k>=0),dn=ks.filter(k=>done(id,k)).length;list+='<details class="lsg"'+(l.mi===mi?' open':'')+'><summary>'+(dn===ks.length&&ks.length?'<span class="lsi dn">'+ic('check')+'</span>':'<span class="lsi">'+ring(ks.length?dn/ks.length:0,'mod')+'</span>')+'<span class="lst"><b>'+mt+'</b><span>'+dn+' di '+ks.length+' completati</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="lsgb">'+ks.map(item).join('')+'</div></details>'});else A.L.forEach((_,k)=>list+=item(k));
  const nd=nDone(id),tst=nd===n;
  list+=(tst?'<a class="lsr" href="#test-'+id+'"><span class="lsi">'+ic('ar')+'</span><span class="lst"><b>Test finale</b><span>'+A.Q.length+' domande</span></span></a>':'<div class="lsr lk"><span class="lsi lk">'+ic('lock')+'</span><span class="lst"><b>Test finale</b><span>Si sblocca alla fine</span></span></div>');
  const side='<aside class="lside"><a href="#corso-'+id+'" class="note lback">← Torna al corso</a><div class="lshead">'+ring(nd/n,'big')+'<div><b>'+c.t+'</b><span>'+nd+' di '+n+' completati</span></div></div><nav class="lslist" aria-label="Moduli del corso">'+list+'</nav></aside>';
@@ -2068,9 +2069,9 @@ function startTimer(id,i){
 /* Altezze: la colonna dei moduli è alta quanto il video, l'elenco dei moduli del corso quanto il riquadro a destra */
 function layoutSync(){const wide=innerWidth>1000;
  const sd=document.querySelector('.lside'),pl=document.querySelector('.lmain .player,.lmain .slide');
- if(sd&&pl){sd.style.height=wide?pl.offsetHeight+'px':'';const L=sd.querySelector('.lslist'),cur=sd.querySelector('.lsg[open]');if(L&&cur&&!sd.dataset.sc&&pl.offsetHeight>100){sd.dataset.sc=1;L.scrollTop=cur.offsetTop-L.offsetTop}}
+ if(sd&&pl){sd.style.height=wide?pl.offsetHeight+'px':'';const L=sd.querySelector('.lslist'),cur=sd.querySelector('.lsg[open]');if(L&&cur&&!sd.dataset.sc&&pl.offsetHeight>100){sd.dataset.sc=1;L.scrollTop+=cur.getBoundingClientRect().top-L.getBoundingClientRect().top}}
  const as=document.querySelector('.crsb>aside'),ml=document.querySelector('.crsb>.mods');
- if(as&&ml){ml.style.maxHeight=wide?Math.max(as.offsetHeight,380)+'px':'';const nx=ml.querySelector('li.nx');if(nx&&!ml.dataset.sc&&wide){ml.dataset.sc=1;let h=nx.previousElementSibling;while(h&&!h.classList.contains('modh'))h=h.previousElementSibling;ml.scrollTop=((h||nx).offsetTop-ml.offsetTop)}}}
+ if(as&&ml){ml.style.maxHeight=wide?Math.max(as.offsetHeight,380)+'px':'';const nx=ml.querySelector('li.nx');if(nx&&!ml.dataset.sc&&wide){ml.dataset.sc=1;let h=nx.previousElementSibling;while(h&&!h.classList.contains('modh'))h=h.previousElementSibling;ml.scrollTop+=(h||nx).getBoundingClientRect().top-ml.getBoundingClientRect().top}}}
 addEventListener('resize',layoutSync);
 new MutationObserver(()=>{if(document.querySelector('.lside,.crsb'))requestAnimationFrame(layoutSync)}).observe(document.documentElement,{childList:true,subtree:true});
 function fitPlayer(v){const w=v.videoWidth,h=v.videoHeight,p=v.parentNode;if(!w||!h||!p)return;p.style.setProperty('--ar',w+'/'+h);p.style.setProperty('--arn',String(w/h));p.classList.add('fit');requestAnimationFrame(layoutSync)}
