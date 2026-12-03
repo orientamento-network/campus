@@ -1413,7 +1413,8 @@ function vCookie(){
  ['Cosa sono cookie e memoria del browser','<p>I cookie sono piccoli file di testo che un sito salva nel tuo browser. Funzioni simili, come la <i>memoria locale</i> (localStorage) e la <i>memoria di sessione</i> (sessionStorage), permettono di conservare piccole informazioni sul tuo dispositivo. La normativa li tratta allo stesso modo dei cookie.</p>'],
  ['Cosa usiamo','<div class="scroll" style="margin:6px 0 0"><table class="stack"><thead><tr><th>Nome</th><th>Tipo</th><th>A cosa serve</th><th>Durata</th></tr></thead><tbody>'+
   row('sb-…-auth-token','Memoria locale, tecnica','Mantiene attivo il tuo accesso all\'area riservata, così non devi inserire la password a ogni pagina.','Fino all\'uscita (logout) o alla scadenza della sessione')+
-  row('campus_in','Memoria locale, tecnica','Ricorda se hai effettuato l\'accesso, per mostrarti subito il pulsante giusto.','Fino all\'uscita (logout)')+
+  row('campus_seen','Memoria locale, tecnica','Ricorda quando hai usato Campus l\'ultima volta: dopo 24 ore senza attività ti disconnettiamo per sicurezza.','Fino all\'uscita (logout)')+
+   row('campus_in','Memoria locale, tecnica','Ricorda se hai effettuato l\'accesso, per mostrarti subito il pulsante giusto.','Fino all\'uscita (logout)')+
   row('navhint','Memoria di sessione, tecnica','Evita di ripetere più di due volte l\'animazione che mostra che una barra si può scorrere.','Fino alla chiusura della scheda')+
   '</tbody></table></div><p>Non usiamo cookie veri e propri: queste informazioni restano sul tuo dispositivo e non servono a riconoscerti su altri siti.</p>'],
  ['Servizi esterni','<p>Il sito è ospitato da Netlify e i dati dell\'area riservata sono gestiti da Supabase: questi fornitori trattano gli indirizzi IP necessari a far funzionare il servizio, come descritto nell\'<a href="#privacy">informativa privacy</a>. Caratteri tipografici e librerie sono ospitati sul nostro sito.</p><p><b>Controllo anti-bot.</b> Solo nelle pagine con un modulo (accesso, registrazione, recupero password, "Scrivici") usiamo <b>Cloudflare Turnstile</b>, un servizio che distingue le persone dai programmi automatici senza farti risolvere enigmi. Per farlo Cloudflare analizza alcuni dati tecnici del browser e della connessione, non usa cookie di profilazione e non usa i dati per pubblicità. È uno strumento di sicurezza necessario a proteggere il servizio, per cui non richiede consenso.</p><p>Se apri un collegamento esterno, per esempio "Apri in Maps" nella pagina delle sedi, arrivi su un sito di altri (Google) che applica la propria cookie policy.</p>'],
@@ -1877,7 +1878,20 @@ function vTutor(){
 }
 let READY=false,LOGGED=false,authErr='';
 
-const setLogged=v=>{LOGGED=v;try{v?localStorage.setItem('campus_in','1'):localStorage.removeItem('campus_in')}catch(e){}};
+const setLogged=v=>{LOGGED=v;try{v?localStorage.setItem('campus_in','1'):(localStorage.removeItem('campus_in'),localStorage.removeItem('campus_seen'))}catch(e){}};
+/* Uscita automatica dopo 24 ore senza usare il sito */
+const IDLE_MAX=864e5,IDLE_MSG='Per sicurezza ti abbiamo disconnesso: non usavi Campus da più di 24 ore. Accedi di nuovo per continuare.';
+const lastSeen=()=>{try{return +localStorage.getItem('campus_seen')||0}catch(e){return 0}};
+const idleOut=()=>{const t=lastSeen();return !!t&&Date.now()-t>IDLE_MAX};
+function markSeen(){try{localStorage.setItem('campus_seen',String(Date.now()))}catch(e){}}
+(function(){let lastW=0,busyOut=false;
+ async function tick(){if(typeof sb==='undefined'||!sb||!LOGGED||busyOut)return;
+  if(idleOut()){busyOut=true;try{await sb.auth.signOut()}catch(e){}setLogged(false);try{sessionStorage.setItem('campus_idle','1')}catch(e){}location.hash='accedi';location.reload();return}
+  const n=Date.now();if(n-lastW>6e4){lastW=n;markSeen()}}
+ ['pointerdown','keydown','scroll','touchstart'].forEach(e=>addEventListener(e,tick,{passive:true,capture:true}));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+ addEventListener('focus',tick);
+})();
 const CFRE=/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/;
 const fullName=pr=>pr?((pr.nome||'')+' '+(pr.cognome||'')).trim():'';
 const PF=[['nome','Nome','given-name',1],['cognome','Cognome','family-name',1],['cf','Codice fiscale','off',1],['nascita','Data di nascita','bday',1,'date'],['email','Email','email',1,'email'],['tel','Telefono','tel',0,'tel'],['azienda','Azienda','organization',0],['piva','P.IVA azienda','off',0],['mansione','Mansione','organization-title',0],['sesso','Sesso','sex',1,'sel'],['luogo','Comune o stato estero di nascita','off',1,'luogo']];
@@ -1931,7 +1945,7 @@ function vAuth(m){
  if(signupDone)return top+authCard('<span class="cb dk">'+ic('mail')+'</span><h2 style="margin-top:12px">Controlla la tua email</h2><p style="color:var(--mut)">Ti abbiamo inviato un messaggio a <b>'+esc(signupDone)+'</b>. Apri il link contenuto nell\'email per attivare l\'account, poi accedi. Se non lo trovi, guarda nella cartella spam.</p><a class="dpill red" href="#accedi" style="justify-self:start">Vai all\'accesso<span class="cb">'+ic('ar')+'</span></a>');
  if(st.prof&&LOGGED)return top+authCard('<h2>Hai già un account</h2><p style="color:var(--mut)">Risulti registrato come <b>'+esc(fullName(st.prof))+'</b> ('+esc(st.prof.email)+').</p><a class="dpill red" href="#accedi" style="justify-self:start">Vai all\'accesso<span class="cb">'+ic('ar')+'</span></a>');
  }
- return top+authCard('<div data-pane="a"'+(m==='a'?'':' hidden')+'>'+'<h2>Accedi</h2><form class="form" id="lf" novalidate style="max-width:none;margin-top:14px"><div><label for="l-e">Email</label><input type="email" id="l-e" autocomplete="username" value="'+esc(st.prof&&st.prof.email||'')+'"></div><div><label for="l-p">Password</label><input type="password" id="l-p" autocomplete="current-password"></div><div class="authrow"><label class="ck"><input type="checkbox" id="l-r" checked> Ricordami</label><button type="button" class="lnk" id="lForgot">Password dimenticata?</button></div>'+tsBox('lf')+'<div id="lerr" class="fb" style="color:var(--acc)" role="alert">'+esc(authErr)+'</div><button class="dpill red" type="submit" style="justify-self:start">Accedi<span class="cb">'+ic('ar')+'</span></button></form>'+
+ return top+authCard('<div data-pane="a"'+(m==='a'?'':' hidden')+'>'+'<h2>Accedi</h2><form class="form" id="lf" novalidate style="max-width:none;margin-top:14px"><div><label for="l-e">Email</label><input type="email" id="l-e" autocomplete="username" value="'+esc(st.prof&&st.prof.email||'')+'"></div><div><label for="l-p">Password</label><input type="password" id="l-p" autocomplete="current-password"></div><div class="authrow"><button type="button" class="lnk" id="lForgot">Password dimenticata?</button></div>'+tsBox('lf')+'<div id="lerr" class="fb" style="color:var(--acc)" role="alert">'+esc(authErr)+'</div><button class="dpill red" type="submit" style="justify-self:start">Accedi<span class="cb">'+ic('ar')+'</span></button></form>'+
  '<div class="authalt"><span class="note">Non hai ancora un account?</span> <a class="lnk" href="#registrati">Registrati</a></div>'+'</div><div data-pane="r"'+(m==='r'?'':' hidden')+'>'+'<h2>Crea il tuo account</h2><form class="form" id="rf" novalidate style="max-width:none;margin-top:14px">'+pfRows({},1)+
  '<div class="eyb" style="margin-top:8px">Credenziali</div><div class="two2"><div><label for="r-p">Password *</label><input type="password" id="r-p" autocomplete="new-password"></div><div><label for="r-p2">Ripeti password *</label><input type="password" id="r-p2" autocomplete="new-password"></div></div><p class="note" style="margin:0">Almeno 8 caratteri, con una lettera e un numero.</p>'+
  '<label class="ck"><input type="checkbox" id="r-pr"> <span>Ho letto l\'<a href="#privacy" target="_blank">informativa privacy</a> e acconsento al trattamento dei dati per l\'erogazione dei corsi *</span></label><label class="ck"><input type="checkbox" id="r-tc"> <span>Accetto le <a href="#condizioni" target="_blank">condizioni d\'uso</a> della piattaforma e prenderò visione del documento progettuale di ogni corso al momento dell\'iscrizione *</span></label><label class="ck"><input type="checkbox" id="r-mk"> Voglio ricevere comunicazioni su nuovi corsi e scadenze (facoltativo)</label>'+
@@ -1959,7 +1973,7 @@ async function authSubmit(id){
  if(id==='lf'){const em=$('#l-e').value.trim().toLowerCase(),pw=$('#l-p').value,err=$('#lerr');err.style.color='var(--acc)';
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent='Inserisci la tua email.';return}if(!pw){err.textContent='Inserisci la password.';return}
   busy(true);const tk=await tsToken('lf');if(!tk){busy(false);err.textContent='Verifica anti-bot non completata: attendi qualche secondo e riprova.';return}const r=await sb.auth.signInWithPassword({email:em,password:pw,options:{captchaToken:tk}});busy(false);tsReset('lf');
-  if(r.error){err.textContent=amsg(r.error);return}
+  if(r.error){err.textContent=amsg(r.error);return}markSeen();
   await sb.from('events').insert({user_id:r.data.user.id,tipo:'accesso',testo:'Accesso alla piattaforma (login)',actor:r.data.user.id});
   goFresh(after||'corsi');return}
  if(id==='rf'){await comLoad().catch(()=>{});const o=readProf(),err=$('#rerr');err.style.color='var(--acc)';let m=checkProf(o);const p1=$('#r-p').value,p2=$('#r-p2').value;
@@ -2274,7 +2288,9 @@ async function initApp(){
  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;setTimeout(()=>{location.hash='nuova-password'},0)}});
  if(location.search.includes('v='))history.replaceState(null,'',location.pathname+location.hash);
- const {data:{session}}=await sb.auth.getSession();SESSION=session;await loadCats();db=DBA;usr=USRA;downloads=null;
+ const fromLink=/access_token|type=/.test(location.hash);try{if(sessionStorage.getItem('campus_idle')){sessionStorage.removeItem('campus_idle');authErr=IDLE_MSG}}catch(e){}let {data:{session}}=await sb.auth.getSession();
+ if(session&&!fromLink&&idleOut()){try{await sb.auth.signOut()}catch(e){}session=null;authErr=IDLE_MSG;setLogged(false);if(isApp())history.replaceState(null,'',location.pathname+'#accedi')}
+ if(session)markSeen();SESSION=session;await loadCats();db=DBA;usr=USRA;downloads=null;
  const onCourses=snap=>{DC={};let meta=false;snap.docs.forEach(d=>{if(!d.exists)return;if(d.id==='_meta'){meta=true;return}DC[d.id]={...d.data(),id:d.id}});SEEDED=meta;applyDC();if(READY&&!/^#(admin-|lezione-|test-)/.test(location.hash))route()};
  loadEdz().then(()=>{if(/^#scheda-/.test(location.hash))route()});
  if(!session){LOGGED=false;db.collection('corsi').onSnapshot(onCourses,()=>{});return}
