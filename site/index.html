@@ -2415,8 +2415,8 @@ function presCourse(){const h=location.hash.slice(1),m=h.match(/^lezione-(.+)-\d
 function beep(f,g,d){const a=PR.au;if(!a||a.state!=='running')return;try{const o=a.createOscillator(),v=a.createGain();o.type='square';o.frequency.value=f;v.gain.setValueAtTime(0,a.currentTime);v.gain.linearRampToValueAtTime(g,a.currentTime+.01);v.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(v);v.connect(a.destination);o.start();o.stop(a.currentTime+d+.02)}catch(e){}}
 setInterval(()=>{const now=Date.now();if(PR.show){presTick(now);return}
  const id=presCourse();if(!id){PR.last=0;return}
- if(PR.id!==id){PR.id=id;PR.el=0;PR.acc={}}
- if(PR.last)PR.el+=(now-PR.last)/1000;PR.last=now;
+ if(PR.id!==id){PR.id=id;const sv=st.corsi[id].prs||{};PR.el=+sv.el||0;PR.acc=Object.assign({},sv.acc||{})}
+ if(PR.last)PR.el+=(now-PR.last)/1000;PR.last=now;st.corsi[id].prs={el:Math.round(PR.el),acc:PR.acc};
  if(PR.el>=AC[id].pres*60)showPres(id)},250);
 function showPres(id){PR.show=true;PR.t0=Date.now();PR.nb=0;const v=$('#vid');PR.wasPlaying=!!(v&&!v.paused);if(v)v.pause();
  const d=document.createElement('div');d.className='pres-ov';d.id='presOv';d.innerHTML='<div class="pres-box" role="alertdialog" aria-modal="true" aria-labelledby="presT" aria-describedby="presD"><div class="pres-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rb"/><circle cx="60" cy="60" r="52" class="rf" id="presArc"/></svg><b id="presN">30</b></div><h2 id="presT">Sei ancora presente?</h2><p id="presD">Per la validità del corso confermiamo periodicamente la tua presenza. Se non confermi entro 30 secondi verrai disconnesso dal corso e il tempo dall\'ultima conferma non verrà conteggiato.</p><button class="btn" id="presOk">Sono presente</button></div>';
@@ -2426,10 +2426,10 @@ function presTick(now){const t=(now-PR.t0)/1000,left=Math.max(0,30-t),n=$('#pres
  const gap=Math.max(.22,1.6-t*.05);if(t>=PR.nb){beep(620+t*18,.05+t*.012,.14);if(t>15)setTimeout(()=>beep(900+t*15,.06+t*.012,.12),110);PR.nb=t+gap}
  if(left<=0)presFail()}
 function presClose(){PR.show=false;const o=$('#presOv');if(o)o.remove()}
-function presOk(){const id=PR.id,t=Math.round((Date.now()-PR.t0)/1000);presClose();PR.el=0;PR.last=Date.now();PR.acc={};log('Presenza confermata (dopo '+t+' s)',id);const v=$('#vid');if(v&&PR.wasPlaying)v.play().catch(()=>{})}
+function presOk(){const id=PR.id,t=Math.round((Date.now()-PR.t0)/1000);presClose();PR.el=0;PR.last=Date.now();PR.acc={};if(st.corsi[id])st.corsi[id].prs={el:0,acc:{}};log('Presenza confermata (dopo '+t+' s)',id);save();const v=$('#vid');if(v&&PR.wasPlaying)v.play().catch(()=>{})}
 function presFail(){const id=PR.id;presClose();let lost=0;
  Object.entries(PR.acc).forEach(([k,sec])=>{const i=+k.split(':')[1],s=cs(id)&&cs(id).lez&&cs(id).lez[i];if(s){s.sec=Math.max(0,(s.sec||0)-sec);lost+=sec}});
- PR.acc={};PR.el=0;PR.last=0;PR.id=null;log('Presenza non confermata: disconnesso dal corso'+(lost?' ('+fmtT(lost)+' non conteggiati)':''),id);save();
+ PR.acc={};PR.el=0;PR.last=0;PR.id=null;if(st.corsi[id])st.corsi[id].prs={el:0,acc:{}};log('Presenza non confermata: disconnesso dal corso'+(lost?' ('+fmtT(lost)+' non conteggiati)':''),id);save();
  location.hash='corsi';
  const d=document.createElement('div');d.className='pres-ov';d.id='presOv2';d.innerHTML='<div class="pres-box" role="alertdialog" aria-modal="true" aria-labelledby="pxT"><span class="cb dk" style="margin:0 auto">'+ic('clock')+'</span><h2 id="pxT">Sei stato disconnesso dal corso</h2><p>Non abbiamo ricevuto la conferma di presenza entro 30 secondi'+(lost?': '+fmtT(lost)+' di fruizione dall\'ultima conferma non sono stati conteggiati':'')+'. L\'evento è stato registrato. Puoi rientrare quando vuoi e riprendere dal punto in cui eri.</p><button class="btn" id="presBye">Ho capito</button></div>';
  document.body.appendChild(d);setTimeout(()=>{const b=$('#presBye');if(b)b.focus()},50)}
