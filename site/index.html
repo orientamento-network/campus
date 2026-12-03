@@ -811,7 +811,7 @@ canvas.crane3d{opacity:0;transition:opacity .6s ease}canvas.crane3d.on{opacity:1
 .lwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}.lmain{min-width:0}
 .ltit{font-size:clamp(26px,3vw,38px);margin:8px 0 4px;line-height:1.15}.ltit span{display:block;font-size:14px;font-weight:500;color:var(--mut);letter-spacing:.02em;margin-bottom:6px}
 .lnav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:24px}.lnav .note{margin:0}
-.lside{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;border-radius:24px;padding:18px;background:var(--card,rgba(255,255,255,.6));border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lside{border-radius:24px;padding:18px;background:light-dark(rgba(255,255,255,.94),rgba(32,32,34,.94));color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 40px rgba(30,30,35,.10)}
 .lside .lback{display:none}.lshead{display:flex;gap:12px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px}.lshead b{display:block;font-size:15px;line-height:1.25}.lshead span{font-size:13px;color:var(--mut)}
 .lsm{padding:14px 4px 6px}.lsm span{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}.lsm b{font-size:14px}
 .lsr{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:14px;color:inherit;text-decoration:none;transition:background .15s}a.lsr:hover{background:var(--line)}
@@ -820,6 +820,10 @@ canvas.crane3d{opacity:0;transition:opacity .6s ease}canvas.crane3d.on{opacity:1
 .lsi{flex:none;width:26px;height:26px;display:grid;place-items:center}.lsi svg{width:18px;height:18px}.lsi.ok{background:#1f8a4c;color:#fff;border-radius:50%}.lsi.ok svg{stroke:#fff}.lsi.ok svg{width:14px;height:14px}.lsi.lk{color:var(--mut)}
 .lring{width:26px!important;height:26px!important;transform:rotate(-90deg)}.lring.big{width:44px!important;height:44px!important;flex:none}.lring circle{fill:none;stroke-width:4}.lring .rb{stroke:var(--line)}.lring .rf{stroke:#c42424;stroke-dasharray:94.25;stroke-linecap:round;transition:stroke-dashoffset .6s}.lring.big .rf{stroke:var(--grn,#1f8a4c)}
 @media (max-width:1000px){.lwrap{grid-template-columns:1fr}.lside{position:static;max-height:none}}
+.lsg{border-top:1px solid var(--line)}.lsg:first-of-type{border-top:0}.lsg>summary{list-style:none;display:flex;gap:10px;align-items:center;padding:12px 6px;cursor:pointer;border-radius:14px}.lsg>summary::-webkit-details-marker{display:none}.lsg>summary:hover{background:var(--line)}.lsg>summary .lst b{font-weight:600}
+.lsg .chev{width:18px;height:18px;margin-left:auto;flex:none;fill:none;stroke:var(--mut);stroke-width:2;transition:transform .2s}.lsg[open] .chev{transform:rotate(180deg)}.lsgb{padding:0 0 8px 10px}
+.lring.mod .rf{stroke:var(--grn)}.lshead{margin-bottom:0}.lslist>.lsr{margin-top:8px;border-top:1px solid var(--line);border-radius:0 0 14px 14px;padding-top:14px}
+.resume{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,10,12,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:3;padding:16px}.rbox{background:light-dark(#fff,#1e1e20);color:var(--ink);border-radius:22px;padding:22px 24px;max-width:420px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}.rbox b{font-size:20px}.rbox p{margin:6px 0 16px;color:var(--mut)}.ract{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -2025,9 +2029,9 @@ function vLezione(id,i){
   const ico=ok?'<span class="lsi ok">'+ic('check')+'</span>':!op?'<span class="lsi lk">'+ic('lock')+'</span>':'<span class="lsi">'+ring(f,'',cur?'lRing':'')+'</span>';
   const inner=ico+'<span class="lst"><b>'+num(k)+' '+L.t+'</b><span>'+(L.v?'Video · ':'')+L.min+'</span></span>';
   return op&&!cur?'<a class="lsr'+(ok?' ok':'')+'" href="#lezione-'+id+'-'+(k+1)+'">'+inner+'</a>':'<div class="lsr'+(cur?' cur':'')+(ok?' ok':'')+(op?'':' lk')+'"'+(cur?' aria-current="step"':'')+'>'+inner+'</div>'};
- let list='';if(A.mods)A.mods.forEach((mt,mi)=>{list+='<div class="lsm"><span>Modulo '+(mi+1)+'</span><b>'+mt+'</b></div>';A.L.forEach((L,k)=>{if(L.mi===mi)list+=item(k)})});else A.L.forEach((_,k)=>list+=item(k));
+ let list='';if(A.mods)A.mods.forEach((mt,mi)=>{const ks=A.L.map((L,k)=>L.mi===mi?k:-1).filter(k=>k>=0),dn=ks.filter(k=>done(id,k)).length;list+='<details class="lsg"'+(l.mi===mi?' open':'')+'><summary>'+(dn===ks.length&&ks.length?'<span class="lsi ok">'+ic('check')+'</span>':'<span class="lsi">'+ring(ks.length?dn/ks.length:0,'mod')+'</span>')+'<span class="lst"><b>'+mt+'</b><span>'+dn+' di '+ks.length+' completati</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="lsgb">'+ks.map(item).join('')+'</div></details>'});else A.L.forEach((_,k)=>list+=item(k));
  const nd=nDone(id),tst=nd===n;
- list+='<div class="lsm"><b>Verifica finale</b></div>'+(tst?'<a class="lsr" href="#test-'+id+'"><span class="lsi">'+ic('ar')+'</span><span class="lst"><b>Test finale</b><span>'+A.Q.length+' domande</span></span></a>':'<div class="lsr lk"><span class="lsi lk">'+ic('lock')+'</span><span class="lst"><b>Test finale</b><span>Si sblocca alla fine</span></span></div>');
+ list+=(tst?'<a class="lsr" href="#test-'+id+'"><span class="lsi">'+ic('ar')+'</span><span class="lst"><b>Test finale</b><span>'+A.Q.length+' domande</span></span></a>':'<div class="lsr lk"><span class="lsi lk">'+ic('lock')+'</span><span class="lst"><b>Test finale</b><span>Si sblocca alla fine</span></span></div>');
  const side='<aside class="lside"><a href="#corso-'+id+'" class="note lback">← Torna al corso</a><div class="lshead">'+ring(nd/n,'big')+'<div><b>'+c.t+'</b><span>'+nd+' di '+n+' completati</span></div></div><nav class="lslist" aria-label="Moduli del corso">'+list+'</nav></aside>';
  const main='<div class="lmain"><a href="#corso-'+id+'" class="note">← '+c.t+'</a><h1 class="ltit">'+(A.mods?'<span>Modulo '+(l.mi+1)+' · '+l.mt+'</span>':'')+l.t+'</h1>'+
  (l.v?'<div class="player" id="plr"><video id="vid" '+(isBV(l.v)?'data-bv="'+esc(bvId(l.v))+'" data-bc="'+esc(id)+'"':'src="'+esc(vsrc(l.v))+'"')+' controls controlslist="nodownload noplaybackrate" disablepictureinpicture playsinline preload="metadata"></video></div>':
@@ -2055,8 +2059,11 @@ function startTimer(id,i){
  },1000);
 }
 function fitPlayer(v){const w=v.videoWidth,h=v.videoHeight,p=v.parentNode;if(!w||!h||!p)return;p.style.setProperty('--ar',w+'/'+h);p.style.setProperty('--arn',String(w/h));p.classList.add('fit')}
+function askResume(v,s){v._ask=1;const p=v.parentNode;if(!p)return;const t=Math.floor(s.pos),mm=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+ const d=document.createElement('div');d.className='resume';d.innerHTML='<div class="rbox"><b>Bentornato</b><p>L\'ultima volta eri arrivato a <strong>'+mm+'</strong>.</p><div class="ract"><button class="btn" type="button" data-rs="1">Riprendi da '+mm+'</button><button class="btn ghost" type="button" data-rs="0">Ricomincia dall\'inizio</button></div></div>';
+ p.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;if(b.dataset.rs==='1')v.currentTime=s.pos;else{v.currentTime=0;s.pos=0}d.remove();v.play().catch(()=>{})})}
 function bindVideo(id,i){const vid=$('#vid');if(!vid)return;const s=cs(id).lez[i];
- vid.addEventListener('loadedmetadata',()=>{fitPlayer(vid);s.vd=vid.duration||0;if(s.pos&&s.pos<vid.duration-2)vid.currentTime=s.pos;updLesson(id,i)});
+ vid.addEventListener('loadedmetadata',()=>{fitPlayer(vid);s.vd=vid.duration||0;if(s.pos>5&&s.pos<vid.duration-5&&!vid._ask)askResume(vid,s);updLesson(id,i)});
  vid.addEventListener('seeking',()=>{if(vid.currentTime>(s.max||0)+1)vid.currentTime=s.max||0});
  vid.addEventListener('timeupdate',()=>{if(vid.seeking)return;if(vid.currentTime<=(s.max||0)+2)s.max=Math.max(s.max||0,vid.currentTime);s.pos=vid.currentTime;updLesson(id,i)});
  vid.addEventListener('ended',()=>{s.max=vid.duration;s.pos=0;updLesson(id,i);save()});
@@ -2274,7 +2281,7 @@ function courseOf(h){const m=h.match(/^(?:lezione-(.+)-\d+|test-(.+)|corso-(.+))
 function trackSession(h){const c=courseOf(h);if(c===curC)return;if(curC)log('Uscita dal corso',curC);if(c)log('Ingresso nel corso',c);curC=c}
 addEventListener('pagehide',()=>{if(curC){log('Uscita dal corso (chiusura pagina)',curC);curC=null}});
 function route(){
- clearInterval(timer);timer=null;
+ if(timer)save();clearInterval(timer);timer=null;
  let h=location.hash.slice(1)||'home';if(/[=&]/.test(h))h='home';
  if(h==='corso'){location.replace('#corso-dl-sens');return}
  const PUB={'nuova-password':vNuovaPw,home:vHome,catalogo:vCatalogo,elearning:vElearning,calendario:vCalendario,sedi:vSedi,contatti:vSedi,aziende:vAziende,accedi:vAccedi,registrati:vRegistrati,privacy:vPrivacy,condizioni:vCondizioni,cookie:vCookie};
