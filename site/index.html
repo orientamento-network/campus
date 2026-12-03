@@ -805,6 +805,7 @@ canvas.crane3d{position:absolute;inset:0;width:100%;height:100%;display:block;po
 .frame.home.c3d .scene .crane,.frame.home.c3d .scene .bld{display:none}
 
 canvas.crane3d{opacity:0;transition:opacity .6s ease}canvas.crane3d.on{opacity:1}
+.player,.vbox{position:relative}.bvnote{position:absolute;inset:auto 12px 12px 12px;background:rgba(20,20,22,.82);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.4;text-align:center}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -1451,7 +1452,8 @@ function vCorsi(){
 }
 const CATIC={'Lavoratori':'helmet','Preposti':'vest','Dirigenti':'brief','Datori di lavoro':'tie','Figure della prevenzione':'shield','Emergenze':'flame','Attrezzature e cantiere':'scaf','Tutti':'monitor'};
 let DC={},assets=null,ed=null,edDirty=false,edSaving=false,upl={},LOCALV={};
-const vsrc=v=>!v?'':v.startsWith('local:')?(LOCALV[v]||''):SB_URL+'/storage/v1/object/public/video/'+encodeURIComponent(v);
+const isBV=v=>!!v&&v.startsWith('bunny:'),bvId=v=>v.slice(6);
+const vsrc=v=>!v||isBV(v)?'':v.startsWith('local:')?(LOCALV[v]||''):SB_URL+'/storage/v1/object/public/video/'+encodeURIComponent(v);
 const fmtDur=s=>{s=Math.round(s||0);const m=Math.floor(s/60),r=s%60;return m+':'+String(r).padStart(2,'0')};
 const subs=c=>(c.moduli||[]).flatMap((m,mi)=>(m.sub||[]).map((x,si)=>({...x,mi,si,mt:m.t})));
 const totDur=c=>subs(c).reduce((a,x)=>a+(x.dur||0),0);
@@ -1937,7 +1939,7 @@ function vAdminEdit(id){
  ((c.mod||[]).includes('E-learning')?'<div class="panel gl"><div class="shead"><h2>Contenuti e-learning: moduli e sottomoduli</h2><button class="btn ghost" data-act="modAdd" style="min-height:42px">+ Modulo</button></div>'+
  (c.moduli||[]).map((m,mi)=>'<div class="modbox"><div class="modhead"><span class="mnum">'+(mi+1)+'</span>'+inp('moduli.'+mi+'.t',m.t,'Titolo del modulo')+'<div class="tools"><button class="cb sm" data-act="modUp" data-m="'+mi+'" aria-label="Sposta su"'+(mi?'':' disabled')+'>'+ic('al').replace('<svg','<svg style="transform:rotate(90deg)"')+'</button><button class="cb sm" data-act="modDn" data-m="'+mi+'" aria-label="Sposta giù"'+(mi<c.moduli.length-1?'':' disabled')+'>'+ic('ar').replace('<svg','<svg style="transform:rotate(90deg)"')+'</button><button class="cb sm del" data-act="modDel" data-m="'+mi+'" aria-label="Elimina modulo">'+ic('cross').replace('M12 8v8M8 12h8','M8 8l8 8M16 8l-8 8')+'</button></div></div>'+
  (m.sub||[]).map((x,si)=>{const k=mi+'-'+si,p='moduli.'+mi+'.sub.'+si,u=upl[k];return '<div class="subbox"><div class="subhead"><span class="snum">'+(mi+1)+'.'+(si+1)+'</span>'+inp(p+'.t',x.t,'Titolo del sottomodulo')+'<div class="tools"><button class="cb sm" data-act="subUp" data-m="'+mi+'" data-s="'+si+'" aria-label="Sposta su"'+(si?'':' disabled')+'>'+ic('al').replace('<svg','<svg style="transform:rotate(90deg)"')+'</button><button class="cb sm" data-act="subDn" data-m="'+mi+'" data-s="'+si+'" aria-label="Sposta giù"'+(si<m.sub.length-1?'':' disabled')+'>'+ic('ar').replace('<svg','<svg style="transform:rotate(90deg)"')+'</button><button class="cb sm del" data-act="subDel" data-m="'+mi+'" data-s="'+si+'" aria-label="Elimina sottomodulo">'+ic('cross').replace('M12 8v8M8 12h8','M8 8l8 8M16 8l-8 8')+'</button></div></div>'+
- '<div class="subgrid"><div class="vbox">'+(x.v&&vsrc(x.v)?'<video src="'+esc(vsrc(x.v))+'" controls preload="metadata" playsinline></video><div class="vmeta"><span>'+esc(x.vn||'video')+' · '+fmtDur(x.dur)+'</span><label class="lnk">Sostituisci<input type="file" accept="video/mp4,video/webm" data-up="'+k+'" hidden></label></div>':u?'<div class="vdrop busy"><span class="spin"></span>'+esc(u)+'</div>':'<label class="vdrop">'+ic('video')+'<b>Carica il video</b><span class="note">MP4 o WebM, max 50 MB</span><input type="file" accept="video/mp4,video/webm" data-up="'+k+'" hidden></label>')+'</div>'+
+ '<div class="subgrid"><div class="vbox">'+(x.v&&(isBV(x.v)||vsrc(x.v))?'<video '+(isBV(x.v)?'data-bv="'+esc(bvId(x.v))+'" data-bc="'+esc(ed.id)+'"':'src="'+esc(vsrc(x.v))+'"')+' controls preload="metadata" playsinline></video><div class="vmeta"><span>'+esc(x.vn||'video')+' · '+fmtDur(x.dur)+'</span><label class="lnk">Sostituisci<input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" data-up="'+k+'" hidden></label></div>':u?'<div class="vdrop busy"><span class="spin"></span><span data-upk="'+k+'">'+esc(u)+'</span></div>':'<label class="vdrop">'+ic('video')+'<b>Carica il video</b><span class="note">MP4, MOV o WebM</span><input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" data-up="'+k+'" hidden></label>')+'</div>'+
  '<div style="display:grid;gap:10px">'+fld('Testo o appunti sotto il video',ta(p+'.testo',x.testo,'Facoltativo'))+
  (x.q?'<div><label>Domanda di verifica</label>'+qEd(p+'.q',x.q)+'<button class="lnk" data-act="qDel" data-m="'+mi+'" data-s="'+si+'">Togli la domanda</button></div>':'<button class="lnk" data-act="qAdd" data-m="'+mi+'" data-s="'+si+'">+ Domanda di verifica</button>')+'</div></div></div>'}).join('')+
  '<button class="lnk addsub" data-act="subAdd" data-m="'+mi+'">+ Sottomodulo</button></div>').join('')+'</div>'+
@@ -1950,15 +1952,14 @@ function edSet(path,val){const ks=path.split('.');let o=ed;for(let i=0;i<ks.leng
 function rerenderEd(){const y=scrollY;$('#app').innerHTML=vAdminEdit(ed.id);accInit();scrollTo(0,y)}
 async function doUpload(k,file){
  const [mi,si]=k.split('-').map(Number),x=ed.moduli[mi].sub[si];
- if(!/^video\/(mp4|webm)$/.test(file.type)){banner('Formato non supportato: usa un video MP4 o WebM.');return}
- if(file.size>50*1048576){banner('Il video "'+file.name+'" supera i 50 MB: comprimilo o dividilo in più sottomoduli.');return}
+ if(!/^video\//.test(file.type)){banner('Formato non supportato: carica un file video (MP4, MOV o WebM).');return}
  upl[k]='Caricamento di '+file.name+'…';rerenderEd();
  const dur=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{r(v.duration||0);URL.revokeObjectURL(v.src)};v.onerror=()=>r(0);v.src=URL.createObjectURL(file)});
  try{
-  if(assets){const res=await assets.upload(file,{type:file.type});x.v=res.id}
+  if(assets){const old=x.v;const res=await assets.upload(file,{type:file.type,onProgress:f=>{upl[k]='Caricamento di '+file.name+'… '+Math.round(f*100)+'%';const n=document.querySelector('[data-upk="'+k+'"]');if(n)n.textContent=upl[k]}});x.v=res.id;if(old&&isBV(old)&&old!==res.id)assets.delete(old).catch(()=>{})}
   else{const key='local:'+Date.now().toString(36);LOCALV[key]=URL.createObjectURL(file);x.v=key}
   x.vn=file.name;x.dur=Math.round(dur);delete upl[k];edDirty=true;await saveCourse(ed);rerenderEd();
- }catch(e){delete upl[k];rerenderEd();banner('Caricamento non riuscito'+(e&&e.code==='too_large'?': il file supera i 50 MB.':e&&e.code==='quota_or_state'?': spazio esaurito.':'.'))}
+ }catch(e){delete upl[k];rerenderEd();banner('Caricamento non riuscito'+(e&&e.code==='too_large'?': il file supera i 50 MB.':e&&e.code==='format'?': usa un video MP4 o WebM.':e&&e.code==='quota_or_state'?': spazio esaurito.':'. Controlla la connessione e riprova.'))}
 }
 
 const scadGg=id=>{const d=DC[id];const n=parseInt(d&&d.scad,10);return n>0?n:90};
@@ -1996,7 +1997,7 @@ function vLezione(id,i){
  const s=(cs(id).lez||{})[i]||{sec:0};const a=ans[id+':l'+i];const n=A.L.length;
  const d=lDur(id,i),pct=l.v?(d?Math.min(100,(s.max||0)/d*100):0):Math.min(100,s.sec/MINSEC*100);
  return '<section class="band"><a href="#corso-'+id+'" class="note">← '+pc(id).t+'</a><div class="meta" style="margin-top:6px">'+(A.pres?'<span class="tag y">Controllo presenza ogni '+A.pres+' min</span>':'')+(A.dyn?'<span>Modulo '+(l.mi+1)+' · '+l.mt+'</span>':'')+'<span>'+(A.dyn?'Sottomodulo ':'Lezione ')+(i+1)+' di '+n+'</span><span>'+l.min+'</span></div>'+
- (l.v?'<div class="player"><video id="vid" src="'+esc(vsrc(l.v))+'" controls controlslist="nodownload noplaybackrate" disablepictureinpicture playsinline preload="metadata"></video></div>':
+ (l.v?'<div class="player"><video id="vid" '+(isBV(l.v)?'data-bv="'+esc(bvId(l.v))+'" data-bc="'+esc(id)+'"':'src="'+esc(vsrc(l.v))+'"')+' controls controlslist="nodownload noplaybackrate" disablepictureinpicture playsinline preload="metadata"></video></div>':
  '<div class="slide" style="margin-top:12px"><h2>'+l.t+'</h2>'+(l.k.length?'<ul>'+l.k.map(k=>'<li>'+k+'</li>').join('')+'</ul>':'<p style="position:relative;color:#cfcfd2;margin:0">'+(A.dyn&&A.mods?'Modulo '+(l.mi+1)+' · '+l.mt:'')+'</p>')+'</div>')+
  '<p class="note" style="margin:6px 0 0">'+(l.v?'Non è possibile saltare avanti: il tempo si conta solo mentre il video è in riproduzione e la scheda è in primo piano.':'Qui andrà il video della lezione. Il tempo si conta solo con la scheda in primo piano.')+'</p>'+
  '<div class="tbar"><span id="tLbl">'+(l.v?'Visto: '+Math.round(pct)+'%':'Tempo in lezione: '+fmtT(s.sec))+'</span><div class="bar"><b id="tBar" style="width:'+pct+'%"></b></div><span class="note" id="tMin">'+(watchOk(id,i)?(l.v?'Visione completata':'Tempo minimo raggiunto'):(l.v?'Minimo '+Math.round((A.minPct||.9)*100)+'% del video':'Minimo '+MINSEC+' s (demo)'))+'</span></div>'+
@@ -2509,8 +2510,36 @@ const DBA={
    else if(c==='registro'){const m=await loadReg(null);cb({docs:Object.entries(m).map(([k,v])=>snapOf(k,v)),metadata:{fromCache:false}})}}catch(e){err&&err(e)}};
   run();const iv=setInterval(run,c==='corsi'?120000:30000);return ()=>{stop=true;clearInterval(iv)}}}}};
 const USRA={id:async()=>SESSION&&SESSION.user.id,canEdit:async()=>MYROLE==='admin',profiles:async()=>({})};
-const ASSETS={async upload(file){const path=Date.now().toString(36)+'-'+file.name.toLowerCase().replace(/[^a-z0-9.]+/g,'-').slice(-60);const r=await sb.storage.from('video').upload(path,file,{contentType:file.type,upsert:false});if(r.error)throw {code:/size|large/i.test(r.error.message)?'too_large':'upstream_error',message:r.error.message};return {id:path,url:vsrc(path)}},
- async delete(path){await sb.storage.from('video').remove([path]);return {deleted:true}}};
+/* Video dei corsi: su Bunny Stream (link firmati dalla funzione "video"); se Bunny non è configurato, spazio file di Supabase (max 50 MB) */
+const fnErr=async r=>{if(!r.error)return '';try{const j=await r.error.context.json();return j.error||'errore'}catch(e){return 'errore'}};
+const ASSETS={async upload(file,o={}){
+  const r=await sb.functions.invoke('video',{body:{azione:'carica',titolo:file.name}});const e=await fnErr(r);
+  if(!e&&r.data&&r.data.guid){const c=r.data;await libOnce('lib/tus.min.js');
+   await new Promise((ok,ko)=>{const up=new tus.Upload(file,{endpoint:'https://video.bunnycdn.com/tusupload',retryDelays:[0,3000,5000,10000,20000,60000],chunkSize:50*1048576,
+    headers:{AuthorizationSignature:c.firma,AuthorizationExpire:String(c.scade),VideoId:c.guid,LibraryId:String(c.libraryId)},metadata:{filetype:file.type||'video/mp4',title:file.name},
+    onProgress:(a,b)=>o.onProgress&&o.onProgress(b?a/b:0),onSuccess:ok,onError:ko});up.start()}).catch(()=>{throw {code:'upstream_error'}});
+   return {id:'bunny:'+c.guid}}
+  if(['permesso','accesso','bunny','errore_bunny'].includes(e))throw {code:'upstream_error',message:e};
+  if(!/^video\/(mp4|webm)$/.test(file.type))throw {code:'format'};if(file.size>50*1048576)throw {code:'too_large'};
+  const path=Date.now().toString(36)+'-'+file.name.toLowerCase().replace(/[^a-z0-9.]+/g,'-').slice(-60);const q=await sb.storage.from('video').upload(path,file,{contentType:file.type,upsert:false});if(q.error)throw {code:/size|large/i.test(q.error.message)?'too_large':'upstream_error',message:q.error.message};return {id:path,url:vsrc(path)}},
+ async delete(path){if(isBV(path)){await sb.functions.invoke('video',{body:{azione:'elimina',guid:bvId(path)}});return {deleted:true}}await sb.storage.from('video').remove([path]);return {deleted:true}}};
+const LIBP={};const libOnce=src=>LIBP[src]||(LIBP[src]=loadJs(src).catch(e=>{delete LIBP[src];throw e}));
+/* Lettore dei video su Bunny: chiede il link firmato e lo collega al <video> (hls.js dove serve) */
+const BVL=new Set();
+async function bvAttach(v){v.dataset.ba='1';const guid=v.dataset.bv,cid=v.dataset.bc||'',box=v.parentNode;
+ const note=t=>{let n=box.querySelector('.bvnote');if(!t){if(n)n.remove();return}if(!n){n=document.createElement('div');n.className='bvnote';box.appendChild(n)}n.textContent=t};
+ let r;try{r=await sb.functions.invoke('video',{body:{azione:'guarda',guid,course_id:cid}})}catch(e){}
+ const e=r?await fnErr(r):'rete';if(!v.isConnected)return;
+ if(e||!r.data||!r.data.url){note(e==='permesso'?'Questo video è visibile solo agli iscritti al corso.':'Video non disponibile al momento: ricarica la pagina tra poco.');return}
+ const d=r.data;if(!d.pronto){note('Il video è in elaborazione'+(d.avanzamento?' ('+d.avanzamento+'%)':'')+': sarà visibile tra qualche minuto.');if(d.stato!==5&&d.stato!==6)setTimeout(()=>{if(v.isConnected){delete v.dataset.ba;note('');bvScan()}},30000);else note('Conversione del video non riuscita: ricaricalo.');return}
+ note('');v.poster=d.poster;
+ const go=async url=>{if(v.canPlayType('application/vnd.apple.mpegurl')&&!window.MediaSource){v.src=url;return}
+  await libOnce('lib/hls.light.min.js');if(!window.Hls||!Hls.isSupported()){v.src=url;return}
+  if(v._hls)v._hls.destroy();const h=new Hls({maxBufferLength:30});v._hls=h;BVL.add(v);h.loadSource(url);h.attachMedia(v);
+  h.on(Hls.Events.ERROR,async(_,x)=>{if(!x.fatal)return;if(x.type===Hls.ErrorTypes.NETWORK_ERROR&&!v._rt){v._rt=1;const t=v.currentTime;try{const q=await sb.functions.invoke('video',{body:{azione:'guarda',guid,course_id:cid}});if(q.data&&q.data.url){await go(q.data.url);v.currentTime=t;return}}catch(e){}}note('Riproduzione interrotta: ricarica la pagina.')})};
+ try{await go(d.url)}catch(e){note('Impossibile avviare il video su questo dispositivo.')}}
+function bvScan(){BVL.forEach(v=>{if(!v.isConnected){try{v._hls.destroy()}catch(e){}BVL.delete(v)}});if(!sb)return;document.querySelectorAll('video[data-bv]:not([data-ba])').forEach(bvAttach)}
+new MutationObserver(()=>{if(document.querySelector('video[data-bv]:not([data-ba])')||BVL.size)bvScan()}).observe(document.documentElement,{childList:true,subtree:true});
 
 async function initApp(){
  if(!window.supabase){banner('Impossibile collegarsi al server: controlla la connessione e ricarica la pagina.');return}

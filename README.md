@@ -11,7 +11,7 @@ Piattaforma di formazione su salute e sicurezza sul lavoro di **Orientamento Gro
 | Componente | Servizio |
 |---|---|
 | Account, database, permessi | Supabase (regione UE – Francoforte) |
-| Video dei corsi | Servizio di streaming (Bunny Stream o Vimeo) |
+| Video dei corsi | Bunny Stream (funzione `video`, link di visione firmati; lettore hls.js 1.7.4, caricamento tus-js-client 4.3.1) |
 | Pubblicazione del sito | Netlify, con dominio dello studio |
 
 Funzioni da portare in produzione: registrazione con conferma email e recupero password, ruoli (studente, tutor, amministratore), tracciamento registrato lato server, conservazione decennale del fascicolo, report di tracciamento PDF/CSV.
@@ -43,3 +43,10 @@ Funzioni da portare in produzione: registrazione con conferma email e recupero p
 `site/lib/crane3d.js` è generato da `tools/crane3d.js` (three.js 0.170) con:
 `esbuild tools/crane3d.js --bundle --minify --format=iife --outfile=site/lib/crane3d.js`
 Viene caricato solo nella home, su schermi ≥ 700 px con WebGL e senza "riduci movimento"; altrimenti resta la gru disegnata in SVG.
+
+## Video su Bunny Stream
+
+- Funzione `supabase/functions/video` (Verify JWT disattivato). Segreti: `BUNNY_LIBRARY_ID`, `BUNNY_API_KEY`, `BUNNY_CDN_HOST`, `BUNNY_TOKEN_KEY` (CDN token authentication della libreria).
+- Il caricamento va direttamente dal browser a Bunny (TUS) con una firma valida 24 ore creata dalla funzione: le chiavi non arrivano mai nel browser.
+- Nei corsi la lezione salva `bunny:<guid>`; la funzione dà il link firmato solo a chi è iscritto al corso (o agli amministratori), valido 6 ore.
+- Se la funzione non è configurata si torna allo spazio file di Supabase (max 50 MB a file).
