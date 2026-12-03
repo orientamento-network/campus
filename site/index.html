@@ -846,7 +846,8 @@ body .mods .dot.ok{background:var(--grn);border:1px solid var(--grn);color:#fff;
 @media (max-width:700px){.erow{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.erow.ehd{display:none}.erow .n{text-align:left}}
 .eact .rbt,.rbt{margin:0!important;flex:none}html.pcvopen{overflow:hidden}
 .rbt{grid-template-columns:none!important;box-sizing:border-box;width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;padding:0!important;font-size:0}.eact{min-width:84px}
-.erow{grid-template-columns:minmax(0,1fr) 140px 100px max-content}.pce .erow{grid-template-columns:minmax(0,1fr) max-content 52px max-content}
+.erow,.erow.ehd{grid-template-columns:minmax(0,1fr) 150px 110px 92px!important}.pce .erow,.pce .erow.ehd{grid-template-columns:minmax(0,1fr) 104px 58px 92px!important}.eact{min-width:0;justify-content:flex-end}.erow>span:nth-child(2){justify-self:start}
+.erow>.n{justify-self:end;text-align:right}.pce .erow,.pce .erow.ehd{grid-template-columns:minmax(0,1fr) 96px 52px 88px!important;column-gap:10px}@media (max-width:700px){.erow>.n{justify-self:start}}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
