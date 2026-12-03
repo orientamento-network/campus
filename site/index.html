@@ -829,6 +829,7 @@ canvas.crane3d{opacity:0;transition:opacity .6s ease}canvas.crane3d.on{opacity:1
 .crsh{max-width:900px}.crsb{margin-top:18px;grid-template-columns:minmax(0,1fr) minmax(0,400px)!important}.crsb>.mods{margin:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--mut) transparent}
 .crsb>aside .rail2 div{font-size:17px}.crsb>aside .rail2{gap:10px}.crsb>aside .btn{font-size:17px}
 @media (max-width:1000px){.crsb{grid-template-columns:minmax(0,1fr)!important}.lside{height:auto!important}}
+#hd.fly>.gw{transition:opacity .9s ease}#hd.fly.idle>.gw{opacity:0;pointer-events:none}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -2685,7 +2686,14 @@ initApp().catch(()=>{}).finally(()=>{READY=true;route()});
  addEventListener('mousemove',e=>{if(!fly())return;const i=inner(),b=i?i.getBoundingClientRect().bottom:90;
   if(e.clientY<70){mouse=true;hd.classList.add('show')}else if(mouse&&e.clientY>b+30){mouse=false;if(scrollY>th+160)hd.classList.remove('show')}},{passive:true});
  addEventListener('hashchange',()=>{last=scrollY});
- new MutationObserver(()=>document.body.classList.toggle('hdshow',hd.classList.contains('fly')&&hd.classList.contains('show'))).observe(hd,{attributes:true,attributeFilter:['class']});
+ // Se la barra è ricomparsa e per 30 secondi non si tocca nulla, sparisce con una dissolvenza
+ let idle=0,over=false;const IDLE=30000;
+ const arm=()=>{clearTimeout(idle);if(hd.classList.contains('idle'))hd.classList.remove('idle');if(fly()&&hd.classList.contains('show'))idle=setTimeout(fade,IDLE)};
+ const fade=()=>{idle=0;if(!fly()||!hd.classList.contains('show')||over||scrollY<=th){return}hd.classList.add('idle');setTimeout(()=>{if(hd.classList.contains('idle')){hd.classList.remove('show','idle');mouse=false}},900)};
+ hd.addEventListener('pointerenter',()=>{over=true});hd.addEventListener('pointerleave',()=>{over=false;arm()});
+ ['mousemove','pointerdown','keydown','touchstart','wheel'].forEach(t=>addEventListener(t,()=>{if(hd.classList.contains('show'))arm()},{passive:true}));
+ new MutationObserver(()=>{const sh=hd.classList.contains('fly')&&hd.classList.contains('show');document.body.classList.toggle('hdshow',sh);if(sh&&!hd.classList.contains('idle')&&!idle)arm();if(!sh){clearTimeout(idle);idle=0}}).observe(hd,{attributes:true,attributeFilter:['class']});
+ addEventListener('scroll',()=>{if(hd.classList.contains('show')){clearTimeout(idle);idle=0;arm()}},{passive:true});
 })();
 
 
