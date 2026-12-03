@@ -807,6 +807,19 @@ canvas.crane3d{position:absolute;inset:0;width:100%;height:100%;display:block;po
 canvas.crane3d{opacity:0;transition:opacity .6s ease}canvas.crane3d.on{opacity:1}
 .player,.vbox{position:relative}.bvnote{position:absolute;inset:auto 12px 12px 12px;background:rgba(20,20,22,.82);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.4;text-align:center}
 .admo{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line,rgba(0,0,0,.08))}.admo .note{margin:0;font-size:13px}.admosw{display:flex;align-items:center;gap:10px;cursor:pointer}.admosw input{position:absolute;opacity:0;pointer-events:none}.admosw .sw{flex:none;width:38px;height:22px;border-radius:99px;background:#cfcbc5;position:relative;transition:background .2s}.admosw .sw:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}.admosw input:checked+.sw{background:#c42424}.admosw input:checked+.sw:after{transform:translateX(16px)}.admosw input:focus-visible+.sw{outline:2px solid #c42424;outline-offset:2px}
+.player.fit{aspect-ratio:var(--ar);width:min(100%,calc(72vh * var(--arn)));margin-inline:auto}.player.fit video{aspect-ratio:auto;width:100%;height:100%;max-height:none;object-fit:contain}
+.lwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}.lmain{min-width:0}
+.ltit{font-size:clamp(26px,3vw,38px);margin:8px 0 4px;line-height:1.15}.ltit span{display:block;font-size:14px;font-weight:500;color:var(--mut);letter-spacing:.02em;margin-bottom:6px}
+.lnav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:24px}.lnav .note{margin:0}
+.lside{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;border-radius:24px;padding:18px;background:var(--card,rgba(255,255,255,.6));border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lside .lback{display:none}.lshead{display:flex;gap:12px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px}.lshead b{display:block;font-size:15px;line-height:1.25}.lshead span{font-size:13px;color:var(--mut)}
+.lsm{padding:14px 4px 6px}.lsm span{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}.lsm b{font-size:14px}
+.lsr{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:14px;color:inherit;text-decoration:none;transition:background .15s}a.lsr:hover{background:var(--line)}
+.lsr.cur{background:rgba(196,36,36,.09);box-shadow:inset 3px 0 0 #c42424}.lsr.lk{opacity:.5}
+.lst{display:grid;min-width:0}.lst b{font-size:14px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}.lst span{font-size:12.5px;color:var(--mut)}
+.lsi{flex:none;width:26px;height:26px;display:grid;place-items:center}.lsi svg{width:18px;height:18px}.lsi.ok{background:#1f8a4c;color:#fff;border-radius:50%}.lsi.ok svg{stroke:#fff}.lsi.ok svg{width:14px;height:14px}.lsi.lk{color:var(--mut)}
+.lring{width:26px!important;height:26px!important;transform:rotate(-90deg)}.lring.big{width:44px!important;height:44px!important;flex:none}.lring circle{fill:none;stroke-width:4}.lring .rb{stroke:var(--line)}.lring .rf{stroke:#c42424;stroke-dasharray:94.25;stroke-linecap:round;transition:stroke-dashoffset .6s}.lring.big .rf{stroke:var(--grn,#1f8a4c)}
+@media (max-width:1000px){.lwrap{grid-template-columns:1fr}.lside{position:static;max-height:none}}
 </style>
 <script src="lib/supabase.js"></script>
 </head>
@@ -872,6 +885,7 @@ const fmtH=h=>h<1?Math.round(h*60)+' min':h%1?Math.floor(h)+' h '+Math.round(h%1
 let F={cat:'',mod:'',ob:'',q:''},sent=null,pre='',preS='';
 const appHead=v=>'<div class="gw"><header class="ghead gl ahead'+(admin?' hadm':'')+'"><a class="logo" href="#home" aria-label="Campus, torna al sito"><img src="logo-campus.svg" alt="Campus" width="118" height="42"></a><nav class="pill" aria-label="Area riservata" data-k="nav"><span class="ind" aria-hidden="true"></span>'+[['corsi','I miei corsi'],['percorso','Il mio percorso'],['tutor','Area tutor'],...(admin?[['admin','Gestione generale'],['richieste','Richieste'+reqBadge()],['pec','PEC'+pecBadge()]]:[])].map(([h,l])=>'<a href="#'+h+'"'+(v===h?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav><a class="who" href="#profilo" title="Il mio profilo"'+(v==='profilo'?' aria-current="page"':'')+'><span class="cb sm">'+ic('user')+'</span><span class="whon">'+esc((st.prof&&st.prof.nome)||'Profilo')+'</span></a><a class="dpill" href="#home" title="Torna al sito" aria-label="Torna al sito">Torna al sito<span class="cb">'+ic('home')+'</span></a></header></div>';
 const IC={
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
  book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
@@ -1424,7 +1438,12 @@ async function save(){
 }
 const seg=id=>'<div class="seg" aria-hidden="true">'+Array.from({length:nL(id)},(_,i)=>'<span class="'+(done(id,i)?'on':(cs(id).lez&&cs(id).lez[i]&&cs(id).lez[i].sec?'half':''))+'"></span>').join('')+'</div>';
 function next(id){if(cs(id).es)return '#attestato-'+id;if(!AC[id])return '#corso-'+id;const i=AC[id].L.findIndex((_,k)=>!done(id,k));const q=cs(id).quiz;return i<0?(q&&q.ok?'#attestato-'+id:'#test-'+id):'#lezione-'+id+'-'+(i+1)}
-function nextLabel(id){const n=next(id);if(n.startsWith('#corso'))return 'Vedi il programma';return n.startsWith('#attestato')?'Vedi l\'attestato':n.startsWith('#test')?'Vai al test finale':nDone(id)?'Riprendi la lezione '+n.split('-').pop():'Inizia il corso'}
+const started=id=>{const c=cs(id);return !!(nDone(id)||Object.values(c.lez||{}).some(l=>l&&(l.sec||l.max)))};
+function nextLabel(id){const n=next(id);if(n.startsWith('#corso'))return 'Vedi il programma';return n.startsWith('#attestato')?'Vedi l\'attestato':n.startsWith('#test')?'Vai al test finale':started(id)?'Continua il corso':'Inizia il corso'}
+/* Una lezione si apre solo se la precedente è completata (l'amministratore con accesso libero le apre tutte) */
+const lOpen=(id,i)=>i===0||done(id,i)||done(id,i-1)||admOpen(id);
+const lPct=(id,i)=>{const l=AC[id].L[i],s=(cs(id).lez||{})[i]||{},d=lDur(id,i);return done(id,i)?1:l.v?(d?Math.min(1,(s.max||0)/d):0):Math.min(1,(s.sec||0)/MINSEC)};
+const ring=(f,cls,idr)=>'<svg class="lring '+(cls||'')+'" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/><circle cx="18" cy="18" r="15" class="rf"'+(idr?' id="'+idr+'"':'')+' style="stroke-dashoffset:'+(94.25*(1-f)).toFixed(2)+'"/></svg>';
 const mine=()=>Object.keys(st.corsi).filter(id=>pc(id));
 const lastAct=id=>{const e=st.ev.find(x=>x.c===id);return e?e.ts:cs(id).iscr||0};
 const scadChip=(id,k,s)=>{if(s==='ok'||!k||k.es)return '';if(tFail(k))return '<div class="schip x">'+ic('x')+'<span><b>Corso non superato</b></span></div>';const d=t=>new Date(t).toLocaleDateString('it-IT');const b=edBlocked(id);
@@ -1986,7 +2005,7 @@ function vCorso(id){
  if(tFail(k)&&!k.es)return '<section class="band"><a href="#corsi" class="note">← I miei corsi</a><h1 style="margin-top:8px">'+c.t+'</h1><div class="panel gl okpop" style="margin-top:18px;max-width:620px"><span class="cb okic tko">'+ic('x')+'</span><h2 style="margin:12px 0 6px">Corso non superato</h2><p style="margin:0;color:var(--mut)">Non hai superato il test finale in nessuno dei '+TMAX+' tentativi a disposizione. Puoi iscriverti di nuovo e ripetere il corso dall\'inizio.</p><div class="pact" style="margin-top:18px"><button class="btn" type="button" data-rein="'+id+'">Iscriviti di nuovo</button></div></div></section>';
  if(scd)return '<section class="band"><a href="#corsi" class="note">← I miei corsi</a><h1 style="margin-top:8px">'+c.t+'</h1><div class="panel gl" style="margin-top:18px"><span class="cb dk">'+ic('cal')+'</span><h2 style="margin-top:12px">Il corso è scaduto il '+itD(scd)+'</h2><p style="color:var(--mut)">L\'edizione a cui eri iscritto si è chiusa prima che completassi il corso. Contattaci per iscriverti a una nuova edizione.</p><a class="btn" href="#sedi">Contattaci</a></div></section>';
  if(blk)return '<section class="band"><a href="#corsi" class="note">← I miei corsi</a><h1 style="margin-top:8px">'+c.t+'</h1><div class="panel gl" style="margin-top:18px"><span class="cb dk">'+ic('cal')+'</span><h2 style="margin-top:12px">Il corso sarà disponibile dal '+itD(blk)+'</h2><p style="color:var(--mut)">Sei iscritto all\'edizione che inizia il '+itD(blk)+'. Da quel giorno potrai seguire le lezioni'+(k.ed&&EDZ[k.ed]&&EDZ[k.ed].fine?', da completare entro il '+itD(EDZ[k.ed].fine):'')+'.</p></div></section>';
- const row=(t,m,i)=>'<li><span class="dot '+(done(id,i)?'ok':'')+'">'+(done(id,i)?'✓':i+1)+'</span><div><b>'+t+'</b><div class="note">'+(m||'')+(k.lez&&k.lez[i]&&k.lez[i].sec?' · registrati '+fmtT(k.lez[i].sec):'')+'</div></div>'+(A&&!k.es?'<a class="btn ghost" href="#lezione-'+id+'-'+(i+1)+'">'+(done(id,i)?'Rivedi':'Apri')+'</a>':'<span></span>')+'</li>';
+ const row=(t,m,i)=>'<li><span class="dot '+(done(id,i)?'ok':'')+'">'+(done(id,i)?'✓':i+1)+'</span><div><b>'+t+'</b><div class="note">'+(m||'')+(k.lez&&k.lez[i]&&k.lez[i].sec?' · registrati '+fmtT(k.lez[i].sec):'')+'</div></div>'+(A&&!k.es?(lOpen(id,i)?'<a class="btn ghost" href="#lezione-'+id+'-'+(i+1)+'">'+(done(id,i)?'Rivedi':started(id)&&next(id)==='#lezione-'+id+'-'+(i+1)?'Continua':'Apri')+'</a>':'<button class="btn ghost" disabled title="Si sblocca dopo aver completato il sottomodulo precedente">'+ic('lock')+' Bloccato</button>'):'<span></span>')+'</li>';
  let list;
  if(A&&A.mods){list=A.mods.map((mt,mi)=>'<li class="modh"><span class="note">Modulo '+(mi+1)+'</span><b>'+mt+'</b></li>'+A.L.map((l,i)=>l.mi===mi?row((l.mi+1)+'.'+(A.L.slice(0,i+1).filter(x=>x.mi===mi).length)+' '+l.t,(l.v?'Video · ':'')+l.min,i):'').join('')).join('')}
  else list=(A?A.L.map((l,i)=>row(l.t,l.min,i)):c.prog.map((t,i)=>row(t,'',i))).join('');
@@ -2000,20 +2019,28 @@ function watchOk(id,i){const A=AC[id],l=A.L[i],s=(cs(id).lez||{})[i]||{};if(l.v)
 const lessonOk=(id,i)=>{const l=AC[id].L[i];return watchOk(id,i)&&(!l.q||ans[id+':l'+i]===l.q.c)};
 function vLezione(id,i){
  const A=AC[id],l=A&&A.L[i];if(!l||cs(id).es)return vCorso(id);
- const s=(cs(id).lez||{})[i]||{sec:0};const a=ans[id+':l'+i];const n=A.L.length;
- const d=lDur(id,i),pct=l.v?(d?Math.min(100,(s.max||0)/d*100):0):Math.min(100,s.sec/MINSEC*100);
- return '<section class="band"><a href="#corso-'+id+'" class="note">← '+pc(id).t+'</a><div class="meta" style="margin-top:6px">'+(A.pres?'<span class="tag y">Controllo presenza ogni '+A.pres+' min</span>':'')+(A.dyn?'<span>Modulo '+(l.mi+1)+' · '+l.mt+'</span>':'')+'<span>'+(A.dyn?'Sottomodulo ':'Lezione ')+(i+1)+' di '+n+'</span><span>'+l.min+'</span></div>'+
- (l.v?'<div class="player"><video id="vid" '+(isBV(l.v)?'data-bv="'+esc(bvId(l.v))+'" data-bc="'+esc(id)+'"':'src="'+esc(vsrc(l.v))+'"')+' controls controlslist="nodownload noplaybackrate" disablepictureinpicture playsinline preload="metadata"></video></div>':
- '<div class="slide" style="margin-top:12px"><h2>'+l.t+'</h2>'+(l.k.length?'<ul>'+l.k.map(k=>'<li>'+k+'</li>').join('')+'</ul>':'<p style="position:relative;color:#cfcfd2;margin:0">'+(A.dyn&&A.mods?'Modulo '+(l.mi+1)+' · '+l.mt:'')+'</p>')+'</div>')+
- '<p class="note" style="margin:6px 0 0">'+(l.v?'Non è possibile saltare avanti: il tempo si conta solo mentre il video è in riproduzione e la scheda è in primo piano.':'Qui andrà il video della lezione. Il tempo si conta solo con la scheda in primo piano.')+'</p>'+
- '<div class="tbar"><span id="tLbl">'+(l.v?'Visto: '+Math.round(pct)+'%':'Tempo in lezione: '+fmtT(s.sec))+'</span><div class="bar"><b id="tBar" style="width:'+pct+'%"></b></div><span class="note" id="tMin">'+(watchOk(id,i)?(l.v?'Visione completata':'Tempo minimo raggiunto'):(l.v?'Minimo '+Math.round((A.minPct||.9)*100)+'% del video':'Minimo '+MINSEC+' s (demo)'))+'</span></div>'+
+ const a=ans[id+':l'+i];const n=A.L.length,c=pc(id);
+ const num=k=>A.dyn?(A.L[k].mi+1)+'.'+(A.L.slice(0,k+1).filter(x=>x.mi===A.L[k].mi).length):String(k+1);
+ const item=k=>{const L=A.L[k],cur=k===i,ok=done(id,k),op=lOpen(id,k),f=lPct(id,k);
+  const ico=ok?'<span class="lsi ok">'+ic('check')+'</span>':!op?'<span class="lsi lk">'+ic('lock')+'</span>':'<span class="lsi">'+ring(f,'',cur?'lRing':'')+'</span>';
+  const inner=ico+'<span class="lst"><b>'+num(k)+' '+L.t+'</b><span>'+(L.v?'Video · ':'')+L.min+'</span></span>';
+  return op&&!cur?'<a class="lsr'+(ok?' ok':'')+'" href="#lezione-'+id+'-'+(k+1)+'">'+inner+'</a>':'<div class="lsr'+(cur?' cur':'')+(ok?' ok':'')+(op?'':' lk')+'"'+(cur?' aria-current="step"':'')+'>'+inner+'</div>'};
+ let list='';if(A.mods)A.mods.forEach((mt,mi)=>{list+='<div class="lsm"><span>Modulo '+(mi+1)+'</span><b>'+mt+'</b></div>';A.L.forEach((L,k)=>{if(L.mi===mi)list+=item(k)})});else A.L.forEach((_,k)=>list+=item(k));
+ const nd=nDone(id),tst=nd===n;
+ list+='<div class="lsm"><b>Verifica finale</b></div>'+(tst?'<a class="lsr" href="#test-'+id+'"><span class="lsi">'+ic('ar')+'</span><span class="lst"><b>Test finale</b><span>'+A.Q.length+' domande</span></span></a>':'<div class="lsr lk"><span class="lsi lk">'+ic('lock')+'</span><span class="lst"><b>Test finale</b><span>Si sblocca alla fine</span></span></div>');
+ const side='<aside class="lside"><a href="#corso-'+id+'" class="note lback">← Torna al corso</a><div class="lshead">'+ring(nd/n,'big')+'<div><b>'+c.t+'</b><span>'+nd+' di '+n+' completati</span></div></div><nav class="lslist" aria-label="Moduli del corso">'+list+'</nav></aside>';
+ const main='<div class="lmain"><a href="#corso-'+id+'" class="note">← '+c.t+'</a><h1 class="ltit">'+(A.mods?'<span>Modulo '+(l.mi+1)+' · '+l.mt+'</span>':'')+l.t+'</h1>'+
+ (l.v?'<div class="player" id="plr"><video id="vid" '+(isBV(l.v)?'data-bv="'+esc(bvId(l.v))+'" data-bc="'+esc(id)+'"':'src="'+esc(vsrc(l.v))+'"')+' controls controlslist="nodownload noplaybackrate" disablepictureinpicture playsinline preload="metadata"></video></div>':
+ '<div class="slide" style="margin-top:12px"><h2>'+l.t+'</h2>'+(l.k.length?'<ul>'+l.k.map(k=>'<li>'+k+'</li>').join('')+'</ul>':'')+'</div>')+
+ '<p class="note" style="margin:8px 0 0">'+(l.v?'Non è possibile saltare avanti: il video conta solo mentre è in riproduzione e la pagina è in primo piano.':'Il tempo si conta solo con la pagina in primo piano.')+'</p>'+
  (l.p?'<p class="txt" style="margin-top:22px;white-space:pre-line">'+l.p+'</p>':'')+
  (l.q?'<div class="chk"><b>Verifica rapida</b><p style="margin:4px 0 0">'+l.q.d+'</p><div class="opts">'+l.q.o.map((o,k)=>o?'<button class="opt '+(a!=null?(k===l.q.c?'right':k===a?'wrong':''):'')+'" data-lq="'+k+'">'+o+'</button>':'').join('')+'</div>'+(a!=null?'<div class="fb" style="color:'+(a===l.q.c?'var(--grn)':'var(--red)')+'">'+(a===l.q.c?'Corretto.':'Non è corretto: rivedi il contenuto e riprova.')+'</div>':'')+'</div>':'')+
- '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px">'+(i>0?'<a class="btn ghost" href="#lezione-'+id+'-'+i+'">Precedente</a>':'')+
- (done(id,i)?'<a class="btn" href="'+(i+1<n?'#lezione-'+id+'-'+(i+2):'#test-'+id)+'">'+(i+1<n?'Successivo':'Vai al test finale')+'</a>':'<button class="btn" id="fin" '+(lessonOk(id,i)?'':'disabled')+'>Segna come completato</button>')+'</div></section>';
+ '<div class="lnav">'+(i>0?'<a class="btn ghost" href="#lezione-'+id+'-'+i+'">Precedente</a>':'')+
+ (done(id,i)?'<a class="btn" href="'+(i+1<n?'#lezione-'+id+'-'+(i+2):'#test-'+id)+'">'+(i+1<n?'Successivo':'Vai al test finale')+'</a>':'<button class="btn" id="fin" '+(lessonOk(id,i)?'':'disabled')+'>Segna come completato</button><span class="note" id="finH"'+(lessonOk(id,i)?' hidden':'')+'>'+(l.v?'Guarda il video fino alla fine'+(l.q?' e rispondi alla domanda':'')+' per proseguire.':'Resta sulla pagina'+(l.q?' e rispondi alla domanda':'')+' per proseguire.')+'</span>')+'</div></div>';
+ return '<section class="band lwrap">'+main+side+'</section>';
 }
 function updLesson(id,i){const l=AC[id].L[i],s=cs(id).lez[i],d=lDur(id,i),pct=l.v?(d?Math.min(100,(s.max||0)/d*100):0):Math.min(100,s.sec/MINSEC*100);
- const lb=$('#tLbl'),b=$('#tBar'),mn=$('#tMin'),f=$('#fin');
+ const lb=$('#tLbl'),b=$('#tBar'),mn=$('#tMin'),f=$('#fin'),rg=$('#lRing'),fh=$('#finH');if(rg)rg.style.strokeDashoffset=(94.25*(1-pct/100)).toFixed(2);if(fh)fh.hidden=lessonOk(id,i);
  if(lb)lb.textContent=l.v?'Visto: '+Math.round(pct)+'%':'Tempo in lezione: '+fmtT(s.sec);
  if(b)b.style.width=pct+'%';
  if(mn&&watchOk(id,i))mn.textContent=l.v?'Visione completata':'Tempo minimo raggiunto';
@@ -2027,8 +2054,9 @@ function startTimer(id,i){
   if(last>=30){last=0;save()}
  },1000);
 }
+function fitPlayer(v){const w=v.videoWidth,h=v.videoHeight,p=v.parentNode;if(!w||!h||!p)return;p.style.setProperty('--ar',w+'/'+h);p.style.setProperty('--arn',String(w/h));p.classList.add('fit')}
 function bindVideo(id,i){const vid=$('#vid');if(!vid)return;const s=cs(id).lez[i];
- vid.addEventListener('loadedmetadata',()=>{s.vd=vid.duration||0;if(s.pos&&s.pos<vid.duration-2)vid.currentTime=s.pos;updLesson(id,i)});
+ vid.addEventListener('loadedmetadata',()=>{fitPlayer(vid);s.vd=vid.duration||0;if(s.pos&&s.pos<vid.duration-2)vid.currentTime=s.pos;updLesson(id,i)});
  vid.addEventListener('seeking',()=>{if(vid.currentTime>(s.max||0)+1)vid.currentTime=s.max||0});
  vid.addEventListener('timeupdate',()=>{if(vid.seeking)return;if(vid.currentTime<=(s.max||0)+2)s.max=Math.max(s.max||0,vid.currentTime);s.pos=vid.currentTime;updLesson(id,i)});
  vid.addEventListener('ended',()=>{s.max=vid.duration;s.pos=0;updLesson(id,i);save()});
@@ -2269,6 +2297,7 @@ function route(){
  else if(ml&&has(ml[1])&&edBlocked(ml[1])||mo&&mo[1]!=='attestato'&&st.corsi[mo[2]]&&edBlocked(mo[2])){location.replace('#scheda-'+(ml?ml[1]:mo[2]));return}
  else if(ml&&has(ml[1])&&(edScaduto(ml[1])||tFail(st.corsi[ml[1]]))){html=vCorso(ml[1]);v='corsi'}
  else if(mo&&mo[1]==='test'&&has(mo[2])&&(edBlocked(mo[2])||edScaduto(mo[2]))){html=vCorso(mo[2]);v='corsi'}
+ else if(ml&&has(ml[1])&&AC[ml[1]]&&AC[ml[1]].L[+ml[2]-1]&&!cs(ml[1]).es&&!lOpen(ml[1],+ml[2]-1)){location.replace(next(ml[1]));return}
  else if(ml&&has(ml[1])){const id=ml[1],i=+ml[2]-1,k=cs(id);html=vLezione(id,i);v='corsi';if(AC[id]&&AC[id].L[i]&&!k.es){k.lez=k.lez||{};if(!k.lez[i])k.lez[i]={sec:0};startTimer(id,i);pv=[id,i];if(!k.lez[i].op){k.lez[i].op=1;log('Aperta lezione '+(i+1)+': '+AC[id].L[i].t,id)}}}
  else if(mo&&has(mo[2])){html={corso:vCorso,test:vTest,attestato:vAttestato}[mo[1]](mo[2]);v=mo[1]==='attestato'?'percorso':'corsi'}
  else if(h==='utenti'){html=vUtenti();v='admin'}
@@ -2306,7 +2335,7 @@ function adminAct(a,t){if(!ed)return;const m=+t.dataset.m,si=+t.dataset.s,M=ed.m
  edDirty=true;rerenderEd()}
 const PR={id:null,el:0,last:0,show:false,acc:{},au:null,t0:0,nb:0,iv:null,wasPlaying:false};
 document.addEventListener('pointerdown',()=>{try{if(!PR.au)PR.au=new (window.AudioContext||window.webkitAudioContext)();if(PR.au.state==='suspended')PR.au.resume()}catch(e){}},{passive:true});
-function presCourse(){const h=location.hash.slice(1),m=h.match(/^(?:lezione-(.+)-\d+|test-(.+)|corso-(.+))$/),id=m&&(m[1]||m[2]||m[3]);return id&&AC[id]&&AC[id].pres&&st.corsi[id]&&!st.corsi[id].es?id:null}
+function presCourse(){const h=location.hash.slice(1),m=h.match(/^lezione-(.+)-\d+$/),id=m&&m[1];if(document.visibilityState!=='visible')return null;const v=$('#vid');if(v&&(v.paused||v.ended))return null;return id&&AC[id]&&AC[id].pres&&st.corsi[id]&&!st.corsi[id].es?id:null}
 function beep(f,g,d){const a=PR.au;if(!a||a.state!=='running')return;try{const o=a.createOscillator(),v=a.createGain();o.type='square';o.frequency.value=f;v.gain.setValueAtTime(0,a.currentTime);v.gain.linearRampToValueAtTime(g,a.currentTime+.01);v.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(v);v.connect(a.destination);o.start();o.stop(a.currentTime+d+.02)}catch(e){}}
 setInterval(()=>{const now=Date.now();if(PR.show){presTick(now);return}
  const id=presCourse();if(!id){PR.last=0;return}
